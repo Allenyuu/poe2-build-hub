@@ -92,6 +92,15 @@ The GitHub Actions workflow automatically:
 
 ---
 
+## AI Transparency & Disclosure
+
+This project is designed and maintained by [@Allenyuu](https://github.com/Allenyuu) using AI-assisted workflows:
+- **Development Assistance:** AI coding tools were used to accelerate UI scaffolding, refactoring, and boilerplate code. All architecture decisions, security boundaries, and release builds are reviewed and tested by the maintainer.
+- **Artwork & Guide Drafts:** The application icon was created with AI image generation, and initial build guides combine *Path of Exile 2* mechanics with AI-assisted ideation and structuring (continuously refined through in-game playtesting).
+- **Runtime Boundary:** AI is used strictly during development. The distributed desktop application itself makes **no calls to any AI APIs**; aside from checking public GitHub Releases for updates and opening links you explicitly click, it operates locally on your machine.
+
+---
+
 ## Code Signing Policy
 
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).

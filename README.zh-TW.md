@@ -88,6 +88,15 @@ GitHub Actions 會自動完成前端建置、NSIS 安裝檔打包、條件式 Si
 
 ---
 
+## AI 使用透明聲明
+
+本專案由 [@Allenyuu](https://github.com/Allenyuu) 規劃與維護，開發過程中有運用 AI 工具協助，特此透明說明：
+- **程式開發輔助**：介面建置、架構重構與基礎程式碼撰寫有借助 AI 程式助手加速完成；所有功能設計、安全邊界與發布版本均由維護者親自確認與實機測試。
+- **圖示與攻略初稿**：應用程式圖示透過 AI 繪圖工具輔助設計；初期流派攻略結合《PoE2》遊戲機制與 AI 協助發想整理，後續會依實際遊玩體驗持續修正微調，也歡迎玩家回報建議。
+- **軟體本體不串接 AI**：AI 僅用於開發與素材製作階段。實際安裝執行的桌面程式**不包含任何 AI 連線或呼叫功能**；除了檢查公開的 GitHub Releases 更新與你主動點擊的外部連結外，所有運作與存檔皆於本機完成。
+
+---
+
 ## 代碼簽章與隱私安全政策（Code Signing & Privacy Policy）
 
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
