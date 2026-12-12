@@ -44,6 +44,7 @@
       "package.json"
     ],
     "win": {
+      "artifactName": "PoE2-Build-Hub-Setup-${version}.${ext}",
       "target": [
         {
           "target": "nsis",
