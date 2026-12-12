@@ -105,7 +105,10 @@ function captureWindowBounds() {
   scheduleSaveWindowState()
 }
 
+let lastUpdateStatus = { phase: 'idle' }
+
 function sendUpdaterStatus(payload) {
+  lastUpdateStatus = payload
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('updater:status', payload)
   }
@@ -321,11 +324,33 @@ ipcMain.handle('updater:check', async () => {
       message: '開發預覽模式停用自動更新（打包為正式安裝版後會自動檢查 GitHub Releases）。',
     }
   }
+  if (lastUpdateStatus.phase === 'downloading' || lastUpdateStatus.phase === 'downloaded') {
+    return lastUpdateStatus
+  }
+  sendUpdaterStatus({ phase: 'checking', message: '正在檢查 GitHub Releases 最新版本…' })
   try {
-    await autoUpdater.checkForUpdates()
-    return { phase: 'checking', message: '已送出檢查更新請求…' }
+    const result = await autoUpdater.checkForUpdates()
+    // checkForUpdates() 執行期間事件（not-available / available / downloading / downloaded / error）
+    // 通常已經觸發並更新 lastUpdateStatus，直接回傳最終狀態避免把 UI 蓋回「檢查中」
+    if (lastUpdateStatus.phase !== 'checking') {
+      return lastUpdateStatus
+    }
+    const latestVer = result && result.updateInfo ? result.updateInfo.version : null
+    if (latestVer && latestVer !== app.getVersion()) {
+      const next = { phase: 'available', version: latestVer }
+      sendUpdaterStatus(next)
+      return next
+    }
+    const upToDate = { phase: 'not-available', message: `目前已是最新版本（v${app.getVersion()}）。` }
+    sendUpdaterStatus(upToDate)
+    return upToDate
   } catch (err) {
-    return { phase: 'error', message: err && err.message ? err.message.split('\n')[0] : '檢查更新失敗' }
+    const fail = {
+      phase: 'error',
+      message: err && err.message ? err.message.split('\n')[0].slice(0, 120) : '檢查更新失敗',
+    }
+    sendUpdaterStatus(fail)
+    return fail
   }
 })
 

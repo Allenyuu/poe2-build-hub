@@ -13,6 +13,13 @@ This project follows [Semantic Versioning](https://semver.org/) (`0.x.y` during 
 
 ---
 
+## [0.1.2] - 2026-12-13
+
+### Fixed
+- **手動檢查更新卡住轉圈修復**：修正 `updater:check` 在 `autoUpdater.checkForUpdates()` 結束後仍回傳 `checking` 覆蓋已收到之最新狀態的問題，手動點擊「檢查更新」現在會正確顯示「目前已是最新版本」或新版下載進度。
+
+---
+
 ## [0.1.1] - 2026-12-13
 
 ### Added

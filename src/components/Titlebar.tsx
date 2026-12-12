@@ -89,7 +89,11 @@ export function Titlebar({ compact, onToggleCompact, notesOpen, onToggleNotes, o
     }
     setUpdateStatus({ phase: 'checking', message: '正在檢查 GitHub Releases 最新版本…' })
     const res = await bridge.checkForUpdates()
-    setUpdateStatus(res)
+    setUpdateStatus((cur) => {
+      // 防止過時的 checking 回傳覆蓋已經進入下載／就緒的進度事件
+      if (res.phase === 'checking' && cur.phase !== 'checking' && cur.phase !== 'idle') return cur
+      return res
+    })
   }
 
   return (
