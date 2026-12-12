@@ -1,7 +1,7 @@
 {
   "name": "poe2-build-hub",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Path of Exile 2 1.0 multi-class interactive build cheat sheet and offline desktop companion app",
   "author": "Allenyuu",
@@ -45,11 +45,13 @@
     },
     "files": [
       "dist/**/*",
+      "build/icon.ico",
       "electron/main.cjs",
       "electron/preload.cjs",
       "package.json"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "artifactName": "PoE2-Build-Hub-Setup-${version}.${ext}",
       "target": [
         {
@@ -64,7 +66,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     },
     "publish": [
       {

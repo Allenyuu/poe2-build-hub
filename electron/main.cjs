@@ -139,8 +139,18 @@ function setupAutoUpdater() {
   })
 }
 
+function resolveAppIcon() {
+  const candidates = [
+    path.join(__dirname, '../build/icon.ico'),
+    path.join(__dirname, '../dist/icon.png'),
+    path.join(__dirname, '../public/icon.png'),
+  ]
+  return candidates.find((p) => fs.existsSync(p))
+}
+
 function createWindow() {
   winState = sanitizeWindowBounds(readJsonSafe(getWindowStateFile()))
+  const appIcon = resolveAppIcon()
 
   mainWindow = new BrowserWindow({
     width: winState.width,
@@ -152,6 +162,7 @@ function createWindow() {
     frame: false,
     backgroundColor: '#0d0f12',
     title: 'PoE2 Build Hub',
+    icon: appIcon,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

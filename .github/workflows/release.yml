@@ -95,6 +95,17 @@ jobs:
         with:
           name: PoE2 Build Hub ${{ github.ref_name }}
           generate_release_notes: true
+          body: |
+            ## Installation / 安裝方式
+            1. Download and run **`${{ steps.signpath_check.outputs.exe_name }}`** from Assets below.
+            2. Existing installations can update automatically via **Check for Updates** in the app titlebar.
+
+            ## Security & Code Signing
+            - Offline build cheat sheet & manual calculators only — **no memory reading, no process hooking, no telemetry**.
+            - Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+            - Policy & build provenance: [Code Signing Policy](https://github.com/Allenyuu/poe2-build-hub#code-signing-policy)
+
+            ---
           files: |
             release/*.exe
             release/*.blockmap

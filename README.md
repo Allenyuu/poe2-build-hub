@@ -1,5 +1,7 @@
 # PoE2 Build Hub
 
+**English** | [繁體中文](./README.zh-TW.md)
+
 **An offline-first Windows desktop cheat sheet and side-screen companion for Path of Exile 2 (1.0).**  
 *《Path of Exile 2》1.0 正式版純離線 Windows 桌面多職業拓荒速查面板與實戰工具箱*
 

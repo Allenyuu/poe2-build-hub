@@ -13,6 +13,15 @@ This project follows [Semantic Versioning](https://semver.org/) (`0.x.y` during 
 
 ---
 
+## [0.1.1] - 2026-12-13
+
+### Added
+- **專屬 Windows 應用程式圖示**：完成古銅星盤徽章去背與 6 層多解析度 `build/icon.ico`（16～256px）及 `public/icon.png`，同步套用於 Windows 工作列、NSIS 安裝／解除安裝程式與自訂標題列。
+- **繁體中文說明文件**：新增 `README.zh-TW.md` 與頂部中／英雙語切換列。
+- **Release 政策連結**：`.github/workflows/release.yml` 自動於 GitHub Releases 說明附帶安裝方式與 SignPath Code Signing Policy 連結。
+
+---
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

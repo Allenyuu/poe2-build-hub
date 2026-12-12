@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  Crosshair,
   Download,
   HelpCircle,
   Layers,
@@ -98,9 +97,11 @@ export function Titlebar({ compact, onToggleCompact, notesOpen, onToggleNotes, o
       <div className="app-drag flex h-9 items-center justify-between gap-1.5 border-b border-gold/25 bg-[#0b0d11] px-2.5 text-[11px]">
         {/* 左側拖曳區：軟體圖示 + 標題 + 版本號 */}
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="grid h-5 w-5 shrink-0 place-items-center rounded border border-gold/50 bg-gold/15">
-            <Crosshair className="h-3 w-3 text-gold" />
-          </span>
+          <img
+            src="./icon.png"
+            alt="PoE2 Build Hub"
+            className="h-5 w-5 shrink-0 object-contain drop-shadow-[0_0_4px_rgba(200,168,107,0.45)]"
+          />
           <span className="truncate font-display text-xs font-bold tracking-wider text-gold">PoE2 Build Hub</span>
           <span className="shrink-0 rounded border border-line bg-panel px-1.5 py-px font-mono text-[10px] text-mute">
             v{appVersion}
