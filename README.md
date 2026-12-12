@@ -31,17 +31,9 @@ Get the latest Windows installer (`PoE2-Build-Hub-Setup-*.exe`) directly from Gi
 
 ## Screenshots
 
-> **Preview placeholders ready** — Drop screenshots into [`docs/screenshots/`](./docs/screenshots/) with the filenames below and uncomment the Markdown image tags to display them here:
->
-> - `docs/screenshots/overview.png` — Side-screen Overview, Ascendancy quick card & single-row combo flow
-> - `docs/screenshots/passive-tree.png` — Interactive Passive Tree with Weapon Set I / II filter & Ascendancy Tree
-> - `docs/screenshots/tools.png` — Gear/Market sub-tabs & manual Weapon DPS / Spirit / Resistance calculators
-
-<!-- Uncomment after adding images to docs/screenshots/
-| Overview & Combos | Interactive Passive Tree | Gear & Manual Tools |
+| Overview & Combos | Interactive Passive Tree & Weapon Sets | Gear, Vendor Regex & Market |
 | :---: | :---: | :---: |
-| ![Overview](./docs/screenshots/overview.png) | ![Passive Tree](./docs/screenshots/passive-tree.png) | ![Tools](./docs/screenshots/tools.png) |
--->
+| ![Overview](./docs/screenshots/overview.jpg) | ![Passive Tree](./docs/screenshots/passive-tree.jpg) | ![Gear & Vendor Regex](./docs/screenshots/gear.jpg) |
 
 ---
 
@@ -71,15 +63,15 @@ npm run electron:build
 ### Automated Releases & Auto-Update
 
 Routine commits pushed to `main` (`git push origin main`) **do not** trigger packaging or releases.  
-Only pushing a semantic version tag (`v*`, e.g., `v0.1.0`, `v0.1.1`) triggers [`.github/workflows/release.yml`](./.github/workflows/release.yml) on `windows-latest`:
+Only pushing a semantic version tag (`v*`, e.g., `v0.1.1`, `v0.1.2`) triggers [`.github/workflows/release.yml`](./.github/workflows/release.yml) on `windows-latest`:
 
 ```bash
-# 1. Update "version" in package.json (e.g., 0.1.0 -> 0.1.1) and document changes in CHANGELOG.md
+# 1. Update "version" in package.json (e.g., 0.1.1 -> 0.1.2) and document changes in CHANGELOG.md
 # 2. Commit and push a release tag:
 git add package.json package-lock.json CHANGELOG.md
-git commit -m "release: v0.1.1"
-git tag v0.1.1
-git push origin main v0.1.1
+git commit -m "release: v0.1.2"
+git tag v0.1.2
+git push origin main v0.1.2
 ```
 
 The GitHub Actions workflow automatically:

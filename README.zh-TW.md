@@ -32,17 +32,9 @@
 
 ## 畫面預覽
 
-> **截圖版位已預留** — 將實際畫面截圖放入 [`docs/screenshots/`](./docs/screenshots/) 並取消下方註解即可直接顯示：
->
-> - `docs/screenshots/overview.png` — 副螢幕總覽、昇華速覽與單行連招流程
-> - `docs/screenshots/passive-tree.png` — 互動天賦樹（Weapon Set I / II 濾鏡）與 0～8 點昇華星盤
-> - `docs/screenshots/tools.png` — 裝備／市集子分頁與純手動武器 DPS／精魂／抗性工具箱
-
-<!-- 放入截圖至 docs/screenshots/ 後可取消以下註解
-| 總覽與連招 | 互動天賦樹與昇華 | 裝備市集與實戰工具箱 |
+| 總覽與實戰連招 | 互動天賦樹與雙武器組 | 裝備詞綴與商店快篩 |
 | :---: | :---: | :---: |
-| ![Overview](./docs/screenshots/overview.png) | ![Passive Tree](./docs/screenshots/passive-tree.png) | ![Tools](./docs/screenshots/tools.png) |
--->
+| ![總覽與實戰連招](./docs/screenshots/overview.jpg) | ![互動天賦樹與雙武器組](./docs/screenshots/passive-tree.jpg) | ![裝備詞綴與商店快篩](./docs/screenshots/gear.jpg) |
 
 ---
 
@@ -71,15 +63,15 @@ npm run electron:build
 
 ### 版本發布與自動更新流程（`v0.1.x`）
 
-平時推送修改到 `main` 分支（`git push origin main`）**不會**觸發雲端打包；僅於推送 `v*` 語意化版本標籤（例如 `v0.1.0`、`v0.1.1`）時會自動觸發 [`.github/workflows/release.yml`](./.github/workflows/release.yml)：
+平時推送修改到 `main` 分支（`git push origin main`）**不會**觸發雲端打包；僅於推送 `v*` 語意化版本標籤（例如 `v0.1.1`、`v0.1.2`）時會自動觸發 [`.github/workflows/release.yml`](./.github/workflows/release.yml)：
 
 ```bash
-# 1. 更新 package.json 中的 "version"（例如 0.1.0 -> 0.1.1）並補上 CHANGELOG.md
+# 1. 更新 package.json 中的 "version"（例如 0.1.1 -> 0.1.2）並補上 CHANGELOG.md
 # 2. 提交變更並推送版本標籤：
 git add package.json package-lock.json CHANGELOG.md
-git commit -m "release: v0.1.1"
-git tag v0.1.1
-git push origin main v0.1.1
+git commit -m "release: v0.1.2"
+git tag v0.1.2
+git push origin main v0.1.2
 ```
 
 GitHub Actions 會自動完成前端建置、NSIS 安裝檔打包、條件式 SignPath 雲端代碼簽章、`scripts/update-latest-yml.cjs` 雜湊重算，並發布至 GitHub Releases。
