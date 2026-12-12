@@ -1,95 +1,91 @@
 # PoE2 Build Hub
 
-**English** | [繁體中文](./README.zh-TW.md)
+**繁體中文** | [English](./README.en.md)
 
-**An offline-first Windows desktop cheat sheet and side-screen companion for Path of Exile 2 (1.0).**  
-*《Path of Exile 2》1.0 正式版純離線 Windows 桌面多職業拓荒速查面板與實戰工具箱*
-
----
-
-## Download
-
-Get the latest Windows installer (`PoE2-Build-Hub-Setup-*.exe`) directly from GitHub Releases:
-
-> **[Download Latest Windows Installer (`PoE2-Build-Hub-Setup-*.exe`)](https://github.com/Allenyuu/poe2-build-hub/releases/latest)**
-
-1. Download and run `PoE2-Build-Hub-Setup-*.exe` (Windows 10 / 11 x64).
-2. Place the window on your second monitor — or enable **Always on Top + Opacity** with the game in *Windowed Fullscreen*.
-3. Future updates are delivered automatically via **Check for Updates** in the titlebar.
+**專為《Path of Exile 2》1.0 正式版打造的純離線 Windows 桌面多職業拓荒速查面板與實戰工具箱。**
 
 ---
 
-## Core Features
+## 下載安裝
 
-- **Multi-Class & Custom Build Management**: Built-in PoE2 1.0 guides with instant class/build switching, per-build isolated progress, and zero-code custom build JSON import/export.
-- **Interactive Passive Tree, Ascendancy & Weapon Sets**: Level scrubber (`Lv 1–85`) synced with main passive glow overlays, **Weapon Set I / II** filtering (Gold shared / Red Set I / Green Set II), **0–8 pt Ascendancy tree**, and drag-to-calibrate alignment.
-- **Scannable Leveling, Trials & Endgame Cheat Sheets**: Auto-expanding campaign checklist, Act 1–3 permanent rewards table, Sekhemas / Chaos red-yellow-green hazard reference, Delirium anointing, Belt Charms, and Atlas/Tablets/Omens quick tables.
-- **Official Trade Hub & Manual Calculators**: One-click bilingual Vendor & Waystone Regex builders, Official Trade Market quick links (Global / TW), plus manual **Weapon DPS** (explicit `Ctrl+V` paste parse), **Spirit Budget**, and **Resistance & Rune** calculators.
-- **100% Offline Local Storage & Auto-Update**: Frameless side-screen Compact HUD (`380px–600px`), slide-over Notes Drawer, FAQ modal, local `user-data.json` persistence, and automatic GitHub Releases updates.
+請直接前往 GitHub Releases 下載最新版 Windows 安裝檔（`PoE2-Build-Hub-Setup-*.exe`）：
+
+> **[下載最新版 Windows 安裝檔（`PoE2-Build-Hub-Setup-*.exe`）](https://github.com/Allenyuu/poe2-build-hub/releases/latest)**
+
+1. 下載並執行 `PoE2-Build-Hub-Setup-*.exe`（支援 Windows 10 / 11 64 位元）。
+2. 將程式拖到副螢幕使用，或在遊戲設定為「無邊框視窗化」時開啟頂部 **視窗置頂 ＋ 透明度調整** 疊看攻略。
+3. 日後可透過標題列右上角 **檢查更新** 自動從 GitHub Releases 升級新版，既有進度與筆記不會遺失。
+
+> **安裝提醒**：早期開發版（`0.1.x`）在 SignPath 免費開源代碼簽章審核通過前尚未簽章；若安裝時遇到 Windows Defender SmartScreen 藍色警告視窗，請點擊「**其他資訊（More info）** ➔ **仍要執行（Run anyway）**」即可。
 
 ---
 
-## Screenshots
+## 核心特色
 
-| Overview & Combos | Interactive Passive Tree & Weapon Sets | Gear, Vendor Regex & Market |
+- **多職業／多流派切換與 JSON 匯入**：內建 PoE2 1.0 實戰流派（傭兵十字弓毒氣手榴彈＋永凍爆破流與暗影示範檔），依流派自動隔離進度與筆記，並支援免重編譯匯入／匯出自訂流派 JSON。
+- **互動主天賦＋昇華星盤＋雙武器組**：等級時間軸滑桿（Lv 1～85）即時連動發光路徑、**Weapon Set I／II 紅綠金三線濾鏡**、**0～8 點昇華天賦樹**，並支援上傳截圖與拖曳座標校準。
+- **拓荒進度、永久支線、試煉與異界速查**：主線清單自動展開當前未完成階段，搭配第一章～第三章永久獎勵表、絲克瑪／混沌試煉紅黃綠燈避雷與魂核表、項鍊塗油、腰帶護符及異界機制／碑牌／預兆速查。
+- **官方市集快搜與純手動工具箱**：內建繁中／英文商店與輿圖石避雷 Regex 一鍵複製、國際服／台服官方市集快搜，以及純手動 **武器 DPS 比對**（支援手動 `Ctrl+V` 純文字解析）、**精魂配額**與**抗性符文缺口配平器**。
+- **副螢幕無邊框體驗與本機存檔自動更新**：專為 `380px～600px` 窄視窗最佳化，提供視窗置頂、透明度滑桿、副螢幕極簡模式、跨分頁筆記抽屜與 `? 救急` 診斷彈窗，所有紀錄全存於本機 `user-data.json` 並支援 GitHub Releases 自動更新。
+
+---
+
+## 畫面預覽
+
+| 總覽與實戰連招 | 互動天賦樹與雙武器組 | 裝備詞綴與商店快篩 |
 | :---: | :---: | :---: |
-| ![Overview](./docs/screenshots/overview.jpg) | ![Passive Tree](./docs/screenshots/passive-tree.jpg) | ![Gear & Vendor Regex](./docs/screenshots/gear.jpg) |
+| ![總覽與實戰連招](./docs/screenshots/overview.jpg) | ![互動天賦樹與雙武器組](./docs/screenshots/passive-tree.jpg) | ![裝備詞綴與商店快篩](./docs/screenshots/gear.jpg) |
 
 ---
 
 <details>
-<summary><strong>Development, Build &amp; Release Instructions (For Developers)</strong></summary>
+<summary><strong>開發環境、本機打包與發版指令（開發者展開檢視）</strong></summary>
 
-### Prerequisites
+### 環境需求
 - Node.js 22 LTS
-- Windows 10 / 11 (for packaging the Windows NSIS installer)
+- Windows 10 / 11（打包 Windows NSIS 安裝檔用）
 
-### Local Development & Build Commands
+### 本機開發與打包指令
 
 ```bash
-# Install dependencies
+# 安裝相依套件
 npm ci
 
-# Type-check and build the React + Vite frontend
+# TypeScript 型別檢查與前端建置
 npm run build
 
-# Launch the Electron desktop app in development mode
+# 啟動 Electron 桌面版開發預覽
 npm run electron:dev
 
-# Package the Windows NSIS installer into release/
+# 本機打包 Windows NSIS 安裝檔（輸出至 release/）
 npm run electron:build
 ```
 
-### Automated Releases & Auto-Update
+### 版本發布與自動更新流程（`v0.1.x`）
 
-Routine commits pushed to `main` (`git push origin main`) **do not** trigger packaging or releases.  
-Only pushing a semantic version tag (`v*`, e.g., `v0.1.1`, `v0.1.2`) triggers [`.github/workflows/release.yml`](./.github/workflows/release.yml) on `windows-latest`:
+平時推送修改到 `main` 分支（`git push origin main`）**不會**觸發雲端打包；僅於推送 `v*` 語意化版本標籤（例如 `v0.1.1`、`v0.1.2`）時會自動觸發 [`.github/workflows/release.yml`](./.github/workflows/release.yml)：
 
 ```bash
-# 1. Update "version" in package.json (e.g., 0.1.1 -> 0.1.2) and document changes in CHANGELOG.md
-# 2. Commit and push a release tag:
+# 1. 更新 package.json 中的 "version"（例如 0.1.1 -> 0.1.2）並補上 CHANGELOG.md
+# 2. 提交變更並推送版本標籤：
 git add package.json package-lock.json CHANGELOG.md
 git commit -m "release: v0.1.2"
 git tag v0.1.2
 git push origin main v0.1.2
 ```
 
-The GitHub Actions workflow automatically:
-1. Runs `npm ci` and `npm run build`.
-2. Builds the NSIS installer (`PoE2-Build-Hub-Setup-${version}.exe`), `.blockmap`, and `latest.yml`.
-3. When SignPath secrets are configured, submits the installer for code signing via SignPath Foundation and recalculates the signed installer's SHA-512 hash and byte size in `latest.yml` (`scripts/update-latest-yml.cjs`) so `electron-updater` verification succeeds.
-4. Publishes all release artifacts to GitHub Releases.
+GitHub Actions 會自動完成前端建置、NSIS 安裝檔打包、條件式 SignPath 雲端代碼簽章、`scripts/update-latest-yml.cjs` 雜湊重算，並發布至 GitHub Releases。
 
 </details>
 
 ---
 
-## AI Transparency & Disclosure
+## AI 使用透明聲明
 
-This project is designed and maintained by [@Allenyuu](https://github.com/Allenyuu) using AI-assisted workflows:
-- **Development Assistance:** AI coding tools were used to accelerate UI scaffolding, refactoring, and boilerplate code. All architecture decisions, security boundaries, and release builds are reviewed and tested by the maintainer.
-- **Artwork & Guide Drafts:** The application icon was created with AI image generation, and initial build guides combine *Path of Exile 2* mechanics with AI-assisted ideation and structuring (continuously refined through in-game playtesting).
-- **Runtime Boundary:** AI is used strictly during development. The distributed desktop application itself makes **no calls to any AI APIs**; aside from checking public GitHub Releases for updates and opening links you explicitly click, it operates locally on your machine.
+本專案由 [@Allenyuu](https://github.com/Allenyuu) 規劃與維護，開發過程中有運用 AI 工具協助，特此透明說明：
+- **程式開發輔助**：介面建置、架構重構與基礎程式碼撰寫有借助 AI 程式助手加速完成；所有功能設計、安全邊界與發布版本均由維護者親自確認與實機測試。
+- **圖示與攻略初稿**：應用程式圖示透過 AI 繪圖工具輔助設計；初期流派攻略結合《PoE2》遊戲機制與 AI 協助發想整理，後續會依實際遊玩體驗持續修正微調，也歡迎玩家回報建議。
+- **軟體本體不串接 AI**：AI 僅用於開發與素材製作階段。實際安裝執行的桌面程式**不包含任何 AI 連線或呼叫功能**；除了檢查公開的 GitHub Releases 更新與你主動點擊的外部連結外，所有運作與存檔皆於本機完成。
 
 ---
 
@@ -97,23 +93,25 @@ This project is designed and maintained by [@Allenyuu](https://github.com/Alleny
 
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-### Scope & Build Provenance
-- Official Windows installers (`PoE2-Build-Hub-Setup-*.exe`) are built strictly from unmodified commits in this public repository (`https://github.com/Allenyuu/poe2-build-hub`) using GitHub Actions (`.github/workflows/release.yml`) on tagged releases (`v*`).
+> Full English Code Signing Policy (for SignPath reviewers): [`README.en.md#code-signing-policy`](./README.en.md#code-signing-policy)
 
-### Privacy & Security Policy
-- **Offline Static Guide & Manual Calculators**: PoE2 Build Hub is purely an offline build reference guide and manual calculator suite.
-- **No Game Interaction**: This software **never** reads game memory, **never** injects into or hooks game processes, and **never** intercepts global keyboard or mouse input. Any item statistics used in the DPS calculator are entered manually or pasted explicitly by the user via standard `Ctrl+V` plain text.
-- **Zero Telemetry & Local-Only Storage**: All user checklists, calibration coordinates, custom build JSONs, and notes are stored strictly locally on the user's machine (`app.getPath('userData')/user-data.json`). No personal data, analytics, or telemetry is ever collected or transmitted. External network access is limited strictly to checking/downloading public updates from GitHub Releases and opening user-clicked links in the system default browser.
+### 建置來源與透明度（Scope & Build Provenance）
+- 所有官方 Windows 安裝檔（`PoE2-Build-Hub-Setup-*.exe`）均由本公開 GitHub 倉庫（`https://github.com/Allenyuu/poe2-build-hub`）透過 GitHub Actions（`.github/workflows/release.yml`）於 `v*` 標籤直接從未修改原始碼建置產出。
 
-### Team Roles
-| Role | Member |
+### 隱私與遊戲安全原則（Privacy & Security Policy）
+- **純離線靜態攻略與手動計算機**：本軟體僅提供離線攻略速查與手動數據計算功能。
+- **絕不干涉遊戲程序**：本軟體**絕不讀取遊戲記憶體**、**絕不掛鉤或注入任何遊戲進程（No Hooking）**，亦**絕不在背景攔截鍵盤或滑鼠按鍵**；DPS 計算機的裝備數值均由使用者自行輸入或手動按標準 `Ctrl+V` 貼上純文字。
+- **無遙測、資料全存本機**：所有拓荒勾選進度、天賦校準座標、自訂流派與個人筆記僅儲存於使用者本機（`app.getPath('userData')/user-data.json`），絕不蒐集或回傳任何個人資料與使用紀錄。唯一連線行為僅限檢查／下載 GitHub Releases 公開新版，以及在系統預設瀏覽器開啟使用者主動點擊的外部連結。
+
+### 維護者角色（Team Roles）
+| Role / 角色 | Member / 成員 |
 | :--- | :--- |
-| **Committers** | [@Allenyuu](https://github.com/Allenyuu) |
-| **Reviewers** | [@Allenyuu](https://github.com/Allenyuu) |
-| **Approvers** | [@Allenyuu](https://github.com/Allenyuu) |
+| **Committers（程式碼提交者）** | [@Allenyuu](https://github.com/Allenyuu) |
+| **Reviewers（程式碼審查者）** | [@Allenyuu](https://github.com/Allenyuu) |
+| **Approvers（簽章核准者）** | [@Allenyuu](https://github.com/Allenyuu) |
 
 ---
 
-## License
+## 授權條款（License）
 
-This project is licensed under the [MIT License](./LICENSE).
+本專案採用 [MIT License](./LICENSE) 開源授權。
