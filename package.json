@@ -63,7 +63,8 @@
       {
         "provider": "github",
         "owner": "Allenyuu",
-        "repo": "poe2-build-hub"
+        "repo": "poe2-build-hub",
+        "releaseType": "release"
       }
     ]
   }

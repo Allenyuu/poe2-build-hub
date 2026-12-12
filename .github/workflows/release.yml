@@ -27,6 +27,17 @@ jobs:
       - name: Typecheck & build frontend
         run: npm run build
 
+      - name: Ensure GitHub Release exists for tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag --repo "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo "${{ github.repository }}" --title "PoE2 Build Hub $tag" --generate-notes
+          }
+
       - name: Build & publish Windows NSIS installer to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
