@@ -1,0 +1,158 @@
+import { sharedActRewards } from '../data/shared/actRewards'
+import { sharedWaystoneMods } from '../data/shared/mapMods'
+import { sharedTrials } from '../data/shared/trials'
+import type { BuildGuide, TabId } from '../types/build'
+import { collectText } from './text'
+
+export interface SearchEntry {
+  id: string
+  tab: TabId
+  title: string
+  text: string
+}
+
+/** 依當前選取的 BuildGuide 動態建立全站搜尋索引 */
+export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
+  return [
+    // 分頁 1
+    ...b.overview.identityCards.map((c) => ({ id: c.id, tab: 'overview' as const, title: c.title, text: collectText(c) })),
+    ...b.overview.ascendancyRoutes.map((r) => ({
+      id: r.id,
+      tab: 'overview' as const,
+      title: `昇華${r.route}：${r.name}（${r.en}）`,
+      text: collectText(r),
+    })),
+    ...b.combos.map((f) => ({ id: f.id, tab: 'overview' as const, title: `連招：${f.title}`, text: collectText(f) })),
+
+    // 分頁 2
+    ...b.levelingStages.map((s) => ({
+      id: s.id,
+      tab: 'leveling' as const,
+      title: `${s.range}｜${s.title}`,
+      text: collectText(s),
+    })),
+    {
+      id: 'permanent-rewards',
+      tab: 'leveling',
+      title: '必打永久獎勵支線速查表（第一章～第三章）',
+      text: `永久獎勵支線 ${collectText(sharedActRewards)} ${collectText(b.actRewardOverrides ?? {})}`,
+    },
+    ...sharedTrials.map((t) => {
+      const ov = b.trialNotes[t.id] ?? {}
+      return {
+        id: t.id,
+        tab: 'leveling' as const,
+        title: `第 ${t.order} 次試煉：${t.name}`,
+        text: `第 ${t.order} 次試煉 ${collectText({ ...t, ...ov })}`,
+      }
+    }),
+
+    // 分頁 3
+    ...b.skills.main.map((g) => ({
+      id: g.id,
+      tab: 'skills' as const,
+      title: `【${g.category}】${g.name}（${g.en}）`,
+      text: collectText(g),
+    })),
+    ...b.skills.spirit.map((g) => ({
+      id: g.id,
+      tab: 'skills' as const,
+      title: `精魂光環：${g.name}（${g.en}）`,
+      text: `精魂光環 Spirit ${collectText(g)}`,
+    })),
+    ...b.skills.backup.map((g) => ({
+      id: g.id,
+      tab: 'skills' as const,
+      title: `過渡備用：${g.name}（${g.en}）`,
+      text: `過渡與功能備用 ${collectText(g)}`,
+    })),
+
+    // 分頁 4
+    {
+      id: 'interactive-tree',
+      tab: 'passive',
+      title: '互動等級天賦樹（Lv 1～85）',
+      text: `互動天賦樹 等級滑桿 星盤 座標校準 ${collectText(b.passiveTree.nodes)}`,
+    },
+    { id: 'tree-tip', tab: 'passive', title: '天賦樹搜尋小提示', text: collectText(b.passiveTree.tip) },
+    ...b.passiveTree.stages.map((s) => ({
+      id: s.id,
+      tab: 'passive' as const,
+      title: `天賦${s.phase}｜${s.range}`,
+      text: collectText(s),
+    })),
+    {
+      id: 'attributes',
+      tab: 'passive',
+      title: '屬性點配比與防卡裝小抄',
+      text: `屬性 ${collectText(b.passiveTree.attributes)} ${collectText(b.passiveTree.attributeCheatSheet)}`,
+    },
+    { id: 'tree-links', tab: 'passive', title: '外部天賦模擬器連結', text: '外部天賦模擬器連結 Maxroll PoE2DB Mobalytics 書籤' },
+
+    // 分頁 5
+    ...b.vendorRegex.items.map((v) => ({
+      id: v.id,
+      tab: 'gear' as const,
+      title: `商店字串：${v.title}`,
+      text: `${collectText(v)} ${b.vendorRegex.note}`,
+    })),
+    {
+      id: 'vendor-checklist',
+      tab: 'gear',
+      title: '每次升級 10 秒掃商店',
+      text: `10 秒掃商店 ${collectText(b.vendorRegex.checklist)}`,
+    },
+    ...b.craftingGuide.steps.map((c) => ({
+      id: c.id,
+      tab: 'gear' as const,
+      title: `${b.craftingGuide.title} Step ${c.step}：${c.title}`,
+      text: collectText(c),
+    })),
+    ...b.gearAffixes.map((a) => ({ id: a.id, tab: 'gear' as const, title: `詞綴指南：${a.slot}`, text: collectText(a) })),
+    {
+      id: 'uniques',
+      tab: 'gear',
+      title: '平價過渡暗金裝備參考',
+      text: `暗金 ${b.uniques.note} ${collectText(b.uniques.items)}`,
+    },
+    ...b.endgameDefense.cards.map((c) => ({
+      id: c.id,
+      tab: 'gear' as const,
+      title: `${b.endgameDefense.title}：${c.title}`,
+      text: collectText(c),
+    })),
+    {
+      id: 'waystone-regex',
+      tab: 'gear',
+      title: '異界輿圖石避雷詞綴 ＋ Regex 產生器',
+      text: `輿圖石 Waystone 避雷 Regex ${collectText(sharedWaystoneMods)}`,
+    },
+    ...b.tradePresets.map((p) => ({
+      id: p.id,
+      tab: 'gear' as const,
+      title: `官方市集快搜：${p.title}`,
+      text: `官方市集 Trade ${collectText(p)}`,
+    })),
+    ...b.faq.map((f) => ({ id: f.id, tab: 'gear' as const, title: `FAQ：${f.q}`, text: collectText(f) })),
+
+    // 分頁 6
+    {
+      id: 'tool-dps',
+      tab: 'tools',
+      title: '通用武器 DPS 快速比對計算機',
+      text: '通用武器 DPS pDPS eDPS 物理傷害 元素傷害 攻速 暴擊率 十字弓 匕首 弓 錘 裝備解析',
+    },
+    {
+      id: 'tool-spirit',
+      tab: 'tools',
+      title: '精魂（Spirit）配額計算機',
+      text: `精魂 Spirit 配額計算機 ${collectText(b.defaultSpiritItems)}`,
+    },
+    {
+      id: 'tool-resist',
+      tab: 'tools',
+      title: '元素抗性與符文（Rune）缺口配平器',
+      text: '元素抗性 符文 Rune 火抗 冰抗 電抗 混沌抗性 紫晶 缺口配平',
+    },
+  ]
+}

@@ -1,0 +1,551 @@
+/**
+ * ============================================================================
+ *  Path of Exile 2 多職業互動攻略平台 — 通用型別定義（BuildGuide）
+ * ============================================================================
+ */
+
+export type TabId = 'overview' | 'leveling' | 'skills' | 'passive' | 'gear' | 'tools'
+
+export type Accent = 'gold' | 'ice' | 'gas' | 'fire'
+
+export type GemTag = 'ice' | 'gas' | 'fire' | 'phys' | 'utility'
+
+export type BaseClassId =
+  | 'mercenary'
+  | 'shadow'
+  | 'warrior'
+  | 'ranger'
+  | 'witch'
+  | 'sorceress'
+  | 'monk'
+  | 'duelist'
+  | 'huntress'
+  | 'druid'
+
+export type WeaponBaseId =
+  | 'crossbow'
+  | 'bow'
+  | 'dagger'
+  | 'claw'
+  | 'mace1h'
+  | 'mace2h'
+  | 'quarterstaff'
+  | 'spear'
+
+export type IconKey =
+  | 'crosshair'
+  | 'sparkles'
+  | 'zap'
+  | 'swords'
+  | 'map'
+  | 'gem'
+  | 'network'
+  | 'shield'
+  | 'snowflake'
+  | 'skull'
+  | 'flame'
+  | 'bomb'
+  | 'target'
+  | 'trophy'
+  | 'coins'
+  | 'hammer'
+  | 'store'
+  | 'footprints'
+  | 'wind'
+  | 'heart'
+  | 'book'
+  | 'wrench'
+  | 'gauge'
+  | 'ring'
+
+export interface BaseClassInfo {
+  id: BaseClassId
+  name: string
+  en: string
+  attrs: string
+  color: string
+}
+
+export interface BuildTheme {
+  /** 主強調色（覆寫 CSS 變數 --color-gold） */
+  gold: string
+  /** 控場／次要強調色（覆寫 --color-ice） */
+  ice: string
+  /** 毒氣／異常／成功強調色（覆寫 --color-gas） */
+  gas: string
+  /** 爆發／警示強調色（覆寫 --color-fire） */
+  fire: string
+}
+
+export interface HeroTag {
+  label: string
+  accent: Accent
+}
+
+export interface BuildHero {
+  title: string
+  en: string
+  summary: string
+  tags: HeroTag[]
+}
+
+export interface InfoCard {
+  id: string
+  title: string
+  en: string
+  icon: IconKey
+  accent: Accent
+  points: string[]
+}
+
+export interface AscendancyNode {
+  trial: string
+  name: string
+  en?: string
+  desc: string
+  highlight?: boolean
+}
+
+export interface AscendancyRoute {
+  id: string
+  route: string
+  name: string
+  en: string
+  tagline: string
+  recommended: boolean
+  accent: Accent
+  icon: IconKey
+  nodes: AscendancyNode[]
+}
+
+export interface ComboSkill {
+  name: string
+  accent: Accent
+}
+
+export interface ComboStep {
+  action: string
+  skills: ComboSkill[]
+}
+
+export interface ComboFlow {
+  id: string
+  title: string
+  en: string
+  accent: Accent
+  icon: IconKey
+  summary: string
+  steps: ComboStep[]
+}
+
+export type ChecklistTag = 'core' | 'boss' | 'trial'
+
+export interface ChecklistItem {
+  id: string
+  text: string
+  tag?: ChecklistTag
+}
+
+export interface LevelingStage {
+  id: string
+  order: number
+  range: string
+  title: string
+  accent: Accent
+  items: ChecklistItem[]
+}
+
+export interface PermanentReward {
+  id: string
+  act: 'Act 1' | 'Act 2' | 'Act 3'
+  actLabel: string
+  questOrBoss: string
+  en?: string
+  zone: string
+  reward: string
+  recommendation: string
+  accent: Accent
+}
+
+export interface TrialThreshold {
+  id: string
+  order: number
+  name: string
+  en?: string
+  level: string
+  life: string
+  resist: string
+  tips: string
+  accent: Accent
+}
+
+export interface TrialNoteOverride {
+  life?: string
+  resist?: string
+  tips?: string
+}
+
+export interface SupportGem {
+  name: string
+  en: string
+  tag: GemTag
+}
+
+export interface SupportSlot {
+  options: SupportGem[]
+}
+
+export interface SkillLink {
+  id: string
+  category: string
+  name: string
+  en: string
+  unlock: string
+  tag: GemTag
+  icon: IconKey
+  supports: SupportSlot[]
+  usage: string
+  note?: string
+}
+
+export interface SimpleGem {
+  id: string
+  name: string
+  en: string
+  tag: GemTag
+  timing: string
+  desc: string
+}
+
+export interface GemTagLegend {
+  tag: GemTag
+  label: string
+  desc: string
+}
+
+export interface PassiveStep {
+  label?: string
+  text: string
+}
+
+export interface PassiveStage {
+  id: string
+  phase: string
+  range: string
+  title: string
+  points?: string
+  accent: Accent
+  steps: PassiveStep[]
+}
+
+export interface AttributeAllocation {
+  id: 'attr-str' | 'attr-dex' | 'attr-int'
+  name: string
+  en: string
+  share: number
+  shareLabel: string
+  target: string
+  desc: string
+  color: string
+}
+
+export interface AttributeAnchor {
+  level: number
+  str: number
+  dex: number
+  int: number
+}
+
+export interface AttributeEstimate {
+  str: number
+  dex: number
+  int: number
+}
+
+export interface TreeLink {
+  id: string
+  title: string
+  url: string
+  note?: string
+}
+
+export type PassiveNodeKind = 'start' | 'notable' | 'jewel' | 'small' | 'attr'
+export type AttrNodeType = 'str' | 'dex' | 'int' | 'hybrid'
+export type NotableGlyph =
+  | 'crossbow'
+  | 'reload'
+  | 'grenade'
+  | 'flame'
+  | 'aoe'
+  | 'snowflake'
+  | 'shield'
+  | 'skull'
+  | 'turret'
+
+export interface PassiveTreeNode {
+  id: string
+  name: string
+  en?: string
+  x: number
+  y: number
+  kind: PassiveNodeKind
+  attrType?: AttrNodeType
+  glyph?: NotableGlyph
+  accent: Accent
+  unlockLevel: number
+  stepOrder: number
+  stageId: string
+  connections: string[]
+  effect: string
+  reason: string
+  labelPos?: 'top' | 'bottom' | 'left' | 'right'
+  ascNote?: string
+}
+
+export interface PassiveTreeZone {
+  id: string
+  label: string
+  sub?: string
+  x: number
+  y: number
+  accent: Accent
+}
+
+export interface PassiveTreeConfig {
+  /** 本機預設底圖路徑（放於 public/images/）；若為 null 則自動降級顯示暗黑奇幻 SVG 星盤 */
+  defaultImage: string | null
+  viewWidth: number
+  viewHeight: number
+  initialZoom: number
+  initialPan: { x: number; y: number }
+}
+
+export interface LevelQuickPreset {
+  level: number
+  label: string
+  short: string
+  stageId: string
+}
+
+export interface CustomTreePin {
+  id: string
+  xPct: number
+  yPct: number
+  unlockLevel: number
+  name: string
+  note?: string
+  accent: Accent
+}
+
+export interface VendorSearch {
+  id: string
+  title: string
+  zh: string
+  en: string
+  note: string
+  icon: IconKey
+}
+
+export interface CraftStep {
+  id: string
+  step: number
+  title: string
+  body: string
+  accent: Accent
+}
+
+export interface AffixGuide {
+  id: string
+  slot: string
+  icon: IconKey
+  base?: string
+  t1: string[]
+  t2: string[]
+}
+
+export interface UniqueSuggestion {
+  id: string
+  text: string
+}
+
+export interface StrategyCard {
+  id: string
+  title: string
+  body: string
+  accent: Accent
+  icon: IconKey
+}
+
+export interface FaqEntry {
+  id: string
+  q: string
+  checks: string[]
+}
+
+export interface WaystoneMod {
+  id: string
+  labelZh: string
+  labelEn: string
+  regexZh: string
+  regexEn: string
+  reason: string
+  severity: 'danger' | 'warn'
+  defaultSelected?: boolean
+}
+
+export interface TradeStatFilterChip {
+  zh: string
+  en: string
+}
+
+export interface TradePreset {
+  id: string
+  title: string
+  subtitle: string
+  icon: IconKey
+  accent: Accent
+  budgetTip: string
+  filters: TradeStatFilterChip[]
+}
+
+export interface WeaponStats {
+  label: string
+  weaponType: WeaponBaseId
+  physMin: number
+  physMax: number
+  elemMin: number
+  elemMax: number
+  aps: number
+  critChance: number
+  extraQuality: number
+}
+
+export interface DpsCalcConfig {
+  defaultWeaponType: WeaponBaseId
+  primaryMetric: 'pDPS' | 'eDPS' | 'totalDPS'
+  tip: string
+  sampleCurrent: WeaponStats
+  sampleCandidate: WeaponStats
+}
+
+export interface SpiritItem {
+  id: string
+  name: string
+  en: string
+  cost: number
+  enabled: boolean
+  category: 'aura' | 'support' | 'custom'
+  note?: string
+}
+
+export interface ResistState {
+  fire: number
+  cold: number
+  lightning: number
+  chaos: number
+  elemTarget: number
+  chaosTarget: number
+  elemRuneValue: number
+  chaosRuneValue: number
+}
+
+export interface TabMeta {
+  id: TabId
+  label: string
+  short: string
+  en: string
+  icon: IconKey
+}
+
+/* ---------------------------------------------------------------------------
+ * 完整通用流派資料結構：BuildGuide
+ * ------------------------------------------------------------------------- */
+export interface BuildGuide {
+  id: string
+  title: string
+  shortTitle: string
+  subtitle: string
+  version: string
+  baseClass: BaseClassId
+  ascendancies: string[]
+  tags: string[]
+  playstyle: string
+  /** 是否為示範範本（介面顯示「範本示範」徽章） */
+  isDemo?: boolean
+  /** 是否為使用者自行匯入的自訂流派 */
+  isCustom?: boolean
+  theme: BuildTheme
+
+  overview: {
+    hero: BuildHero
+    identityCards: InfoCard[]
+    ascendancyRoutes: AscendancyRoute[]
+    quickKeywords: string[]
+  }
+
+  combos: ComboFlow[]
+  levelingStages: LevelingStage[]
+  /** 覆寫全職業共用永久獎勵表中的「推薦選擇」文字（key 為 PermanentReward.id） */
+  actRewardOverrides?: Record<string, string>
+  /** 覆寫或補充四次試煉門檻表的流派專屬建議（key 為 trial-1 ～ trial-4） */
+  trialNotes: Record<string, TrialNoteOverride>
+
+  skills: {
+    main: SkillLink[]
+    spirit: SimpleGem[]
+    backup: SimpleGem[]
+    legend: GemTagLegend[]
+  }
+
+  passiveTree: {
+    tip: string
+    startNote: string
+    config: PassiveTreeConfig
+    zones: PassiveTreeZone[]
+    nodes: PassiveTreeNode[]
+    stages: PassiveStage[]
+    quickLevels: LevelQuickPreset[]
+    stageJumpLevels: Record<string, number>
+    defaultSelectedNodeId: string
+    attributes: AttributeAllocation[]
+    attributeAnchors: AttributeAnchor[]
+    pointAnchors: Array<[number, number]>
+    attributeCheatSheet: string
+    defaultTreeLinks: TreeLink[]
+  }
+
+  vendorRegex: {
+    items: VendorSearch[]
+    note: string
+    checklist: ChecklistItem[]
+  }
+
+  craftingGuide: {
+    title: string
+    en: string
+    steps: CraftStep[]
+  }
+
+  gearAffixes: AffixGuide[]
+
+  uniques: {
+    note: string
+    items: UniqueSuggestion[]
+  }
+
+  endgameDefense: {
+    title: string
+    en: string
+    cards: StrategyCard[]
+  }
+
+  tradePresets: TradePreset[]
+  /** 預設勾選的異界輿圖石避雷詞綴 ID（對應 shared/mapMods.ts） */
+  recommendedAvoidMapMods: string[]
+  faq: FaqEntry[]
+  notesPlaceholder: string
+
+  dpsCalcConfig: DpsCalcConfig
+  defaultSpiritItems: SpiritItem[]
+  defaultResistState: ResistState
+}

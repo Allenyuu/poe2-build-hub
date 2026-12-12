@@ -1,0 +1,2956 @@
+import type { BuildGuide } from '../../types/build'
+
+/**
+ * 預設流派：傭兵（獵巫人／戰術家）十字弓毒氣手榴彈＋永凍爆破流
+ * 無損整合完整 1.0 攻略與官方 76 節點真實座標資料。
+ */
+export const mercenaryGasGrenadeBuild: BuildGuide = {
+  "id": "mercenary-gas-grenade",
+  "title": "傭兵：十字弓毒氣手榴彈＋永凍爆破流",
+  "shortTitle": "傭兵・毒氣永凍流",
+  "subtitle": "十字弓毒氣手榴彈＋永凍爆破流｜獵巫人／戰術家",
+  "version": "1.0",
+  "baseClass": "mercenary",
+  "ascendancies": [
+    "獵巫人",
+    "戰術家"
+  ],
+  "tags": [
+    "低造價",
+    "拓荒",
+    "手榴彈",
+    "永凍控場",
+    "十字弓"
+  ],
+  "playstyle": "永凍彈凍場 ➔ 破片彈碎冰 ➔ 毒氣手榴彈＋爆炸矢引爆",
+  "theme": {
+    "gold": "#c8a86b",
+    "ice": "#38bdf8",
+    "gas": "#4ade80",
+    "fire": "#fb923c"
+  },
+  "overview": {
+    "hero": {
+      "title": "傭兵十字弓 毒氣手榴彈＋永凍爆破流",
+      "en": "Mercenary Crossbow · Gas Grenade + Permafrost Detonation",
+      "summary": "永凍彈凍場、破片彈碎冰、毒氣手榴彈鋪毒雲、爆炸矢一鍵引爆——低造價從第一章一路銜接到異界。",
+      "tags": [
+        {
+          "label": "獵巫人／戰術家",
+          "accent": "gold"
+        },
+        {
+          "label": "永凍控場",
+          "accent": "ice"
+        },
+        {
+          "label": "毒氣手榴彈",
+          "accent": "gas"
+        },
+        {
+          "label": "爆炸引爆",
+          "accent": "fire"
+        },
+        {
+          "label": "低造價",
+          "accent": "gold"
+        }
+      ]
+    },
+    "identityCards": [
+      {
+        "id": "ov-class",
+        "title": "創角職業",
+        "en": "Starting Class",
+        "icon": "crosshair",
+        "accent": "gold",
+        "points": [
+          "**傭兵（Mercenary）**，位於力量與敏捷交界處。",
+          "進第一個營地（**Clearfell Encampment**）即可取得十字弓。"
+        ]
+      },
+      {
+        "id": "ov-identity",
+        "title": "流派特色",
+        "en": "Build Identity",
+        "icon": "sparkles",
+        "accent": "gas",
+        "points": [
+          "**低造價**、不依賴高價暗金裝。",
+          "從第一章到異界刷圖**銜接順暢**。"
+        ]
+      },
+      {
+        "id": "ov-mechanics",
+        "title": "1.0 核心機制優勢",
+        "en": "1.0 Core Mechanics",
+        "icon": "zap",
+        "accent": "ice",
+        "points": [
+          "十字弓切換彈藥會在**背景自動裝填**。",
+          "手榴彈改為**獨立冷卻充能**，鋪場與引爆節奏明快。"
+        ]
+      }
+    ],
+    "ascendancyRoutes": [
+      {
+        "id": "asc-witchhunter",
+        "route": "路線 A",
+        "name": "獵巫人",
+        "en": "Witchhunter",
+        "tagline": "炸圖爽感首選（預設推薦）",
+        "recommended": true,
+        "accent": "fire",
+        "icon": "flame",
+        "nodes": [
+          {
+            "trial": "第 1 次試煉",
+            "name": "無情",
+            "en": "Pitiless Killer",
+            "desc": "對滿血敵人直接削血（約 10%～30%），配合高單發傷手榴彈可迅速壓低小怪血線。"
+          },
+          {
+            "trial": "第 2 次試煉",
+            "name": "狂熱者",
+            "en": "Zealous Inquisition",
+            "desc": "**核心爽點**，怪物死亡時有機率引發爆炸（依怪物最大生命造成物理範圍傷），刷圖形成連鎖屍爆。",
+            "highlight": true
+          },
+          {
+            "trial": "第 3 次試煉",
+            "name": "審判",
+            "en": "Judge, Jury, and Executioner",
+            "desc": "強化斬殺線與對頭目單體輸出。"
+          },
+          {
+            "trial": "第 4 次試煉",
+            "name": "巫術結界",
+            "en": "Sorcery Ward",
+            "desc": "提供額外吸收元素傷害的護盾，大幅減輕異界元素傷害壓力，同時騰出裝備詞綴空間補混沌抗性。"
+          }
+        ]
+      },
+      {
+        "id": "asc-tactician",
+        "route": "路線 B",
+        "name": "戰術家",
+        "en": "Tactician",
+        "tagline": "砲塔控場＋穩定打王",
+        "recommended": false,
+        "accent": "ice",
+        "icon": "target",
+        "nodes": [
+          {
+            "trial": "第 1 次試煉",
+            "name": "壓制火力",
+            "en": "Suppressing Fire",
+            "desc": "投射物傷害可累積定身／釘身值，強化硬控場。"
+          },
+          {
+            "trial": "第 2 次試煉",
+            "name": "砲兵支援／砲塔相關節點",
+            "en": "Turret Nodes",
+            "desc": "強化砲塔數量與攻速，打王時自動補傷與協助觸發。",
+            "highlight": true
+          },
+          {
+            "trial": "第 3、4 次試煉",
+            "name": "攻擊增傷光環與防禦強化",
+            "desc": "優先取得自身攻擊增傷光環與護甲／閃避防禦強化節點。"
+          }
+        ]
+      }
+    ],
+    "quickKeywords": [
+      "腐蝕",
+      "跑速",
+      "電抗",
+      "試煉",
+      "紫晶"
+    ]
+  },
+  "combos": [
+    {
+      "id": "combo-clear",
+      "title": "平時刷圖循環",
+      "en": "Mapping Loop",
+      "accent": "ice",
+      "icon": "map",
+      "summary": "見怪先射「永凍彈」凍場 ➔ 接「破片彈」碎冰連鎖爆破 ➔ 遇黃怪順手丟「毒氣手榴彈」＋「爆炸矢」收尾。",
+      "steps": [
+        {
+          "action": "見怪先射，凍場",
+          "skills": [
+            {
+              "name": "永凍彈",
+              "accent": "ice"
+            }
+          ]
+        },
+        {
+          "action": "碎冰連鎖爆破",
+          "skills": [
+            {
+              "name": "破片彈",
+              "accent": "gold"
+            }
+          ]
+        },
+        {
+          "action": "遇黃怪順手丟，收尾",
+          "skills": [
+            {
+              "name": "毒氣手榴彈",
+              "accent": "gas"
+            },
+            {
+              "name": "爆炸矢",
+              "accent": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combo-boss",
+      "title": "打王爆發循環",
+      "en": "Bossing Burst",
+      "accent": "fire",
+      "icon": "skull",
+      "summary": "往王腳下傾瀉「毒氣手榴彈（連腐蝕破甲）」 ➔ 射「永凍彈」控場 ➔ 接「爆炸矢／爆炸手榴彈」瞬間引爆整片毒雲。",
+      "steps": [
+        {
+          "action": "往王腳下傾瀉（連腐蝕破甲）",
+          "skills": [
+            {
+              "name": "毒氣手榴彈",
+              "accent": "gas"
+            }
+          ]
+        },
+        {
+          "action": "射出控場",
+          "skills": [
+            {
+              "name": "永凍彈",
+              "accent": "ice"
+            }
+          ]
+        },
+        {
+          "action": "瞬間引爆整片毒雲",
+          "skills": [
+            {
+              "name": "爆炸矢",
+              "accent": "fire"
+            },
+            {
+              "name": "爆炸手榴彈",
+              "accent": "fire"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "levelingStages": [
+    {
+      "id": "lv-01",
+      "order": 1,
+      "range": "Lv 1～5",
+      "title": "第一章前段：營地～泥濘",
+      "accent": "gold",
+      "items": [
+        {
+          "id": "lv-01-1",
+          "text": "創角選傭兵，進營地領取十字弓。"
+        },
+        {
+          "id": "lv-01-2",
+          "text": "依序用未切割寶石兌換：1. **破片彈（Fragmentation Rounds）** ➔ 2. **爆炸手榴彈（Explosive Grenade）** ➔ 3. **永凍彈（Permafrost Bolts）**。"
+        },
+        {
+          "id": "lv-01-3",
+          "text": "輔助寶石：破片彈連「雙管（Double Barrel）」；手榴彈連「散射（Scattershot）」。"
+        },
+        {
+          "id": "lv-01-4",
+          "text": "商店優先找 `+10%～15% 移動速度` 鞋子與高物理傷十字弓。"
+        }
+      ]
+    },
+    {
+      "id": "lv-02",
+      "order": 2,
+      "range": "Lv 6～13",
+      "title": "第一章中後段：墓園～章節王",
+      "accent": "ice",
+      "items": [
+        {
+          "id": "lv-02-1",
+          "text": "補上「高速彈（High Velocity Rounds）」作為前期打王備用。"
+        },
+        {
+          "id": "lv-02-2",
+          "text": "完成第一章支線首領拿到第一顆未切割精魂寶石，立刻開啟 **灰燼之捷（Herald of Ash）**。",
+          "tag": "core"
+        },
+        {
+          "id": "lv-02-3",
+          "text": "順手清完第一章提供永久天賦點數與元素抗性獎勵的支線王。"
+        },
+        {
+          "id": "lv-02-4",
+          "text": "輔助補齊：永凍彈連「冰川（Glaciation）」；破片彈連「殘暴（Brutality）」或「原始武裝（Primal Armament）」。"
+        },
+        {
+          "id": "lv-02-5",
+          "text": "**王前提醒（Geonor）**：偏重冰冷傷害，進場前盡量將冰抗撐到約 30% 以上，並更新最新階級生命藥水。",
+          "tag": "boss"
+        }
+      ]
+    },
+    {
+      "id": "lv-03",
+      "order": 3,
+      "range": "Lv 14～21",
+      "title": "第二章全段：商隊～無畏號",
+      "accent": "gas",
+      "items": [
+        {
+          "id": "lv-03-1",
+          "text": "**核心質變**：14 級解鎖三階技能寶石，第一時間換出 **毒氣手榴彈（Gas Grenade）**。",
+          "tag": "core"
+        },
+        {
+          "id": "lv-03-2",
+          "text": "把「散射（Scattershot）」移給毒氣手榴彈，並連上 **腐蝕（Corrosion）** 處理 1.0 破甲問題。",
+          "tag": "core"
+        },
+        {
+          "id": "lv-03-3",
+          "text": "選配「閃光手榴彈（Flash Grenade）」作為保命或累積暈眩手段。"
+        },
+        {
+          "id": "lv-03-4",
+          "text": "**王前提醒（Jamanra）**：偏重閃電傷害，先在商店買電抗防具／戒指與 **抗閃電護符（Topaz Charm）**。",
+          "tag": "boss"
+        },
+        {
+          "id": "lv-03-5",
+          "text": "完成第 1 次昇華試煉，轉職獵巫人（無情）或戰術家（壓制火力）。",
+          "tag": "trial"
+        }
+      ]
+    },
+    {
+      "id": "lv-04",
+      "order": 4,
+      "range": "Lv 22～30",
+      "title": "第三章前段：叢林～神廟",
+      "accent": "fire",
+      "items": [
+        {
+          "id": "lv-04-1",
+          "text": "換出 **爆炸矢（Explosive Shot）**，取代手動等爆炸手榴彈延遲，實現遠距即時引爆毒雲。",
+          "tag": "core"
+        },
+        {
+          "id": "lv-04-2",
+          "text": "爆炸矢連「火焰灌注（Fire Infusion）」；永凍彈補「武術節奏（Martial Tempo）」。"
+        },
+        {
+          "id": "lv-04-3",
+          "text": "精魂足夠時補開 **疾風之舞（Wind Dancer）**，增加閃避與近戰擊退容錯。"
+        }
+      ]
+    },
+    {
+      "id": "lv-05",
+      "order": 5,
+      "range": "Lv 31～45",
+      "title": "第三章後段～中段劇情",
+      "accent": "gold",
+      "items": [
+        {
+          "id": "lv-05-1",
+          "text": "每 4～6 級持續汰換高物理基底十字弓，並利用基礎通貨與物理符文（Iron Rune）強化過渡武器。"
+        },
+        {
+          "id": "lv-05-2",
+          "text": "清完第三章提供永久精魂、抗性或屬性獎勵的支線任務。"
+        },
+        {
+          "id": "lv-05-3",
+          "text": "完成第 2 次昇華試煉（獵巫人點出「狂熱者」屍爆，刷圖手感迎來最大質變）。",
+          "tag": "trial"
+        }
+      ]
+    },
+    {
+      "id": "lv-06",
+      "order": 6,
+      "range": "Lv 46～65",
+      "title": "後期劇情～進異界前",
+      "accent": "ice",
+      "items": [
+        {
+          "id": "lv-06-1",
+          "text": "全身防具逐步轉為「護甲＋閃避」複合基底，將火／冰／電三抗朝 75% 拉齊。"
+        },
+        {
+          "id": "lv-06-2",
+          "text": "檢查輔助寶石孔數，優先幫「毒氣手榴彈」與「永凍彈」開到 4 連。"
+        },
+        {
+          "id": "lv-06-3",
+          "text": "完成第 3 次昇華試煉，並準備一對紫晶戒指（Amethyst Ring）為異界混沌抗性鋪路。",
+          "tag": "trial"
+        }
+      ]
+    },
+    {
+      "id": "lv-07",
+      "order": 7,
+      "range": "Lv 70+",
+      "title": "異界成型與低造價畢業",
+      "accent": "gas",
+      "items": [
+        {
+          "id": "lv-07-1",
+          "text": "完成第 4 次昇華試煉（獵巫人拿「巫術結界」大幅強化元素防禦）。",
+          "tag": "trial"
+        },
+        {
+          "id": "lv-07-2",
+          "text": "在天賦珠寶槽放入平價珠寶（優先詞綴：手榴彈傷害、範圍傷害、十字弓裝填速度、最大生命）。"
+        },
+        {
+          "id": "lv-07-3",
+          "text": "將混沌抗性拉升至 40%～75%，項鍊補上 `+1～2 投射物技能等級` 與精魂上限。"
+        }
+      ]
+    }
+  ],
+  "actRewardOverrides": {
+    "pr-a1-crowbell": "必打！前期搶先點出 Remorseless 與快速裝填大點。",
+    "pr-a1-king-mist": "最高優先！取得後立刻開啟「灰燼之捷（Herald of Ash）」加速清圖。",
+    "pr-a2-kabala": "必打！加速點出正下方「擲彈兵」與「集束炸彈」。",
+    "pr-a2-ancient-vows": "前期 30 級前若缺魔可先選「藥水魔力回復」；進異界後隨時可回祭壇免費切換為「護符充能」。",
+    "pr-a3-silverfist": "必打！注意走位躲翻滾重砸，建議先用永凍彈控場再丟毒氣手榴彈。",
+    "pr-a3-venom-crypts": "傭兵推薦優先選「元素異常門檻」（防異界被冰凍感電）或「魔力回復率」（手感更順）。",
+    "pr-a3-ignagduk": "必打！拿到後精魂足夠同時開「灰燼之捷＋疾風之舞（Wind Dancer）」。"
+  },
+  "trialNotes": {
+    "trial-1": {
+      "life": "約 450～600+",
+      "resist": "火／電抗 30%+；遺物優先裝「榮譽抗性（Honour Resistance）」與最大榮譽。",
+      "tips": "十字弓武器等級務必跟上；開房間先用「永凍彈」凍住怪群再丟手榴彈，減少被蹭掉榮譽值。"
+    },
+    "trial-2": {
+      "life": "約 900～1,200+",
+      "resist": "火／冰／電三抗 50%+，防具補上護甲與閃避。",
+      "tips": "選負面詞綴時，盡量避開「敵人大幅加速、隨機傳送、場地持續扣血／石化」等容易打亂丟雷節奏的選項。"
+    },
+    "trial-3": {
+      "life": "約 1,600～2,000+",
+      "resist": "三元素抗性接近或達 75%，混沌抗性盡量脫離大幅負值（目標 0%～20%+）。",
+      "tips": "確認毒氣手榴彈已連「腐蝕」破甲且傷害能迅速壓制精英怪，鞋子跑速建議達 20%～25%+。"
+    },
+    "trial-4": {
+      "life": "約 2,400～3,000+（獵巫人搭配巫術結界會更穩）",
+      "resist": "三元素抗性滿 75%、混沌抗性 40%～75%；若打絲克瑪路線，遺物建議把榮譽抗性撐近上限。",
+      "tips": "優先確保單體秒王傷害足夠，縮短尾王機制時間是最省心的保命方式。"
+    }
+  },
+  "skills": {
+    "main": [
+      {
+        "id": "gem-permafrost",
+        "category": "控場起手",
+        "name": "永凍彈",
+        "en": "Permafrost Bolts",
+        "unlock": "Lv 1+",
+        "tag": "ice",
+        "icon": "snowflake",
+        "supports": [
+          {
+            "options": [
+              {
+                "name": "散射",
+                "en": "Scattershot",
+                "tag": "phys"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "冰川",
+                "en": "Glaciation",
+                "tag": "ice"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "武術節奏",
+                "en": "Martial Tempo",
+                "tag": "utility"
+              }
+            ]
+          }
+        ],
+        "usage": "進場第一發大範圍扇形凍怪，提供安全輸出與走位空間。"
+      },
+      {
+        "id": "gem-fragmentation",
+        "category": "群怪清場",
+        "name": "破片彈",
+        "en": "Fragmentation Rounds",
+        "unlock": "Lv 1+",
+        "tag": "phys",
+        "icon": "crosshair",
+        "supports": [
+          {
+            "options": [
+              {
+                "name": "原始武裝",
+                "en": "Primal Armament",
+                "tag": "fire"
+              },
+              {
+                "name": "殘暴",
+                "en": "Brutality",
+                "tag": "phys"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "範圍擴大",
+                "en": "Magnified Effect",
+                "tag": "utility"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "雙管",
+                "en": "Double Barrel",
+                "tag": "phys"
+              }
+            ]
+          }
+        ],
+        "usage": "擊碎被永凍彈凍結的目標造成高額物理範圍爆發（若裝備帶大量元素點傷則選**原始武裝**，純物理選**殘暴**）。"
+      },
+      {
+        "id": "gem-gas-grenade",
+        "category": "核心秒王",
+        "name": "毒氣手榴彈",
+        "en": "Gas Grenade",
+        "unlock": "Lv 14+",
+        "tag": "gas",
+        "icon": "bomb",
+        "supports": [
+          {
+            "options": [
+              {
+                "name": "散射",
+                "en": "Scattershot",
+                "tag": "phys"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "腐蝕",
+                "en": "Corrosion",
+                "tag": "gas"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "致命毒藥",
+                "en": "Deadly Poison",
+                "tag": "gas"
+              },
+              {
+                "name": "範圍擴大",
+                "en": "Magnified Effect",
+                "tag": "utility"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "獨創",
+                "en": "Ingenuity",
+                "tag": "utility"
+              }
+            ]
+          }
+        ],
+        "usage": "1.0 獨立充能主力技能，一次傾瀉多顆毒雲疊加並靠**腐蝕**扒光王的護甲。"
+      },
+      {
+        "id": "gem-explosive-shot",
+        "category": "毒雲引爆",
+        "name": "爆炸矢",
+        "en": "Explosive Shot",
+        "unlock": "Lv 22+",
+        "tag": "fire",
+        "icon": "flame",
+        "supports": [
+          {
+            "options": [
+              {
+                "name": "火焰灌注",
+                "en": "Fire Infusion",
+                "tag": "fire"
+              }
+            ]
+          },
+          {
+            "options": [
+              {
+                "name": "集中效應",
+                "en": "Concentrated Effect",
+                "tag": "fire"
+              }
+            ]
+          }
+        ],
+        "usage": "遠距離瞬間點燃並引爆地面毒氣雲，打出毀滅級二次範圍爆炸。",
+        "note": "前期（Lv 22 之前）先用 **爆炸手榴彈（Explosive Grenade）** 代替引爆。"
+      }
+    ],
+    "spirit": [
+      {
+        "id": "gem-herald-of-ash",
+        "name": "灰燼之捷",
+        "en": "Herald of Ash",
+        "tag": "fire",
+        "timing": "第一章取得首顆精魂寶石就開",
+        "desc": "溢傷點燃大幅加速清圖。"
+      },
+      {
+        "id": "gem-wind-dancer",
+        "name": "疾風之舞",
+        "en": "Wind Dancer",
+        "tag": "utility",
+        "timing": "第三章後精魂足夠時開啟",
+        "desc": "提升閃避並在被近戰貼臉時擊退保命。"
+      }
+    ],
+    "backup": [
+      {
+        "id": "gem-high-velocity",
+        "name": "高速彈",
+        "en": "High Velocity Rounds",
+        "tag": "phys",
+        "timing": "第一章",
+        "desc": "第一章打王補單體用。"
+      },
+      {
+        "id": "gem-flash-grenade",
+        "name": "閃光手榴彈",
+        "en": "Flash Grenade",
+        "tag": "utility",
+        "timing": "第二章",
+        "desc": "第二章過渡控場／致盲保命選配。"
+      }
+    ],
+    "legend": [
+      {
+        "tag": "ice",
+        "label": "冰凍控場",
+        "desc": "永凍彈／冰凍累積"
+      },
+      {
+        "tag": "gas",
+        "label": "毒氣混沌",
+        "desc": "毒雲／中毒／腐蝕破甲"
+      },
+      {
+        "tag": "fire",
+        "label": "火焰引爆",
+        "desc": "引爆／元素附加傷"
+      },
+      {
+        "tag": "phys",
+        "label": "物理投射",
+        "desc": "十字弓物理／彈道"
+      },
+      {
+        "tag": "utility",
+        "label": "功能通用",
+        "desc": "範圍／冷卻／機制"
+      }
+    ]
+  },
+  "passiveTree": {
+    "tip": "天賦大點譯名可能隨 1.0 在地化微調，建議直接於遊戲天賦樹右上角搜尋關鍵字如 `手榴彈`、`裝填`、`範圍`、`冰凍` 對照點選。",
+    "startNote": "傭兵起點位於天賦樹**右下角力量／敏捷交界**。",
+    "config": {
+      "defaultImage": "./images/mercenary-tree.png",
+      "viewWidth": 1200,
+      "viewHeight": 1050,
+      "initialZoom": 1.15,
+      "initialPan": {
+        "x": -75,
+        "y": -10
+      }
+    },
+    "zones": [
+      {
+        "id": "z-start",
+        "label": "傭兵起點（力／敏）",
+        "sub": "Mercenary Start",
+        "x": 509,
+        "y": 24,
+        "accent": "gold"
+      },
+      {
+        "id": "z-proj",
+        "label": "投射物與十字弓區",
+        "sub": "Projectile & Crossbow",
+        "x": 755,
+        "y": 150,
+        "accent": "gold"
+      },
+      {
+        "id": "z-grenade",
+        "label": "手榴彈核心群",
+        "sub": "Grenadier & Cluster Bombs",
+        "x": 385,
+        "y": 555,
+        "accent": "gas"
+      },
+      {
+        "id": "z-dex",
+        "label": "右側敏捷異常與裝填",
+        "sub": "Reload & Freeze Buildup",
+        "x": 855,
+        "y": 615,
+        "accent": "ice"
+      },
+      {
+        "id": "z-endgame",
+        "label": "異界外圈爆破與範圍",
+        "sub": "Authority & Repeating Explosives",
+        "x": 525,
+        "y": 1018,
+        "accent": "fire"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n-50986",
+        "name": "傭兵起點",
+        "en": "Mercenary Start",
+        "x": 509.3,
+        "y": 60.9,
+        "kind": "start",
+        "accent": "gold",
+        "unlockLevel": 1,
+        "stepOrder": 0,
+        "stageId": "tree-1",
+        "connections": [
+          "n-59915"
+        ],
+        "effect": "力量與敏捷交界起點，出門往右側投射物分支推進（不走左側近戰線）。",
+        "reason": "所有十字弓彈藥與手榴彈皆受益於右側投射物與裝填節點。",
+        "labelPos": "top"
+      },
+      {
+        "id": "n-59915",
+        "name": "Projectile Damage",
+        "en": "Projectile Damage",
+        "x": 521.5,
+        "y": 80.8,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 2,
+        "stepOrder": 1,
+        "stageId": "tree-1",
+        "connections": [
+          "n-50986",
+          "n-97"
+        ],
+        "effect": "10% increased Projectile Damage",
+        "reason": "第 1 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-97",
+        "name": "Attack Speed",
+        "en": "Attack Speed",
+        "x": 509.3,
+        "y": 132.2,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 3,
+        "stepOrder": 2,
+        "stageId": "tree-1",
+        "connections": [
+          "n-59915",
+          "n-14254"
+        ],
+        "effect": "3% increased Attack Speed",
+        "reason": "第 2 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-14254",
+        "name": "Attack Speed",
+        "en": "Attack Speed",
+        "x": 522.2,
+        "y": 139.7,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 3,
+        "stepOrder": 3,
+        "stageId": "tree-1",
+        "connections": [
+          "n-97",
+          "n-13081"
+        ],
+        "effect": "3% increased Attack Speed",
+        "reason": "第 3 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-13081",
+        "name": "Projectile Damage",
+        "en": "Projectile Damage",
+        "x": 550.1,
+        "y": 157.8,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 4,
+        "stepOrder": 4,
+        "stageId": "tree-1",
+        "connections": [
+          "n-14254",
+          "n-44605"
+        ],
+        "effect": "10% increased Projectile Damage",
+        "reason": "第 4 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-44605",
+        "name": "無情",
+        "en": "Remorseless",
+        "x": 548.3,
+        "y": 178.4,
+        "kind": "notable",
+        "glyph": "crossbow",
+        "accent": "gold",
+        "unlockLevel": 5,
+        "stepOrder": 5,
+        "stageId": "tree-1",
+        "connections": [
+          "n-13081",
+          "n-59881"
+        ],
+        "effect": "+15% 投射物傷害、對 2 公尺內敵人 +30% 擊暈累積、+5 力量與敏捷。",
+        "reason": "第 1 個必拿核心大點，第一章起手清怪與壓制敵人最直接的增傷來源。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-59881",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 608,
+        "y": 200.9,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 6,
+        "stepOrder": 6,
+        "stageId": "tree-1",
+        "connections": [
+          "n-44605",
+          "n-28556",
+          "n-54417"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 6 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-28556",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 646.9,
+        "y": 195.3,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 6,
+        "stepOrder": 7,
+        "stageId": "tree-1",
+        "connections": [
+          "n-59881",
+          "n-16489"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 7 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-16489",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 685.1,
+        "y": 231,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 7,
+        "stepOrder": 8,
+        "stageId": "tree-1",
+        "connections": [
+          "n-28556",
+          "n-10909"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 8 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-10909",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 673.2,
+        "y": 180.1,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 8,
+        "stepOrder": 9,
+        "stageId": "tree-1",
+        "connections": [
+          "n-16489",
+          "n-33053"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 9 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-33053",
+        "name": "Projectile Damage",
+        "en": "Projectile Damage",
+        "x": 713.9,
+        "y": 179.1,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 9,
+        "stepOrder": 10,
+        "stageId": "tree-1",
+        "connections": [
+          "n-10909",
+          "n-17726"
+        ],
+        "effect": "10% increased Projectile Damage",
+        "reason": "第 10 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-17726",
+        "name": "Stun Buildup",
+        "en": "Stun Buildup",
+        "x": 714.3,
+        "y": 194.1,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 9,
+        "stepOrder": 11,
+        "stageId": "tree-1",
+        "connections": [
+          "n-33053",
+          "n-11826"
+        ],
+        "effect": "15% increased Stun Buildup",
+        "reason": "第 11 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-11826",
+        "name": "重型彈藥",
+        "en": "Heavy Ammunition",
+        "x": 712,
+        "y": 211.3,
+        "kind": "notable",
+        "glyph": "crossbow",
+        "accent": "gold",
+        "unlockLevel": 10,
+        "stepOrder": 12,
+        "stageId": "tree-1",
+        "connections": [
+          "n-17726"
+        ],
+        "effect": "+40% 投射物傷害、+40% 投射物擊暈累積（-5% 攻擊速度）。",
+        "reason": "前期大幅拉高破片彈與永凍彈單發傷害，清圖與打王明顯有感。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-54417",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 582.9,
+        "y": 294.5,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 11,
+        "stepOrder": 13,
+        "stageId": "tree-1",
+        "connections": [
+          "n-59881",
+          "n-49657"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 13 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-49657",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 528.9,
+        "y": 348.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 11,
+        "stepOrder": 14,
+        "stageId": "tree-1",
+        "connections": [
+          "n-54417",
+          "n-63526"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 14 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-63526",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 404,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 12,
+        "stepOrder": 15,
+        "stageId": "tree-1",
+        "connections": [
+          "n-49657",
+          "n-60191",
+          "n-48635"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 15 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-60191",
+        "name": "Bolt Speed",
+        "en": "Bolt Speed",
+        "x": 519.8,
+        "y": 432.7,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 12,
+        "stepOrder": 16,
+        "stageId": "tree-1",
+        "connections": [
+          "n-63526",
+          "n-14602"
+        ],
+        "effect": "8% increased Bolt Speed",
+        "reason": "第 16 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-14602",
+        "name": "特化彈藥",
+        "en": "Specialised Shots",
+        "x": 539.6,
+        "y": 443.2,
+        "kind": "notable",
+        "glyph": "crossbow",
+        "accent": "ice",
+        "unlockLevel": 13,
+        "stepOrder": 17,
+        "stageId": "tree-1",
+        "connections": [
+          "n-60191"
+        ],
+        "effect": "+20% 十字弓傷害、+15% 弩矢飛行速度。",
+        "reason": "南下主幹必經大點，同時強化十字弓基傷與永凍彈／爆炸矢命中率。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-48635",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509,
+        "y": 482.3,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 13,
+        "stepOrder": 18,
+        "stageId": "tree-1",
+        "connections": [
+          "n-63526",
+          "n-21755"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 18 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-21755",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 564.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 14,
+        "stepOrder": 19,
+        "stageId": "tree-1",
+        "connections": [
+          "n-48635",
+          "n-52274",
+          "n-56608",
+          "n-11410"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 19 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-52274",
+        "name": "Grenade Damage",
+        "en": "Grenade Damage",
+        "x": 482.8,
+        "y": 544.3,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 14,
+        "stepOrder": 20,
+        "stageId": "tree-1",
+        "connections": [
+          "n-21755",
+          "n-3109"
+        ],
+        "effect": "12% increased Grenade Damage",
+        "reason": "第 20 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-3109",
+        "name": "Grenade Area",
+        "en": "Grenade Area",
+        "x": 491.7,
+        "y": 522.8,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 14,
+        "stepOrder": 21,
+        "stageId": "tree-1",
+        "connections": [
+          "n-52274",
+          "n-29514"
+        ],
+        "effect": "10% increased Grenade Area of Effect",
+        "reason": "第 21 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-29514",
+        "name": "集束炸彈",
+        "en": "Cluster Bombs",
+        "x": 482.8,
+        "y": 501.3,
+        "kind": "notable",
+        "glyph": "grenade",
+        "accent": "gas",
+        "unlockLevel": 14,
+        "stepOrder": 22,
+        "stageId": "tree-1",
+        "connections": [
+          "n-3109",
+          "n-24299"
+        ],
+        "effect": "手榴彈額外發射 +1 投射物（引爆時間 +50%，後續可用易爆手榴彈抵消）。",
+        "reason": "14 級換出毒氣手榴彈後立即起飛，單次投擲鋪出更多重疊毒雲。",
+        "labelPos": "bottom"
+      },
+      {
+        "id": "n-24299",
+        "name": "Grenade Mastery",
+        "en": "Grenade Mastery",
+        "x": 462.4,
+        "y": 523.5,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 15,
+        "stepOrder": 23,
+        "stageId": "tree-1",
+        "connections": [
+          "n-29514",
+          "n-58714"
+        ],
+        "effect": "可選 +5 力量／敏捷／智慧（依裝備與寶石需求切換）。",
+        "reason": "第 23 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-58714",
+        "name": "擲彈兵",
+        "en": "Grenadier",
+        "x": 422.9,
+        "y": 500.6,
+        "kind": "notable",
+        "glyph": "grenade",
+        "accent": "gas",
+        "unlockLevel": 15,
+        "stepOrder": 24,
+        "stageId": "tree-1",
+        "connections": [
+          "n-24299"
+        ],
+        "effect": "手榴彈技能獲得 +1 冷卻充能上限。",
+        "reason": "1.0 手榴彈獨立充能流核心大點，往王腳下一次傾瀉多顆毒氣手榴彈。",
+        "labelPos": "left"
+      },
+      {
+        "id": "n-56608",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 675.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gas",
+        "unlockLevel": 21,
+        "stepOrder": 25,
+        "stageId": "tree-2",
+        "connections": [
+          "n-21755",
+          "n-56978",
+          "n-54282",
+          "n-15182"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 25 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-56978",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 607.3,
+        "y": 675.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gas",
+        "unlockLevel": 22,
+        "stepOrder": 26,
+        "stageId": "tree-2",
+        "connections": [
+          "n-56608",
+          "n-21274"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 26 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-21274",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 675,
+        "y": 675.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gas",
+        "unlockLevel": 23,
+        "stepOrder": 27,
+        "stageId": "tree-2",
+        "connections": [
+          "n-56978",
+          "n-3995",
+          "n-39298",
+          "n-1019"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 27 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-3995",
+        "name": "Crossbow Reload Speed",
+        "en": "Crossbow Reload Speed",
+        "x": 647.1,
+        "y": 664.3,
+        "kind": "small",
+        "accent": "gas",
+        "unlockLevel": 23,
+        "stepOrder": 28,
+        "stageId": "tree-2",
+        "connections": [
+          "n-21274",
+          "n-12311"
+        ],
+        "effect": "15% increased Crossbow Reload speed",
+        "reason": "第 28 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-12311",
+        "name": "Crossbow Reload Speed",
+        "en": "Crossbow Reload Speed",
+        "x": 633.3,
+        "y": 653.7,
+        "kind": "small",
+        "accent": "gas",
+        "unlockLevel": 24,
+        "stepOrder": 29,
+        "stageId": "tree-2",
+        "connections": [
+          "n-3995",
+          "n-64119"
+        ],
+        "effect": "15% increased Crossbow Reload speed",
+        "reason": "第 29 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-64119",
+        "name": "快速裝填",
+        "en": "Rapid Reload",
+        "x": 633.3,
+        "y": 631,
+        "kind": "notable",
+        "glyph": "reload",
+        "accent": "gold",
+        "unlockLevel": 25,
+        "stepOrder": 30,
+        "stageId": "tree-2",
+        "connections": [
+          "n-12311",
+          "n-36495"
+        ],
+        "effect": "+40% 十字弓裝填速度。",
+        "reason": "顯著縮短十字弓換彈時間，讓永凍彈 ➔ 破片彈 ➔ 爆炸矢連招流暢無卡頓。",
+        "labelPos": "left"
+      },
+      {
+        "id": "n-36495",
+        "name": "Grenade Mastery",
+        "en": "Grenade Mastery",
+        "x": 657.1,
+        "y": 641.3,
+        "kind": "small",
+        "accent": "gas",
+        "unlockLevel": 28,
+        "stepOrder": 31,
+        "stageId": "tree-2",
+        "connections": [
+          "n-64119",
+          "n-17882"
+        ],
+        "effect": "可選 +5 力量／敏捷／智慧（依裝備與寶石需求切換）。",
+        "reason": "第 31 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-17882",
+        "name": "易爆手榴彈",
+        "en": "Volatile Grenades",
+        "x": 653,
+        "y": 619.6,
+        "kind": "notable",
+        "glyph": "flame",
+        "accent": "fire",
+        "unlockLevel": 30,
+        "stepOrder": 32,
+        "stageId": "tree-2",
+        "connections": [
+          "n-36495"
+        ],
+        "effect": "手榴彈引爆時間縮短 25%。",
+        "reason": "完美抵消集束炸彈的引爆延遲，沒用爆炸矢引爆時手榴彈也能更快炸開。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-39298",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 718,
+        "y": 648.6,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "ice",
+        "unlockLevel": 32,
+        "stepOrder": 33,
+        "stageId": "tree-3",
+        "connections": [
+          "n-21274",
+          "n-38814"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 33 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-38814",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 758.5,
+        "y": 623.3,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "ice",
+        "unlockLevel": 34,
+        "stepOrder": 34,
+        "stageId": "tree-3",
+        "connections": [
+          "n-39298",
+          "n-17118"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 34 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-17118",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 804.1,
+        "y": 597,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "ice",
+        "unlockLevel": 36,
+        "stepOrder": 35,
+        "stageId": "tree-3",
+        "connections": [
+          "n-38814",
+          "n-62510"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 35 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-62510",
+        "name": "Elemental Attack Damage",
+        "en": "Elemental Attack Damage",
+        "x": 829.5,
+        "y": 657.8,
+        "kind": "small",
+        "accent": "ice",
+        "unlockLevel": 38,
+        "stepOrder": 36,
+        "stageId": "tree-3",
+        "connections": [
+          "n-17118",
+          "n-56818"
+        ],
+        "effect": "12% increased Elemental Damage with Attacks",
+        "reason": "第 36 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-56818",
+        "name": "Elemental Attack Damage",
+        "en": "Elemental Attack Damage",
+        "x": 810.6,
+        "y": 700.6,
+        "kind": "small",
+        "accent": "ice",
+        "unlockLevel": 40,
+        "stepOrder": 37,
+        "stageId": "tree-3",
+        "connections": [
+          "n-62510",
+          "n-43423"
+        ],
+        "effect": "12% increased Elemental Damage with Attacks",
+        "reason": "第 37 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-43423",
+        "name": "異常強化",
+        "en": "Emboldened Avatar",
+        "x": 837.1,
+        "y": 686.2,
+        "kind": "notable",
+        "glyph": "snowflake",
+        "accent": "ice",
+        "unlockLevel": 42,
+        "stepOrder": 38,
+        "stageId": "tree-3",
+        "connections": [
+          "n-56818"
+        ],
+        "effect": "+25% 冰凍累積、+50% 易燃幅度、+25% 感電與電刑累積。",
+        "reason": "強化永凍彈對高血量精英怪的凍結穩定度，同時增幅爆炸矢點燃效益。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-1019",
+        "name": "Armour and Evasion",
+        "en": "Armour and Evasion",
+        "x": 675,
+        "y": 699.9,
+        "kind": "small",
+        "accent": "ice",
+        "unlockLevel": 44,
+        "stepOrder": 39,
+        "stageId": "tree-3",
+        "connections": [
+          "n-21274",
+          "n-45037"
+        ],
+        "effect": "12% increased Armour and Evasion Rating",
+        "reason": "第 39 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-45037",
+        "name": "Armour and Evasion",
+        "en": "Armour and Evasion",
+        "x": 653.1,
+        "y": 705.8,
+        "kind": "small",
+        "accent": "ice",
+        "unlockLevel": 45,
+        "stepOrder": 40,
+        "stageId": "tree-3",
+        "connections": [
+          "n-1019",
+          "n-9736"
+        ],
+        "effect": "12% increased Armour and Evasion Rating",
+        "reason": "第 40 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-9736",
+        "name": "絕緣防禦",
+        "en": "Insulated Treads",
+        "x": 652.8,
+        "y": 738.3,
+        "kind": "notable",
+        "glyph": "shield",
+        "accent": "ice",
+        "unlockLevel": 47,
+        "stepOrder": 41,
+        "stageId": "tree-3",
+        "connections": [
+          "n-45037",
+          "n-61318"
+        ],
+        "effect": "強化防禦與元素／異常抗性容錯（往韌性裝備路徑順路取得）。",
+        "reason": "進入後期劇情前補強防禦底盤。",
+        "labelPos": "left"
+      },
+      {
+        "id": "n-61318",
+        "name": "Armour and Evasion",
+        "en": "Armour and Evasion",
+        "x": 667.1,
+        "y": 729.2,
+        "kind": "small",
+        "accent": "ice",
+        "unlockLevel": 48,
+        "stepOrder": 42,
+        "stageId": "tree-3",
+        "connections": [
+          "n-9736",
+          "n-2843"
+        ],
+        "effect": "12% increased Armour and Evasion Rating",
+        "reason": "第 42 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-2843",
+        "name": "韌性裝備",
+        "en": "Tolerant Equipment",
+        "x": 675,
+        "y": 759.6,
+        "kind": "notable",
+        "glyph": "shield",
+        "accent": "ice",
+        "unlockLevel": 50,
+        "stepOrder": 43,
+        "stageId": "tree-3",
+        "connections": [
+          "n-61318",
+          "n-36044"
+        ],
+        "effect": "+15% 護甲與閃避值；依頭盔護甲／閃避高低獲得免疫流血或免疫中毒。",
+        "reason": "契合本流派護甲＋閃避複合防具，同時省下一個免疫異常護符欄位。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-11410",
+        "name": "Two Handed Area of Effect",
+        "en": "Two Handed Area of Effect",
+        "x": 585.9,
+        "y": 527.8,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 51,
+        "stepOrder": 44,
+        "stageId": "tree-4",
+        "connections": [
+          "n-21755",
+          "n-61487"
+        ],
+        "effect": "6% increased Area of Effect while wielding a Two Handed Melee Weapon",
+        "reason": "第 44 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-61487",
+        "name": "Two Handed Area of Effect",
+        "en": "Two Handed Area of Effect",
+        "x": 613.5,
+        "y": 511.8,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 52,
+        "stepOrder": 45,
+        "stageId": "tree-4",
+        "connections": [
+          "n-11410",
+          "n-36596"
+        ],
+        "effect": "6% increased Area of Effect while wielding a Two Handed Melee Weapon",
+        "reason": "第 45 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-36596",
+        "name": "Melee Stun Buildup",
+        "en": "Melee Stun Buildup",
+        "x": 640.6,
+        "y": 470,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 53,
+        "stepOrder": 46,
+        "stageId": "tree-4",
+        "connections": [
+          "n-61487",
+          "n-45013"
+        ],
+        "effect": "15% increased Stun Buildup with Melee Damage",
+        "reason": "第 46 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-45013",
+        "name": "乘勝追擊",
+        "en": "Press the Advantage",
+        "x": 671.6,
+        "y": 478.3,
+        "kind": "notable",
+        "glyph": "crossbow",
+        "accent": "gold",
+        "unlockLevel": 54,
+        "stepOrder": 47,
+        "stageId": "tree-4",
+        "connections": [
+          "n-36596",
+          "n-42961"
+        ],
+        "effect": "強化十字弓與連擊節奏（前往珠寶插槽 #1 順路取得）。",
+        "reason": "僅 1 點之隔即可開啟珠寶插槽 #1，兼顧輸出與開槽效率。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-42961",
+        "name": "珠寶插槽 #1",
+        "en": "Jewel Socket #1",
+        "x": 652.1,
+        "y": 489.6,
+        "kind": "jewel",
+        "accent": "ice",
+        "unlockLevel": 55,
+        "stepOrder": 48,
+        "stageId": "tree-4",
+        "connections": [
+          "n-45013"
+        ],
+        "effect": "開啟第 1 個珠寶插槽（優先詞綴：手榴彈傷害、範圍傷害、裝填速度、最大生命）。",
+        "reason": "平價黃珠寶性價比極高，進異界前後必開。",
+        "labelPos": "left"
+      },
+      {
+        "id": "n-54282",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 782.7,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "fire",
+        "unlockLevel": 56,
+        "stepOrder": 49,
+        "stageId": "tree-4",
+        "connections": [
+          "n-56608",
+          "n-52125"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 49 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-52125",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 846,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "fire",
+        "unlockLevel": 56,
+        "stepOrder": 50,
+        "stageId": "tree-4",
+        "connections": [
+          "n-54282",
+          "n-21721",
+          "n-2847"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 50 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-21721",
+        "name": "Bleeding Damage",
+        "en": "Bleeding Damage",
+        "x": 493.3,
+        "y": 844,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 57,
+        "stepOrder": 51,
+        "stageId": "tree-4",
+        "connections": [
+          "n-52125",
+          "n-55066"
+        ],
+        "effect": "12% increased Attack Damage against Bleeding Enemies",
+        "reason": "第 51 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-55066",
+        "name": "Attack Damage against Bleeding Enemies",
+        "en": "Attack Damage against Bleeding Enemies",
+        "x": 459.2,
+        "y": 837.6,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 58,
+        "stepOrder": 52,
+        "stageId": "tree-4",
+        "connections": [
+          "n-21721",
+          "n-19129"
+        ],
+        "effect": "12% increased Attack Damage against Bleeding Enemies",
+        "reason": "第 52 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-19129",
+        "name": "Bleeding Duration",
+        "en": "Bleeding Duration",
+        "x": 457.1,
+        "y": 822.1,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 59,
+        "stepOrder": 53,
+        "stageId": "tree-4",
+        "connections": [
+          "n-55066",
+          "n-9290"
+        ],
+        "effect": "5% increased Bleeding Duration",
+        "reason": "第 53 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-9290",
+        "name": "凝血防禦",
+        "en": "Coagulation",
+        "x": 424.5,
+        "y": 821.8,
+        "kind": "notable",
+        "glyph": "shield",
+        "accent": "fire",
+        "unlockLevel": 59,
+        "stepOrder": 54,
+        "stageId": "tree-4",
+        "connections": [
+          "n-19129",
+          "n-59740"
+        ],
+        "effect": "強化生存與防禦恢復能力（前往威權與珠寶槽 #2 順路取得）。",
+        "reason": "補強進異界初期的坦度與容錯。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-59740",
+        "name": "珠寶插槽 #2",
+        "en": "Jewel Socket #2",
+        "x": 418.1,
+        "y": 784.1,
+        "kind": "jewel",
+        "accent": "ice",
+        "unlockLevel": 60,
+        "stepOrder": 55,
+        "stageId": "tree-4",
+        "connections": [
+          "n-9290"
+        ],
+        "effect": "開啟第 2 個珠寶插槽，依裝備缺口補手榴彈傷、範圍、裝填或抗性。",
+        "reason": "位於西南防禦／手榴彈交界，開槽成本極低。",
+        "labelPos": "top"
+      },
+      {
+        "id": "n-15182",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 410.6,
+        "y": 675.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "fire",
+        "unlockLevel": 61,
+        "stepOrder": 56,
+        "stageId": "tree-4",
+        "connections": [
+          "n-56608",
+          "n-54818"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 56 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-54818",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 319.1,
+        "y": 675.4,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "fire",
+        "unlockLevel": 62,
+        "stepOrder": 57,
+        "stageId": "tree-4",
+        "connections": [
+          "n-15182",
+          "n-59480"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 57 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-59480",
+        "name": "Area Damage",
+        "en": "Area Damage",
+        "x": 347.3,
+        "y": 771.8,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 63,
+        "stepOrder": 58,
+        "stageId": "tree-4",
+        "connections": [
+          "n-54818",
+          "n-3999"
+        ],
+        "effect": "10% increased Attack Area Damage",
+        "reason": "第 58 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-3999",
+        "name": "Area Damage",
+        "en": "Area Damage",
+        "x": 401.6,
+        "y": 803.1,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 63,
+        "stepOrder": 59,
+        "stageId": "tree-4",
+        "connections": [
+          "n-59480",
+          "n-4577"
+        ],
+        "effect": "10% increased Attack Area Damage",
+        "reason": "第 59 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-4577",
+        "name": "Attack Area",
+        "en": "Attack Area",
+        "x": 378.5,
+        "y": 826,
+        "kind": "small",
+        "accent": "fire",
+        "unlockLevel": 64,
+        "stepOrder": 60,
+        "stageId": "tree-4",
+        "connections": [
+          "n-3999",
+          "n-20397"
+        ],
+        "effect": "6% increased Area of Effect for Attacks",
+        "reason": "第 60 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-20397",
+        "name": "威權",
+        "en": "Authority",
+        "x": 364.7,
+        "y": 836.6,
+        "kind": "notable",
+        "glyph": "aoe",
+        "accent": "fire",
+        "unlockLevel": 65,
+        "stepOrder": 61,
+        "stageId": "tree-4",
+        "connections": [
+          "n-4577"
+        ],
+        "effect": "+15% 攻擊範圍效果（AoE）、+10% 冷卻回復速度。",
+        "reason": "同時放大毒氣雲重疊範圍、手榴彈冷卻與獵巫人「狂熱者」屍爆半徑！",
+        "labelPos": "left",
+        "ascNote": "獵巫人核心"
+      },
+      {
+        "id": "n-36044",
+        "name": "珠寶插槽 #3",
+        "en": "Jewel Socket #3",
+        "x": 675,
+        "y": 782.8,
+        "kind": "jewel",
+        "accent": "gold",
+        "unlockLevel": 70,
+        "stepOrder": 62,
+        "stageId": "tree-5",
+        "connections": [
+          "n-2843"
+        ],
+        "effect": "開啟第 3 個珠寶插槽，異界成型期依預算放入高階詞綴珠寶。",
+        "reason": "就在韌性裝備正下方僅 1 點距離，投資報酬率極高。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-2847",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 509.1,
+        "y": 911.7,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 71,
+        "stepOrder": 63,
+        "stageId": "tree-5",
+        "connections": [
+          "n-52125",
+          "n-55802"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 63 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-55802",
+        "name": "屬性旅行節點",
+        "en": "Attribute",
+        "x": 615.3,
+        "y": 911.7,
+        "kind": "attr",
+        "attrType": "hybrid",
+        "accent": "gold",
+        "unlockLevel": 72,
+        "stepOrder": 64,
+        "stageId": "tree-5",
+        "connections": [
+          "n-2847",
+          "n-3717",
+          "n-3282"
+        ],
+        "effect": "+5 to any Attribute",
+        "reason": "第 64 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-3717",
+        "name": "Crossbow Damage",
+        "en": "Crossbow Damage",
+        "x": 615.3,
+        "y": 940.6,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 72,
+        "stepOrder": 65,
+        "stageId": "tree-5",
+        "connections": [
+          "n-55802",
+          "n-35653"
+        ],
+        "effect": "12% increased Damage with Crossbows",
+        "reason": "第 65 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-35653",
+        "name": "Grenade Damage",
+        "en": "Grenade Damage",
+        "x": 601.1,
+        "y": 961.7,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 73,
+        "stepOrder": 66,
+        "stageId": "tree-5",
+        "connections": [
+          "n-3717",
+          "n-65468"
+        ],
+        "effect": "12% increased Grenade Damage",
+        "reason": "第 66 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-65468",
+        "name": "連環爆破",
+        "en": "Repeating Explosives",
+        "x": 633.3,
+        "y": 961.9,
+        "kind": "notable",
+        "glyph": "flame",
+        "accent": "fire",
+        "unlockLevel": 74,
+        "stepOrder": 67,
+        "stageId": "tree-5",
+        "connections": [
+          "n-35653",
+          "n-61432"
+        ],
+        "effect": "手榴彈有 15% 機率再次觸發引爆。",
+        "reason": "異界終局最強手榴彈增傷大點之一，毒氣與爆炸雙重觸發瞬間融化頭目。",
+        "labelPos": "left"
+      },
+      {
+        "id": "n-61432",
+        "name": "Crossbow Mastery",
+        "en": "Crossbow Mastery",
+        "x": 705.9,
+        "y": 973.9,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 76,
+        "stepOrder": 68,
+        "stageId": "tree-5",
+        "connections": [
+          "n-65468",
+          "n-33887"
+        ],
+        "effect": "可選 +5 力量／敏捷／智慧（依裝備與寶石需求切換）。",
+        "reason": "第 68 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-33887",
+        "name": "全彈齊發",
+        "en": "Full Salvo",
+        "x": 703.4,
+        "y": 929.5,
+        "kind": "notable",
+        "glyph": "crossbow",
+        "accent": "gold",
+        "unlockLevel": 78,
+        "stepOrder": 69,
+        "stageId": "tree-5",
+        "connections": [
+          "n-61432"
+        ],
+        "effect": "過去 10 秒內每射擊一種彈藥，十字弓傷害 +25%。",
+        "reason": "本流派常駐輪替永凍彈、破片彈、爆炸矢 3 種彈藥，直接吃滿 +75% 增傷。",
+        "labelPos": "right"
+      },
+      {
+        "id": "n-3282",
+        "name": "Ballista Immobilisation Buildup",
+        "en": "Ballista Immobilisation Buildup",
+        "x": 648.7,
+        "y": 899.1,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 79,
+        "stepOrder": 70,
+        "stageId": "tree-5",
+        "connections": [
+          "n-55802",
+          "n-52860"
+        ],
+        "effect": "20% increased Ballista Immobilisation buildup",
+        "reason": "第 70 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-52860",
+        "name": "Ballista Damage",
+        "en": "Ballista Damage",
+        "x": 673.7,
+        "y": 899.1,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 79,
+        "stepOrder": 71,
+        "stageId": "tree-5",
+        "connections": [
+          "n-3282",
+          "n-40975"
+        ],
+        "effect": "15% increased Ballista damage",
+        "reason": "第 71 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-40975",
+        "name": "Ballista Damage",
+        "en": "Ballista Damage",
+        "x": 673.7,
+        "y": 876.4,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 80,
+        "stepOrder": 72,
+        "stageId": "tree-5",
+        "connections": [
+          "n-52860",
+          "n-24368"
+        ],
+        "effect": "15% increased Ballista damage",
+        "reason": "第 72 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-24368",
+        "name": "Ballista Damage",
+        "en": "Ballista Damage",
+        "x": 673.7,
+        "y": 853.7,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 81,
+        "stepOrder": 73,
+        "stageId": "tree-5",
+        "connections": [
+          "n-40975",
+          "n-40597"
+        ],
+        "effect": "15% increased Ballista damage",
+        "reason": "第 73 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-40597",
+        "name": "Ballista Attack Speed",
+        "en": "Ballista Attack Speed",
+        "x": 705.1,
+        "y": 845,
+        "kind": "small",
+        "accent": "gold",
+        "unlockLevel": 81,
+        "stepOrder": 74,
+        "stageId": "tree-5",
+        "connections": [
+          "n-24368",
+          "n-58817"
+        ],
+        "effect": "Attacks used by Ballistas have 4% increased Attack Speed",
+        "reason": "第 74 點過路節點，推進主幹路線前往下一個核心大點。"
+      },
+      {
+        "id": "n-58817",
+        "name": "砲兵支援",
+        "en": "Artillery Strike",
+        "x": 703,
+        "y": 868.5,
+        "kind": "notable",
+        "glyph": "turret",
+        "accent": "ice",
+        "unlockLevel": 82,
+        "stepOrder": 75,
+        "stageId": "tree-5",
+        "connections": [
+          "n-40597"
+        ],
+        "effect": "+1 弩砲砲塔上限；場上有砲塔時 +15% 範圍效果。",
+        "reason": "若選擇「戰術家」昇華路線，異界成型期可順路點出強化砲塔與範圍。",
+        "labelPos": "right",
+        "ascNote": "戰術家選配"
+      }
+    ],
+    "stages": [
+      {
+        "id": "tree-1",
+        "phase": "階段 1",
+        "range": "Lv 1～15",
+        "title": "出門直取投射物與裝填大點",
+        "points": "約 16～18 點，含第一章 2 點支線",
+        "accent": "gold",
+        "steps": [
+          {
+            "label": "第 1～4 點",
+            "text": "出門走右側（不走左側近戰線），點投射物傷害與攻速，直取第一個大點「**Remorseless（無情／投射物傷害與擊暈累積）**」。"
+          },
+          {
+            "label": "第 5～9 點",
+            "text": "往右下方連過 3 個屬性點，點出外圈第一個十字弓快速裝填大點（**Repeating Explosives / Fast Reload 類**），明顯改善換彈手感。"
+          },
+          {
+            "label": "第 10～14 點",
+            "text": "回主幹道往正下方外圈推進，沿途拿範圍效果（AoE）或投射物速度。"
+          },
+          {
+            "label": "第 15～18 點",
+            "text": "抵達正下方外圈「**Grenadier（擲彈兵）**」手榴彈群，搶先拿冷卻回復與手榴彈傷害。"
+          }
+        ]
+      },
+      {
+        "id": "tree-2",
+        "phase": "階段 2",
+        "range": "Lv 16～30",
+        "title": "第二章～第三章初：手榴彈核心成型",
+        "accent": "gas",
+        "steps": [
+          {
+            "text": "鎖定正下方與偏右下方所有帶有 `Grenade` 關鍵字的天賦群。"
+          },
+          {
+            "label": "優先點滿",
+            "text": "**手榴彈冷卻回復速度（Cooldown Recovery Rate）**、**額外手榴彈投射物（+1 Grenade，如集束炸彈 Cluster Bomb 類大點）**、**手榴彈引爆縮短／傷害（Volatile Grenades 類）**，以及**手榴彈範圍效果**（讓多顆毒雲重疊，單體王可同時吃多段傷害）。"
+          }
+        ]
+      },
+      {
+        "id": "tree-3",
+        "phase": "階段 3",
+        "range": "Lv 31～50",
+        "title": "第三章後段～中後期：基傷與控場雙修",
+        "accent": "ice",
+        "steps": [
+          {
+            "label": "右下外圈與中圈",
+            "text": "補齊十字弓武器物理傷害、攻擊速度與裝填速度大點，拉高全技能基礎倍率。"
+          },
+          {
+            "label": "右側純敏捷區",
+            "text": "點出**元素傷害與冰凍累積（Freeze Buildup）**相關節點，確保後期高血量精英怪仍能被永凍彈穩定凍結。"
+          },
+          {
+            "label": "順路",
+            "text": "吃掉沿途的 **護甲與閃避複合防禦大點（Armour & Evasion）**。"
+          }
+        ]
+      },
+      {
+        "id": "tree-4",
+        "phase": "階段 4",
+        "range": "Lv 51～65",
+        "title": "進異界前：防禦達標與異常增益",
+        "accent": "fire",
+        "steps": [
+          {
+            "text": "補齊沿途的**元素抗性過路點／防禦大點**，降低進異界初期裝備湊抗性的成本。"
+          },
+          {
+            "text": "視手感補出**毒素／異常狀態增傷**或破甲效益相關節點。"
+          },
+          {
+            "text": "開啟路徑上最近的 **1～2 個珠寶插槽（Jewel Sockets）**。"
+          }
+        ]
+      },
+      {
+        "id": "tree-5",
+        "phase": "階段 5",
+        "range": "Lv 66～70+",
+        "title": "異界成型優化",
+        "accent": "gold",
+        "steps": [
+          {
+            "label": "獵巫人",
+            "text": "優先補右下與下方**範圍效果（AoE）與範圍傷害**，放大「狂熱者」屍爆的連鎖半徑，並視預算再開第 3 個珠寶槽。"
+          },
+          {
+            "label": "戰術家",
+            "text": "視玩法補砲塔或釘身／定身強化節點。"
+          }
+        ]
+      }
+    ],
+    "quickLevels": [
+      {
+        "level": 15,
+        "label": "Lv 15（快速裝填）",
+        "short": "Lv 15 裝填",
+        "stageId": "tree-1"
+      },
+      {
+        "level": 30,
+        "label": "Lv 30（手榴彈核心）",
+        "short": "Lv 30 手榴彈",
+        "stageId": "tree-2"
+      },
+      {
+        "level": 50,
+        "label": "Lv 50（基傷與冰凍）",
+        "short": "Lv 50 冰凍",
+        "stageId": "tree-3"
+      },
+      {
+        "level": 65,
+        "label": "Lv 65（防禦與珠寶）",
+        "short": "Lv 65 珠寶",
+        "stageId": "tree-4"
+      },
+      {
+        "level": 80,
+        "label": "Lv 80+（異界成型）",
+        "short": "Lv 80+ 成型",
+        "stageId": "tree-5"
+      }
+    ],
+    "stageJumpLevels": {
+      "tree-1": 15,
+      "tree-2": 30,
+      "tree-3": 50,
+      "tree-4": 65,
+      "tree-5": 80
+    },
+    "defaultSelectedNodeId": "n-58714",
+    "attributes": [
+      {
+        "id": "attr-str",
+        "name": "力量",
+        "en": "Strength",
+        "share": 45,
+        "shareLabel": "前期約 45%",
+        "target": "15 級目標約 25～30；後續配合高階十字弓與手榴彈寶石需求逐步提升",
+        "desc": "滿足力量裝備／手榴彈需求，且每 2 點力量提供 +1 最大生命。",
+        "color": "#ef4444"
+      },
+      {
+        "id": "attr-dex",
+        "name": "敏捷",
+        "en": "Dexterity",
+        "share": 45,
+        "shareLabel": "前期約 45%",
+        "target": "15 級目標約 25～30；後續配合永凍彈／破片彈等級需求提升",
+        "desc": "滿足射擊技能需求並提供命中值（Accuracy）。",
+        "color": "#4ade80"
+      },
+      {
+        "id": "attr-int",
+        "name": "智慧",
+        "en": "Intelligence",
+        "share": 10,
+        "shareLabel": "約 10%",
+        "target": "15 級目標約 10～15，夠用就好",
+        "desc": "僅在輔助寶石亮紅字時臨時補 1～2 點。",
+        "color": "#60a5fa"
+      }
+    ],
+    "attributeAnchors": [
+      {
+        "level": 1,
+        "str": 10,
+        "dex": 10,
+        "int": 7
+      },
+      {
+        "level": 15,
+        "str": 28,
+        "dex": 28,
+        "int": 12
+      },
+      {
+        "level": 30,
+        "str": 52,
+        "dex": 52,
+        "int": 18
+      },
+      {
+        "level": 50,
+        "str": 80,
+        "dex": 80,
+        "int": 22
+      },
+      {
+        "level": 60,
+        "str": 95,
+        "dex": 95,
+        "int": 25
+      },
+      {
+        "level": 70,
+        "str": 112,
+        "dex": 112,
+        "int": 30
+      },
+      {
+        "level": 85,
+        "str": 132,
+        "dex": 132,
+        "int": 34
+      }
+    ],
+    "pointAnchors": [
+      [
+        1,
+        0
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        15,
+        17
+      ],
+      [
+        30,
+        34
+      ],
+      [
+        50,
+        56
+      ],
+      [
+        65,
+        73
+      ],
+      [
+        70,
+        80
+      ],
+      [
+        80,
+        90
+      ],
+      [
+        85,
+        95
+      ]
+    ],
+    "attributeCheatSheet": "**防卡裝小抄**：第一章救出兜帽人（The Hooded One）後，可隨時花少量金幣洗掉單一 `+5 屬性點` 互換力／敏／智，不用擔心卡裝。",
+    "defaultTreeLinks": [
+      {
+        "id": "link-maxroll",
+        "title": "Maxroll · PoE2 天賦樹規劃器",
+        "url": "https://maxroll.gg/poe2/passive-tree",
+        "note": "把自己規劃好的天賦樹分享網址貼上來取代此連結"
+      },
+      {
+        "id": "link-mobalytics",
+        "title": "Mobalytics · PoE2 Builds",
+        "url": "https://mobalytics.gg/poe-2/builds"
+      },
+      {
+        "id": "link-poe2db",
+        "title": "PoE2DB 繁中資料庫（寶石／詞綴查詢）",
+        "url": "https://poe2db.tw/tw/"
+      }
+    ]
+  },
+  "vendorRegex": {
+    "items": [
+      {
+        "id": "vs-boots",
+        "title": "跑速鞋快篩",
+        "zh": "移動速度",
+        "en": "movement speed",
+        "note": "升級必掃",
+        "icon": "footprints"
+      },
+      {
+        "id": "vs-crossbow",
+        "title": "物理十字弓快篩",
+        "zh": "物理傷害",
+        "en": "physical damage",
+        "note": "每 4～6 級換弓",
+        "icon": "crosshair"
+      },
+      {
+        "id": "vs-salvage",
+        "title": "拆解通貨白裝快篩",
+        "zh": "插槽|品質",
+        "en": "socket|quality",
+        "note": "買來拆解拿工匠石與磨刀石",
+        "icon": "hammer"
+      },
+      {
+        "id": "vs-defense",
+        "title": "生命與抗性防具快篩",
+        "zh": "最大生命|抗性",
+        "en": "maximum life|resistance",
+        "note": "王前與進異界前補抗",
+        "icon": "heart"
+      }
+    ],
+    "note": "若遊戲內搜尋欄語法或繁中翻譯微調，可直接點擊鉛筆圖示修改字串並儲存在本機。",
+    "checklist": [
+      {
+        "id": "vc-weapon",
+        "text": "**武器商**：檢查同級帶「附加物理傷」或「#% 物理傷增加」的十字弓（每 4～6 級必換）。"
+      },
+      {
+        "id": "vc-salvage",
+        "text": "**白裝拆解品**：看到帶插槽或品質的白裝，視金幣量買下拆解拿工匠石／磨刀石。"
+      },
+      {
+        "id": "vc-boots",
+        "text": "**鞋子**：出現 `+10%～15% 移動速度` 直接購入。"
+      },
+      {
+        "id": "vc-gloves-rings",
+        "text": "**手套／戒指**：尋找 `附加火焰／冰冷／物理點傷`（多段手榴彈與散射收益極高）。"
+      },
+      {
+        "id": "vc-flask",
+        "text": "**藥水**：每進一個新章節立刻買最新階級血瓶與魔瓶。"
+      }
+    ]
+  },
+  "craftingGuide": {
+    "title": "基礎通貨自製過渡高傷十字弓 SOP",
+    "en": "Budget Crossbow Crafting · 4 Steps",
+    "steps": [
+      {
+        "id": "craft-1",
+        "step": 1,
+        "title": "挑基底",
+        "body": "商店或地上撿取當前等級最高的**白色十字弓**（優先重型高物理傷或自帶額外投射物基底，如 **Bombard / Dyad Crossbow** 系列）。",
+        "accent": "gold"
+      },
+      {
+        "id": "craft-2",
+        "step": 2,
+        "title": "品質與打洞",
+        "body": "用**磨刀石（Blacksmith's Whetstone）**拉高武器品質，用**工匠石（Artificer's Orb）**開洞並鑲嵌**物理傷害符文（Iron Rune）**增加百分比物理傷。",
+        "accent": "ice"
+      },
+      {
+        "id": "craft-3",
+        "step": 3,
+        "title": "點藍裝",
+        "body": "依序點**蛻變石（Orb of Transmutation）**＋**增幅石（Orb of Augmentation）**；只要骰出高階「附加物理點傷」或「#% 物理傷害增加」其一即可保留使用。",
+        "accent": "gas"
+      },
+      {
+        "id": "craft-4",
+        "step": 4,
+        "title": "升黃裝",
+        "body": "若兩條詞綴都不錯，補一顆**富豪石（Regal Orb）**升為黃裝，再視手邊通貨狀況補 1～2 顆**崇高石（Exalted Orb）**（或利用物理精髓 Essence 鎖定物理詞綴），一把通常可撐 10～15 級左右。",
+        "accent": "fire"
+      }
+    ]
+  },
+  "gearAffixes": [
+    {
+      "id": "affix-weapon",
+      "slot": "武器（十字弓）",
+      "icon": "crosshair",
+      "t1": [
+        "附加 # 至 # 物理傷害",
+        "#% 物理傷害增加"
+      ],
+      "t2": [
+        "+1～3 投射物技能等級",
+        "攻擊速度",
+        "裝填速度"
+      ]
+    },
+    {
+      "id": "affix-helm-chest",
+      "slot": "頭盔／胸甲",
+      "icon": "shield",
+      "base": "護甲＋閃避複合基底",
+      "t1": [
+        "最大生命",
+        "2～3 條元素抗性（市集上純血抗黃裝通常只需少量崇高石）"
+      ],
+      "t2": []
+    },
+    {
+      "id": "affix-gloves",
+      "slot": "手套",
+      "icon": "swords",
+      "t1": [
+        "附加物理／火焰點傷",
+        "最大生命",
+        "元素抗性"
+      ],
+      "t2": [
+        "攻擊速度"
+      ]
+    },
+    {
+      "id": "affix-boots",
+      "slot": "鞋子",
+      "icon": "footprints",
+      "t1": [
+        "25%～30% 移動速度",
+        "最大生命",
+        "元素抗性"
+      ],
+      "t2": []
+    },
+    {
+      "id": "affix-amulet",
+      "slot": "項鍊",
+      "icon": "gem",
+      "t1": [
+        "+1～2 投射物技能等級",
+        "生命",
+        "精魂"
+      ],
+      "t2": []
+    },
+    {
+      "id": "affix-ring",
+      "slot": "戒指",
+      "icon": "ring",
+      "base": "優先選紫晶基底（Amethyst Ring）",
+      "t1": [
+        "附加點傷",
+        "元素抗性"
+      ],
+      "t2": [
+        "前期可帶 `擊殺獲得魔力`"
+      ]
+    }
+  ],
+  "uniques": {
+    "note": "本流派全黃裝即可順刷異界，以下僅為市集便宜時可考慮的過渡爽裝（價格隨開服時間浮動）。",
+    "items": [
+      {
+        "id": "uniq-boots",
+        "text": "高跑速＋全抗／免疫冰凍類過渡鞋（例如經典過渡鞋款 **Wanderlust** 類定位）"
+      },
+      {
+        "id": "uniq-gloves-rings",
+        "text": "附帶高額物理／元素點傷或攻速的低等手套與戒指"
+      },
+      {
+        "id": "uniq-belt-amulet",
+        "text": "帶全元素抗性與生命恢復的低等腰帶／項鍊，減少劇情期換裝湊抗性的麻煩"
+      }
+    ]
+  },
+  "endgameDefense": {
+    "title": "異界低造價補滿混沌抗性與防禦策略",
+    "en": "Endgame Chaos Resistance & Defense",
+    "cards": [
+      {
+        "id": "chaos-amethyst",
+        "title": "紫晶戒指打底",
+        "body": "兩顆戒指盡量選**紫晶戒指（Amethyst Ring）**，光基底就能提供可觀的混沌抗性。",
+        "accent": "gas",
+        "icon": "ring"
+      },
+      {
+        "id": "chaos-affix",
+        "title": "詞綴分配技巧",
+        "body": "頭盔、胸甲、鞋子專心撐滿火／冰／電三抗；腰帶、手套與戒指多留 2～3 條詞綴專門補混沌抗性（目標異界中後期達 40%～75%）。",
+        "accent": "gold",
+        "icon": "gauge"
+      },
+      {
+        "id": "chaos-charms",
+        "title": "護符（Charms）動態切換",
+        "body": "隨身準備防冰凍、防流血與抗混沌護符，依地圖與頭目詞綴切換。",
+        "accent": "ice",
+        "icon": "sparkles"
+      },
+      {
+        "id": "chaos-ascendancy",
+        "title": "昇華聯動",
+        "body": "獵巫人 4 昇點出「**巫術結界**」後元素容錯大幅拉高，更能安心把資源挪去撐生命與混沌抗性。",
+        "accent": "fire",
+        "icon": "shield"
+      }
+    ]
+  },
+  "tradePresets": [
+    {
+      "id": "trade-crossbow",
+      "title": "高物理傷十字弓",
+      "subtitle": "每 4～6 級或進異界優先換弓，直接決定全流派總輸出",
+      "icon": "crosshair",
+      "accent": "fire",
+      "budgetTip": "市集點 Physical DPS 欄位降冪排序，優先找 Bombard / Dyad 基底。",
+      "filters": [
+        {
+          "zh": "附加 # 至 # 物理傷害",
+          "en": "Adds # to # Physical Damage"
+        },
+        {
+          "zh": "增加 #% 物理傷害",
+          "en": "#% increased Physical Damage"
+        },
+        {
+          "zh": "所有投射物技能等級 +#",
+          "en": "+# to Level of all Projectile Skills"
+        },
+        {
+          "zh": "增加 #% 裝填速度",
+          "en": "#% increased Reload Speed"
+        }
+      ]
+    },
+    {
+      "id": "trade-boots",
+      "title": "25%+ 跑速血抗鞋",
+      "subtitle": "走位躲王與刷圖手感核心，護甲＋閃避基底佳",
+      "icon": "footprints",
+      "accent": "ice",
+      "budgetTip": "設定 25% 跑速＋最大生命 60+＋總元素抗性 60%+ 通常只需少量崇高石。",
+      "filters": [
+        {
+          "zh": "增加 #% 移動速度",
+          "en": "#% increased Movement Speed"
+        },
+        {
+          "zh": "+# 最大生命",
+          "en": "+# to maximum Life"
+        },
+        {
+          "zh": "+#% 全部元素抗性（偽詞綴）",
+          "en": "+#% total Elemental Resistance"
+        }
+      ]
+    },
+    {
+      "id": "trade-amethyst-ring",
+      "title": "紫晶混沌抗血戒",
+      "subtitle": "異界低造價撐高混沌抗性的最省錢部位",
+      "icon": "ring",
+      "accent": "gas",
+      "budgetTip": "基底固定選 Amethyst Ring（紫晶戒指），再搜混沌抗＋附加物理／火焰點傷。",
+      "filters": [
+        {
+          "zh": "紫晶戒指",
+          "en": "Amethyst Ring"
+        },
+        {
+          "zh": "+#% 混沌抗性",
+          "en": "+#% to Chaos Resistance"
+        },
+        {
+          "zh": "附加 # 至 # 物理傷害至攻擊",
+          "en": "Adds # to # Physical Damage to Attacks"
+        },
+        {
+          "zh": "擊殺時獲得 # 魔力",
+          "en": "Gain # Mana per Enemy Killed"
+        }
+      ]
+    },
+    {
+      "id": "trade-amulet",
+      "title": "+1～2 投射物等級精魂項鍊",
+      "subtitle": "放大毒氣手榴彈與永凍彈等級，順補精魂開更多光環",
+      "icon": "gem",
+      "accent": "gold",
+      "budgetTip": "若精魂足夠，先找 +2 投射物等級＋最大生命，再逐步升級帶精魂款。",
+      "filters": [
+        {
+          "zh": "所有投射物技能等級 +#",
+          "en": "+# to Level of all Projectile Skills"
+        },
+        {
+          "zh": "+# 精魂",
+          "en": "+# to Spirit"
+        },
+        {
+          "zh": "+# 最大生命",
+          "en": "+# to maximum Life"
+        },
+        {
+          "zh": "+#% 混沌抗性",
+          "en": "+#% to Chaos Resistance"
+        }
+      ]
+    },
+    {
+      "id": "trade-gloves",
+      "title": "物理／火焰點傷手套",
+      "subtitle": "多段散射與手榴彈疊傷吃點傷倍率極高",
+      "icon": "swords",
+      "accent": "fire",
+      "budgetTip": "優先找雙點傷或高物理點傷＋血量＋單抗，T2 攻速有就賺到。",
+      "filters": [
+        {
+          "zh": "附加 # 至 # 物理傷害至攻擊",
+          "en": "Adds # to # Physical Damage to Attacks"
+        },
+        {
+          "zh": "附加 # 至 # 火焰傷害至攻擊",
+          "en": "Adds # to # Fire Damage to Attacks"
+        },
+        {
+          "zh": "+# 最大生命",
+          "en": "+# to maximum Life"
+        },
+        {
+          "zh": "增加 #% 攻擊速度",
+          "en": "#% increased Attack Speed"
+        }
+      ]
+    },
+    {
+      "id": "trade-jewel",
+      "title": "手榴彈／範圍傷平價珠寶",
+      "subtitle": "天賦 2～3 個珠寶槽的最高 CP 值增傷來源",
+      "icon": "sparkles",
+      "accent": "gas",
+      "budgetTip": "市集用 Count = 2 群組篩選以下任兩條詞綴，往往能撿到便宜寶藏珠寶。",
+      "filters": [
+        {
+          "zh": "增加 #% 手榴彈傷害",
+          "en": "#% increased Grenade Damage"
+        },
+        {
+          "zh": "增加 #% 範圍傷害",
+          "en": "#% increased Area Damage"
+        },
+        {
+          "zh": "增加 #% 範圍效果",
+          "en": "#% increased Area of Effect"
+        },
+        {
+          "zh": "增加 #% 十字弓裝填速度",
+          "en": "#% increased Crossbow Reload Speed"
+        }
+      ]
+    }
+  ],
+  "recommendedAvoidMapMods": [
+    "ws-cdr",
+    "ws-ailment",
+    "ws-res",
+    "ws-def",
+    "ws-recovery"
+  ],
+  "faq": [
+    {
+      "id": "faq-low-damage",
+      "q": "打王突然刮痧？",
+      "checks": [
+        "檢查十字弓是否超過 6 級沒換。",
+        "確認毒氣手榴彈是否連上「腐蝕（Corrosion）」破甲。",
+        "檢查是否已插上物理符文。"
+      ]
+    },
+    {
+      "id": "faq-surrounded",
+      "q": "一直被小怪包圍暴斃？",
+      "checks": [
+        "不要見怪直接丟有延遲的手榴彈，先射一發「永凍彈」凍住整排再接破片彈或丟雷。"
+      ]
+    },
+    {
+      "id": "faq-mana",
+      "q": "30 級前魔力見底？",
+      "checks": [
+        "戒指或項鍊找一條「擊殺獲得 # 魔力（Mana on Kill）」或魔力回復速度。",
+        "確認魔力藥水已升級至當前章節階級。"
+      ]
+    }
+  ],
+  "notesPlaceholder": "自由記錄開荒心得、裝備市價或待辦事項…\n例：\n- 第二章 Jamanra 前電抗 42%，Topaz Charm 已帶\n- 市集純血三抗鞋約 1 崇高石",
+  "dpsCalcConfig": {
+    "defaultWeaponType": "crossbow",
+    "primaryMetric": "pDPS",
+    "tip": "十字弓毒氣手榴彈＋破片碎冰流優先看重物理 pDPS（影響碎冰爆發與技能基礎倍率）；若總 DPS 略升但 pDPS 明顯下降，建議慎換。",
+    "sampleCurrent": {
+      "label": "目前裝備的十字弓",
+      "physMin": 42,
+      "physMax": 98,
+      "elemMin": 12,
+      "elemMax": 28,
+      "aps": 1.55,
+      "extraQuality": 0,
+      "weaponType": "crossbow",
+      "critChance": 5
+    },
+    "sampleCandidate": {
+      "label": "新撿到／市集看到的十字弓",
+      "physMin": 56,
+      "physMax": 124,
+      "elemMin": 8,
+      "elemMax": 22,
+      "aps": 1.6,
+      "extraQuality": 0,
+      "weaponType": "crossbow",
+      "critChance": 6.2
+    }
+  },
+  "defaultSpiritItems": [
+    {
+      "id": "sp-herald-ash",
+      "name": "灰燼之捷",
+      "en": "Herald of Ash",
+      "cost": 30,
+      "enabled": true,
+      "category": "aura",
+      "note": "第一章首顆精魂寶石必開，溢傷點燃清圖。"
+    },
+    {
+      "id": "sp-wind-dancer",
+      "name": "疾風之舞",
+      "en": "Wind Dancer",
+      "cost": 30,
+      "enabled": true,
+      "category": "aura",
+      "note": "第三章後開啟，提升閃避與貼臉擊退。"
+    },
+    {
+      "id": "sp-clarity",
+      "name": "清晰輔助",
+      "en": "Clarity",
+      "cost": 10,
+      "enabled": true,
+      "category": "support",
+      "note": "插在常駐精魂技能上，緩解魔力消耗。"
+    },
+    {
+      "id": "sp-vitality",
+      "name": "活力輔助",
+      "en": "Vitality",
+      "cost": 20,
+      "enabled": false,
+      "category": "support",
+      "note": "每秒生命回復，拓荒與試煉穩血選配。"
+    },
+    {
+      "id": "sp-cannibalism",
+      "name": "食人輔助",
+      "en": "Cannibalism",
+      "cost": 15,
+      "enabled": false,
+      "category": "support",
+      "note": "擊殺回復生命，刷圖續航極佳。"
+    },
+    {
+      "id": "sp-precision",
+      "name": "精準輔助",
+      "en": "Precision",
+      "cost": 10,
+      "enabled": false,
+      "category": "support",
+      "note": "補足命中值（Accuracy）。"
+    }
+  ],
+  "defaultResistState": {
+    "fire": 51,
+    "cold": 63,
+    "lightning": 44,
+    "chaos": 15,
+    "elemTarget": 75,
+    "chaosTarget": 75,
+    "elemRuneValue": 12,
+    "chaosRuneValue": 7
+  }
+}
