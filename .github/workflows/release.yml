@@ -27,18 +27,75 @@ jobs:
       - name: Typecheck & build frontend
         run: npm run build
 
-      - name: Ensure GitHub Release exists for tag
+      - name: Build Windows NSIS installer (unsigned)
+        run: npx electron-builder --win --publish never
+
+      - name: Inspect installer & check SignPath secrets
+        id: signpath_check
         shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          gh release view $tag --repo "${{ github.repository }}" 2>$null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --repo "${{ github.repository }}" --title "PoE2 Build Hub $tag" --generate-notes
+          $exe = Get-ChildItem -Path release -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) {
+            throw "找不到 release/ 內的 NSIS .exe 安裝檔。"
+          }
+          "exe_path=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "exe_name=$($exe.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          if ($env:SIGNPATH_API_TOKEN -and $env:SIGNPATH_ORGANIZATION_ID -and $env:SIGNPATH_PROJECT_SLUG -and $env:SIGNPATH_SIGNING_POLICY_SLUG) {
+            "enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "已偵測到完整 SignPath Secrets，將送交雲端簽章並重算 latest.yml SHA512。"
+          } else {
+            "enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "尚未設定 SignPath Secrets，跳過簽章直接發布未簽章版本。"
           }
 
-      - name: Build & publish Windows NSIS installer to GitHub Releases
+      - name: Upload unsigned installer artifact for SignPath
+        id: upload_unsigned
+        if: steps.signpath_check.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: ${{ steps.signpath_check.outputs.exe_path }}
+          retention-days: 1
+
+      - name: Sign installer via SignPath Foundation
+        if: steps.signpath_check.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload_unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-output
+
+      - name: Overwrite installer with signed binary & recalculate latest.yml SHA512
+        if: steps.signpath_check.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $signedExe = Get-ChildItem -Path signed-output -Recurse -Filter "*.exe" | Select-Object -First 1
+          if (-not $signedExe) {
+            throw "SignPath 回傳目錄 signed-output/ 內找不到已簽章的 .exe 檔案。"
+          }
+          $targetPath = "${{ steps.signpath_check.outputs.exe_path }}"
+          Copy-Item -Path $signedExe.FullName -Destination $targetPath -Force
+          Write-Host "已用簽章後檔案覆蓋：$targetPath"
+          node scripts/update-latest-yml.cjs release "$targetPath"
+
+      - name: Publish release assets to GitHub Releases
+        uses: softprops/action-gh-release@v2
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win --publish always
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          name: PoE2 Build Hub ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml

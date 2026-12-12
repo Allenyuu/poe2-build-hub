@@ -135,6 +135,9 @@ export const newBuildTemplate: BuildGuide = {
         icon: 'flame',
         supports: [{ options: [{ name: '輔助寶石 A', en: 'Support A', tag: 'phys' }] }],
         usage: '填寫實戰用途。',
+        /** 選填：雙武器組自動切換標示（'set1' 紅標 | 'set2' 綠標 | 'shared' 共用） */
+        weaponSet: 'set1',
+        weaponSetNote: '選填：武器組切換備註。',
       },
     ],
     spirit: [
@@ -185,6 +188,8 @@ export const newBuildTemplate: BuildGuide = {
         connections: ['tpl-n-start'],
         effect: '核心效果說明。',
         reason: '為什麼要點它。',
+        /** 選填：指定武器專精組（'shared' 金線 | 'set1' 紅線 | 'set2' 綠線；珠寶槽與基石天賦固定 shared） */
+        weaponSet: 'set1',
       },
     ],
     stages: [
@@ -223,6 +228,31 @@ export const newBuildTemplate: BuildGuide = {
     ],
     attributeCheatSheet: '**防卡裝小抄**：找兜帽人花金幣即可隨時調整單一 `+5 屬性點`。',
     defaultTreeLinks: [{ id: 'tpl-link-1', title: 'PoE2DB', url: 'https://poe2db.tw/tw/' }],
+    /** 選填：雙武器組（Weapon Set I / II）策略說明 */
+    weaponSetInfo: {
+      set1: { label: 'Set I（清圖組）', short: 'Set I 清圖', focus: '填寫第一組武器天賦方向。', skills: ['主力清圖技'] },
+      set2: { label: 'Set II（打王組）', short: 'Set II 打王', focus: '填寫第二組武器天賦方向。', skills: ['單體爆發技'] },
+      maxPointsHint: '透過《專精之書》取得武器專精點數，不可用於點珠寶槽或基石天賦（Keystone）。',
+    },
+    /** 選填：昇華天賦樹（支援多條昇華分支，每條 0～8 點對應 1～4 次試煉） */
+    ascendancyTrees: [
+      {
+        id: 'tpl-asc-tree-1',
+        name: '昇華名稱',
+        en: 'Ascendancy Name',
+        tagline: '昇華路線定位簡介',
+        recommended: true,
+        accent: 'fire',
+        defaultImage: null,
+        viewWidth: 900,
+        viewHeight: 640,
+        nodes: [
+          { id: 'tpl-as-0', name: '昇華起點', en: 'Start', x: 450, y: 540, kind: 'start', trialUnlock: 0, pointOrder: 0, connections: ['tpl-as-1'], effect: '起點', reason: '起點' },
+          { id: 'tpl-as-1', name: '1 昇過路小點', x: 350, y: 420, kind: 'small', trialUnlock: 1, pointOrder: 1, connections: ['tpl-as-0', 'tpl-as-2'], effect: '過路小點', reason: '1 昇第 1 點' },
+          { id: 'tpl-as-2', name: '1 昇核心大點', en: 'First Ascendancy Notable', x: 260, y: 300, kind: 'notable', glyph: 'flame', trialUnlock: 1, pointOrder: 2, connections: ['tpl-as-1'], effect: '填寫核心大點效果', reason: '第 1 次試煉取得' },
+        ],
+      },
+    ],
   },
 
   /** 分頁 5：商店過濾、製作、詞綴、市集與輿圖避雷 */
@@ -251,6 +281,37 @@ export const newBuildTemplate: BuildGuide = {
     },
   ],
   recommendedAvoidMapMods: ['ws-recovery', 'ws-maxres'],
+  /** 選填：項鍊塗油配方（Distilled Emotions） */
+  anointRecipes: [
+    {
+      id: 'tpl-anoint-1',
+      tier: 'budget',
+      notableName: '過渡塗油大點',
+      notableEn: 'Budget Notable',
+      emotions: ['ire', 'guilt', 'greed'],
+      effect: '填寫大點效果。',
+      reason: '低造價過渡省點推薦。',
+    },
+  ],
+  /** 選填：腰帶護符（Charms）與藥水配置 */
+  charmsAndFlasks: {
+    beltSlotTip: '優先 2～3 格護符腰帶＋最大生命＋抗性。',
+    charms: [
+      { id: 'tpl-charm-1', name: '解凍護符', en: 'Thawing Charm', role: 'core', accent: 'ice', trigger: '防冰凍常駐', desc: '預防被冰凍在原地暴斃。' },
+    ],
+    flasks: [
+      { id: 'tpl-flask-1', kind: 'life', name: '高階生命藥水', priorityAffixes: ['立即回復', '增加回復量'], tip: '每章節同步換新階血瓶。' },
+    ],
+  },
+  /** 選填：異界輿圖機制相性、碑牌（Tablets）與預兆（Omens）策略 */
+  atlasStrategy: {
+    summary: '填寫此流派最擅長的異界機制方向。',
+    mechanics: [
+      { id: 'tpl-at-1', name: '裂痕', en: 'Breach', rating: 'S', accent: 'fire', reason: '填寫相性理由。', keyTip: '填寫搭配碑牌要訣。' },
+    ],
+    tabletPriorities: ['物品數量（Quantity）＋稀有怪物數量'],
+    omenTips: ['衝等常駐改善之預兆防掉經驗'],
+  },
   faq: [{ id: 'tpl-faq-1', q: '常見問題？', checks: ['檢查武器等級與抗性。'] }],
   notesPlaceholder: '輸入此流派專屬實戰筆記…',
 

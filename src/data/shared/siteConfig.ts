@@ -42,6 +42,11 @@ export type BuildScopedField =
   | 'resist-state'
   | 'waystone-state'
   | 'trade-saved-urls'
+  | 'asc-branch-id'
+  | 'asc-tree-images'
+  | 'asc-node-overrides'
+  | 'weapon-set-filter'
+  | 'anoint-notes'
 
 export function buildStorageKey(buildId: string, field: BuildScopedField): string {
   return `${platformConfig.storagePrefix}:build:${buildId}:${field}`
@@ -73,6 +78,11 @@ export const searchSynonyms: string[][] = [
   ['陷阱', 'trap'],
   ['暴擊', 'crit', 'critical'],
   ['匕首', 'dagger'],
+  ['塗油', 'anoint', '精煉情緒', 'delirium'],
+  ['護符', 'charm', '藥水', 'flask'],
+  ['魂核', 'soul core', '聖物', 'relic'],
+  ['預兆', 'omen', '碑牌', 'tablet', '裂痕', 'breach'],
+  ['武器組', 'weapon set', '雙武器'],
 ]
 
 export const tradeServers = {

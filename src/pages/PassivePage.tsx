@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   Check,
   Compass,
+  Crown,
   ExternalLink,
   Link2,
   MapPin,
@@ -15,7 +16,8 @@ import {
 } from 'lucide-react'
 import { useBuild, useBuildState } from '../context/BuildContext'
 import { interpolateAttributes, interpolatePoints } from '../data/shared/siteConfig'
-import type { AttributeEstimate, PassiveStage, TreeLink } from '../types/build'
+import type { AscendancyTreeBranch, AttributeEstimate, PassiveStage, TreeLink } from '../types/build'
+import { AscendancySvgTree, levelToAscPoints } from '../components/passive/AscendancySvgTree'
 import { InteractiveSvgTree } from '../components/passive/InteractiveSvgTree'
 import { CustomImageTree } from '../components/passive/CustomImageTree'
 import { Badge, Callout, Card, SectionTitle } from '../components/ui/Card'
@@ -25,18 +27,34 @@ import { openExternalUrl, uid } from '../lib/browser'
 import { accentStyles, cx } from '../lib/styles'
 import { collectText } from '../lib/text'
 
-type TreeViewMode = 'svg' | 'custom'
+type TreeViewMode = 'svg' | 'ascendancy' | 'custom'
 
 export function PassivePage() {
   const { build } = useBuild()
   const tree = build.passiveTree
+  const ascBranches = tree.ascendancyTrees ?? []
+  const defaultBranchId = ascBranches.find((b) => b.recommended)?.id ?? ascBranches[0]?.id ?? ''
 
   const [storedLevel, setStoredLevel] = useBuildState<number>('passive-level', 30)
   const [storedViewMode, setViewMode] = useBuildState<string>('passive-view-mode', 'svg')
-  const viewMode: TreeViewMode = storedViewMode === 'custom' ? 'custom' : 'svg'
+  const [selectedBranchId, setSelectedBranchId] = useBuildState<string>('asc-branch-id', defaultBranchId)
+  const [manualAscPoints, setManualAscPoints] = useState<number | null>(null)
+
+  const viewMode: TreeViewMode =
+    storedViewMode === 'custom' ? 'custom' : storedViewMode === 'ascendancy' ? 'ascendancy' : 'svg'
 
   const level = Math.max(1, Math.min(85, Math.round(Number(storedLevel) || 1)))
-  const setLevel = (next: number) => setStoredLevel(Math.max(1, Math.min(85, Math.round(next))))
+  const setLevel = (next: number) => {
+    setStoredLevel(Math.max(1, Math.min(85, Math.round(next))))
+    // 拖動角色等級滑桿時自動連動昇華試煉進度（0 / 2 / 4 / 6 / 8）
+    setManualAscPoints(null)
+  }
+
+  const ascPoints = manualAscPoints !== null ? manualAscPoints : levelToAscPoints(level)
+  const activeBranch = useMemo<AscendancyTreeBranch | undefined>(
+    () => ascBranches.find((b) => b.id === selectedBranchId) ?? ascBranches.find((b) => b.recommended) ?? ascBranches[0],
+    [ascBranches, selectedBranchId],
+  )
 
   const estPoints = useMemo(() => interpolatePoints(level, tree.pointAnchors), [level, tree.pointAnchors])
   const estAttrs = useMemo(() => interpolateAttributes(level, tree.attributeAnchors), [level, tree.attributeAnchors])
@@ -80,7 +98,7 @@ export function PassivePage() {
         <div
           role="tablist"
           aria-label="天賦樹檢視模式"
-          className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-ink/70 p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-ink/70 p-1 sm:gap-2"
         >
           <button
             type="button"
@@ -88,16 +106,32 @@ export function PassivePage() {
             aria-selected={viewMode === 'svg'}
             onClick={() => setViewMode('svg')}
             className={cx(
-              'flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition sm:text-sm',
+              'flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition sm:px-2.5 sm:text-sm',
               viewMode === 'svg'
                 ? 'bg-gold/18 text-gold ring-1 ring-gold/60'
                 : 'text-mute hover:bg-panel hover:text-bone',
             )}
           >
             <Compass className="h-4 w-4 shrink-0" />
-            <span className="sm:hidden">天賦圖＋發光路線</span>
-            <span className="hidden truncate sm:inline">
-              {tree.config.defaultImage ? '真實天賦樹底圖＋發光路線（含校準）' : '互動星盤＋發光路線（含校準）'}
+            <span className="sm:hidden">主天賦樹</span>
+            <span className="hidden truncate sm:inline">主天賦樹（雙武器組＋校準）</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'ascendancy'}
+            onClick={() => setViewMode('ascendancy')}
+            className={cx(
+              'flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition sm:px-2.5 sm:text-sm',
+              viewMode === 'ascendancy'
+                ? 'bg-fire/18 text-fire ring-1 ring-fire/60'
+                : 'text-mute hover:bg-panel hover:text-bone',
+            )}
+          >
+            <Crown className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              昇華天賦
+              <span className="ml-1 rounded bg-ink/70 px-1 py-0.5 font-mono text-[10px]">{ascPoints}/8</span>
             </span>
           </button>
           <button
@@ -106,15 +140,15 @@ export function PassivePage() {
             aria-selected={viewMode === 'custom'}
             onClick={() => setViewMode('custom')}
             className={cx(
-              'flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition sm:text-sm',
+              'flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition sm:px-2.5 sm:text-sm',
               viewMode === 'custom'
                 ? 'bg-gas/18 text-gas ring-1 ring-gas/60'
                 : 'text-mute hover:bg-panel hover:text-bone',
             )}
           >
             <MapPin className="h-4 w-4 shrink-0" />
-            <span className="sm:hidden">自由圖釘標記</span>
-            <span className="hidden truncate sm:inline">自訂截圖自由釘選圖釘</span>
+            <span className="sm:hidden">自由圖釘</span>
+            <span className="hidden truncate sm:inline">自訂截圖自由釘選</span>
           </button>
         </div>
 
@@ -122,12 +156,29 @@ export function PassivePage() {
           <div className="min-w-0">
             {viewMode === 'svg' ? (
               <InteractiveSvgTree level={level} onJumpLevel={setLevel} />
+            ) : viewMode === 'ascendancy' ? (
+              <AscendancySvgTree
+                level={level}
+                ascPoints={ascPoints}
+                isManualPoints={manualAscPoints !== null}
+                onSelectManualPoints={(pts) => setManualAscPoints(pts)}
+                onSyncLevelPoints={() => setManualAscPoints(null)}
+                selectedBranchId={activeBranch?.id ?? ''}
+                onSelectBranch={setSelectedBranchId}
+              />
             ) : (
               <CustomImageTree level={level} onJumpLevel={setLevel} />
             )}
           </div>
 
           <aside className="min-w-0 space-y-3">
+            {activeBranch && viewMode !== 'ascendancy' && (
+              <MiniAscendancyCard
+                branch={activeBranch}
+                ascPoints={ascPoints}
+                onOpenFull={() => setViewMode('ascendancy')}
+              />
+            )}
             {activeStage && (
               <ActiveStageSyncPanel stage={activeStage} level={level} onSelectStage={jumpToStage} />
             )}
@@ -337,6 +388,59 @@ function ActiveStageSyncPanel({
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function MiniAscendancyCard({
+  branch,
+  ascPoints,
+  onOpenFull,
+}: {
+  branch: AscendancyTreeBranch
+  ascPoints: number
+  onOpenFull: () => void
+}) {
+  const notables = branch.nodes.filter((n) => n.kind === 'notable').sort((a, b) => a.trialUnlock - b.trialUnlock)
+  return (
+    <div className="rounded-xl border border-fire/35 bg-panel p-3.5">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Crown className="h-4 w-4 text-fire" />
+          <span className="text-xs font-bold text-bone">
+            昇華星盤速覽 · <span className="text-gold">{branch.name}</span>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenFull}
+          className="rounded border border-fire/50 bg-fire/15 px-2 py-0.5 text-[11px] font-bold text-fire hover:bg-fire hover:text-ink"
+        >
+          展開星盤（{ascPoints}/8）
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {notables.map((n) => {
+          const on = n.pointOrder <= ascPoints
+          return (
+            <div
+              key={n.id}
+              className={cx(
+                'rounded-lg border px-2 py-1.5 text-[11px] transition',
+                on ? 'border-gold/60 bg-gold/12 text-bone' : 'border-line bg-ink/50 text-dim',
+              )}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="truncate font-bold">{n.name}</span>
+                <span className={cx('shrink-0 font-mono text-[10px]', on ? 'text-gold' : 'text-dim')}>
+                  {n.trialUnlock}昇
+                </span>
+              </div>
+              {n.en && <div className="truncate text-[10px] opacity-70">{n.en}</div>}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

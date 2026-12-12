@@ -1,7 +1,7 @@
 {
   "name": "poe2-build-hub",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Path of Exile 2 1.0 多職業互動拓荒攻略與實戰工具箱桌面應用程式",
   "author": "AllenChou",
   "type": "module",

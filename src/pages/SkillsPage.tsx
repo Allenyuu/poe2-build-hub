@@ -75,18 +75,46 @@ function Socket({ gems, index }: { gems: SupportGem[]; index: number }) {
   )
 }
 
+function WeaponSetBadge({ set }: { set?: SkillLink['weaponSet'] }) {
+  if (set === 'set1') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#f87171]/60 bg-[#f87171]/15 px-2 py-0.5 text-[11px] font-bold text-[#f87171]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#f87171]" />
+        Weapon Set I
+      </span>
+    )
+  }
+  if (set === 'set2') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#4ade80]/60 bg-[#4ade80]/15 px-2 py-0.5 text-[11px] font-bold text-[#4ade80]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
+        Weapon Set II
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-gold/40 bg-gold/10 px-2 py-0.5 text-[11px] font-semibold text-gold">
+      <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+      共用
+    </span>
+  )
+}
+
 function SkillCard({ gem }: { gem: SkillLink }) {
   const t = gemTagStyles[gem.tag]
   const Icon = iconMap[gem.icon]
   const accent = gem.tag === 'phys' || gem.tag === 'utility' ? 'gold' : gem.tag
 
   return (
-    <Card id={gem.id} accent={accent} searchText={collectText(gem)}>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Badge accent={accent}>【{gem.category}】</Badge>
-        <Badge accent="gold" className="border-line! bg-ink! text-mute!">
-          解鎖 {gem.unlock}
-        </Badge>
+    <Card id={gem.id} accent={accent} searchText={`${collectText(gem)} ${gem.weaponSet === 'set1' ? 'Weapon Set I' : gem.weaponSet === 'set2' ? 'Weapon Set II' : '共用'}`}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge accent={accent}>【{gem.category}】</Badge>
+          <Badge accent="gold" className="border-line! bg-ink! text-mute!">
+            解鎖 {gem.unlock}
+          </Badge>
+        </div>
+        <WeaponSetBadge set={gem.weaponSet} />
       </div>
 
       <div className="mb-3 flex items-center gap-3">
@@ -140,6 +168,12 @@ function SkillCard({ gem }: { gem: SkillLink }) {
         <span className="mr-1 text-xs font-semibold text-gold">用途</span>
         <Rich text={gem.usage} />
       </p>
+      {gem.weaponSetNote && (
+        <p className="mt-2 rounded-md border border-line bg-ink/60 px-2.5 py-1.5 text-xs text-mute">
+          <span className="mr-1 font-semibold text-bone">武器組連動：</span>
+          {gem.weaponSetNote}
+        </p>
+      )}
       {gem.note && (
         <p className="mt-2 rounded-md border border-fire/30 bg-fire/[0.07] px-2.5 py-1.5 text-xs leading-relaxed text-bone/85">
           <Rich text={gem.note} />

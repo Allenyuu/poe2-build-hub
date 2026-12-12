@@ -220,6 +220,8 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
           { options: [{ name: '增加暴擊機率', en: 'Increased Critical Strikes', tag: 'fire' }] },
         ],
         usage: '大範圍投射物貫穿與感電，負責主力清圖與高頻觸發暴擊。',
+        weaponSet: 'set1',
+        weaponSetNote: 'Set I（紅線：高投擲速度與清圖連鎖組）',
       },
       {
         id: 'sh-gem-frost-trap',
@@ -234,6 +236,8 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
           { options: [{ name: '集中效應', en: 'Concentrated Effect', tag: 'fire' }] },
         ],
         usage: '高單發元素爆發＋凍結控制，專治衝臉黃怪與頭目。',
+        weaponSet: 'set2',
+        weaponSetNote: 'Set II（綠線：高暴傷與單體穿透爆發組）',
       },
     ],
     spirit: [
@@ -346,6 +350,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         effect: '大幅提升陷阱投擲速度、冷卻回復與觸發範圍。',
         reason: 'Lv 15 首個核心手感質變點。',
         labelPos: 'top',
+        weaponSet: 'set1',
       },
       {
         id: 'sh-n-3',
@@ -361,6 +366,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         connections: ['sh-n-trap-core', 'sh-n-crit-core'],
         effect: '提升暴擊機率。',
         reason: '為刺客昇華鋪設暴擊基礎。',
+        weaponSet: 'set2',
       },
       {
         id: 'sh-n-crit-core',
@@ -378,6 +384,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         effect: '大幅提高暴擊傷害加成與匕首／陷阱暴擊率。',
         reason: 'Lv 30 爆發核心大點。',
         labelPos: 'right',
+        weaponSet: 'set2',
       },
       {
         id: 'sh-n-es1',
@@ -540,6 +547,66 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
       { id: 'sh-link-poe2db', title: 'PoE2DB 繁中資料庫', url: 'https://poe2db.tw/tw/' },
       { id: 'sh-link-maxroll', title: 'Maxroll PoE2 天賦規劃器', url: 'https://maxroll.gg/poe2/planner' },
     ],
+    weaponSetInfo: {
+      set1: {
+        label: 'Set I（閃電陷阱清圖組）',
+        short: 'Set I 清圖陷阱',
+        focus: '偏重投擲速度與觸發範圍，加速群怪覆蓋與感電。',
+        skills: ['閃電陷阱（Lightning Trap）'],
+      },
+      set2: {
+        label: 'Set II（冰霜單體暴擊組）',
+        short: 'Set II 單體暴擊',
+        focus: '偏重暴擊傷害加成與元素穿透，負責秒殺頭目。',
+        skills: ['冰霜陷阱（Frost Trap）', '刺客印記'],
+      },
+    },
+    ascendancyTrees: [
+      {
+        id: 'asc-tree-assassin',
+        name: '刺客（示範）',
+        en: 'Assassin',
+        tagline: '極致暴擊率、對王增傷與收割爆發',
+        recommended: true,
+        accent: 'fire',
+        defaultImage: null,
+        viewWidth: 900,
+        viewHeight: 640,
+        nodes: [
+          { id: 'as-start', name: '刺客起點', en: 'Assassin Start', x: 450, y: 545, kind: 'start', trialUnlock: 0, pointOrder: 0, connections: ['as-s1', 'as-s2', 'as-s4'], effect: '暗影刺客昇華起點（範本示範）。', reason: '主打極致暴擊爆發。', labelPos: 'bottom' },
+          { id: 'as-s1', name: '暴擊專精小點 I', en: 'Crit Chance', x: 300, y: 435, kind: 'small', trialUnlock: 1, pointOrder: 1, connections: ['as-start', 'as-n1'], effect: '提高基礎暴擊率。', reason: '1 昇過路點。' },
+          { id: 'as-n1', name: '致命專注', en: 'Deadly Infusion', x: 205, y: 315, kind: 'notable', glyph: 'flame', trialUnlock: 1, pointOrder: 2, connections: ['as-s1', 'as-s3'], effect: '大幅提升基礎暴擊率與對滿血目標暴擊傷害。', reason: '1 昇快速建立穩定暴擊率。', labelPos: 'left' },
+          { id: 'as-s2', name: '單體爆發小點 II', en: 'Crit Bonus', x: 450, y: 390, kind: 'small', trialUnlock: 2, pointOrder: 3, connections: ['as-start', 'as-n2'], effect: '提高暴擊傷害加成。', reason: '2 昇過路點。' },
+          { id: 'as-n2', name: '機會主義者', en: 'Opportunistic', x: 450, y: 215, kind: 'notable', glyph: 'skull', trialUnlock: 2, pointOrder: 4, connections: ['as-s2'], effect: '單體頭目戰時大幅增傷並降低受暴風險。', reason: '2 昇打王核心大點。', labelPos: 'top' },
+          { id: 'as-s3', name: '暗影伏擊小點 III', en: 'Ambush', x: 255, y: 195, kind: 'small', trialUnlock: 3, pointOrder: 5, connections: ['as-n1', 'as-n3'], effect: '提高陷阱與攻擊暴擊覆蓋。', reason: '3 昇過路點。' },
+          { id: 'as-n3', name: '伏擊與刺殺', en: 'Ambush and Assassinate', x: 325, y: 105, kind: 'notable', glyph: 'crossbow', trialUnlock: 3, pointOrder: 6, connections: ['as-s3'], effect: '對滿血與低血敵人皆獲得高額暴擊與斬殺加成。', reason: '3 昇清圖與收割質變。', labelPos: 'top' },
+          { id: 'as-s4', name: '迴避護盾小點 IV', en: 'Evasion & ES', x: 615, y: 420, kind: 'small', trialUnlock: 4, pointOrder: 7, connections: ['as-start', 'as-n4'], effect: '提高閃避與能量護盾防禦。', reason: '4 昇防禦過路點。' },
+          { id: 'as-n4', name: '霧行者', en: 'Mistwalker', x: 700, y: 265, kind: 'notable', glyph: 'shield', trialUnlock: 4, pointOrder: 8, connections: ['as-s4'], effect: '暴擊時獲得靈巧（Elusive）減傷與高額跑速。', reason: '4 昇終局高機動防禦。', labelPos: 'right' },
+        ],
+      },
+      {
+        id: 'asc-tree-trickster',
+        name: '詐欺師（示範）',
+        en: 'Trickster',
+        tagline: '閃避護盾坦度＋行動速度與續航',
+        recommended: false,
+        accent: 'ice',
+        defaultImage: null,
+        viewWidth: 900,
+        viewHeight: 640,
+        nodes: [
+          { id: 'tr-start', name: '詐欺師起點', en: 'Trickster Start', x: 450, y: 545, kind: 'start', trialUnlock: 0, pointOrder: 0, connections: ['tr-s1', 'tr-s2', 'tr-s3', 'tr-s4'], effect: '暗影詐欺師昇華起點（範本示範）。', reason: '穩健高有效血量路線。', labelPos: 'bottom' },
+          { id: 'tr-s1', name: '防禦小點 I', en: 'Evasion & ES', x: 280, y: 430, kind: 'small', trialUnlock: 1, pointOrder: 1, connections: ['tr-start', 'tr-n1'], effect: '提高閃避與能量護盾。', reason: '1 昇過路點。' },
+          { id: 'tr-n1', name: '逃脫藝術', en: 'Escape Artist', x: 190, y: 285, kind: 'notable', glyph: 'shield', trialUnlock: 1, pointOrder: 2, connections: ['tr-s1'], effect: '胸甲閃避轉護盾、頭盔護盾轉閃避。', reason: '1 昇核心坦度來源。', labelPos: 'left' },
+          { id: 'tr-s2', name: '速度小點 II', en: 'Action Speed', x: 385, y: 385, kind: 'small', trialUnlock: 2, pointOrder: 3, connections: ['tr-start', 'tr-n2'], effect: '提高攻擊與施法速度。', reason: '2 昇過路點。' },
+          { id: 'tr-n2', name: '步步領先', en: 'One Step Ahead', x: 355, y: 205, kind: 'notable', glyph: 'snowflake', trialUnlock: 2, pointOrder: 4, connections: ['tr-s2'], effect: '行動速度下限鎖定 108%，免疫多數緩速與冰凍壓制。', reason: '2 昇體感極佳的霸體節點。', labelPos: 'top' },
+          { id: 'tr-s3', name: '回復小點 III', en: 'Recovery', x: 525, y: 385, kind: 'small', trialUnlock: 3, pointOrder: 5, connections: ['tr-start', 'tr-n3'], effect: '提高能量護盾充能速度。', reason: '3 昇過路點。' },
+          { id: 'tr-n3', name: '破法者', en: 'Spellbreaker', x: 565, y: 205, kind: 'notable', glyph: 'shield', trialUnlock: 3, pointOrder: 6, connections: ['tr-s3'], effect: '強化護盾充能不被打斷。', reason: '3 昇異界穩定回復。', labelPos: 'top' },
+          { id: 'tr-s4', name: '傷害小點 IV', en: 'Elemental Damage', x: 630, y: 430, kind: 'small', trialUnlock: 4, pointOrder: 7, connections: ['tr-start', 'tr-n4'], effect: '提高元素傷害。', reason: '4 昇過路點。' },
+          { id: 'tr-n4', name: '博學者', en: 'Polymath', x: 720, y: 285, kind: 'notable', glyph: 'flame', trialUnlock: 4, pointOrder: 8, connections: ['tr-s4'], effect: '依天賦專精種類提供高額更多傷害與擊殺回復。', reason: '4 昇全面收尾增傷。', labelPos: 'right' },
+        ],
+      },
+    ],
   },
   vendorRegex: {
     items: [
@@ -612,6 +679,47 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     },
   ],
   recommendedAvoidMapMods: ['ws-crit', 'ws-es', 'ws-cdr', 'ws-ailment', 'ws-recovery'],
+  anointRecipes: [
+    {
+      id: 'sh-anoint-budget',
+      tier: 'budget',
+      notableName: '暴擊手感過渡大點（示範）',
+      notableEn: 'Heartseeker / Crit Notable',
+      emotions: ['ire', 'greed', 'paranoia'],
+      effect: '提高暴擊率與暴擊傷害加成，前期低成本補爆發。',
+      reason: '示範塗油項目，進異界後可改塗高階元素穿透大點。',
+    },
+    {
+      id: 'sh-anoint-endgame',
+      tier: 'endgame',
+      notableName: '典範（1.0 塗油專屬示範）',
+      notableEn: 'Paragon',
+      emotions: ['fear', 'suffering', 'isolation'],
+      effect: '提升所有技能寶石品質，全面增幅冰雷陷阱傷害與暴擊效率。',
+      reason: '高預算終局塗油示範選項。',
+      isAnointOnly: true,
+    },
+  ],
+  charmsAndFlasks: {
+    beltSlotTip: '優先 2～3 格護符腰帶＋能量護盾／生命＋抗性。',
+    charms: [
+      { id: 'sh-ch-1', name: '解凍護符', en: 'Thawing Charm', role: 'core', accent: 'ice', trigger: '防冰凍常駐', desc: '暗影閃避流最怕被控在原地吃滿傷害。' },
+      { id: 'sh-ch-2', name: '紫晶護符', en: 'Amethyst Charm', role: 'swap', accent: 'gas', trigger: '防混沌穿盾', desc: '能量護盾體系打高混傷圖必換。' },
+    ],
+    flasks: [
+      { id: 'sh-fl-1', kind: 'life', name: '高階生命藥水', priorityAffixes: ['立即回復', '增加回復量'], tip: '防混沌或流血穿盾時救急。' },
+      { id: 'sh-fl-2', kind: 'mana', name: '高階魔力藥水', priorityAffixes: ['增加充能速度', '減少耗魔'], tip: '支援高頻連丟陷阱。' },
+    ],
+  },
+  atlasStrategy: {
+    summary: '示範流派適合預鋪陷阱收割定點波次怪物（如祭壇、裂痕與頭目rush）。',
+    mechanics: [
+      { id: 'sh-at-ritual', name: '祭壇', en: 'Ritual', rating: 'S', accent: 'gold', reason: '小範圍圓陣提前鋪滿冰雷陷阱，怪刷出來瞬間蒸發。', keyTip: '記得撐高混沌抗防穿盾。' },
+      { id: 'sh-at-delirium', name: '譫妄', en: 'Delirium', rating: 'A', accent: 'ice', reason: '高機動邊走邊丟陷阱，快速收割精煉情緒。', keyTip: '優先堆怪物群大小與稀有怪碑牌。' },
+    ],
+    tabletPriorities: ['物品數量（Quantity）＋稀有怪物數量（Rare Monsters）', '祭壇額外重骰或譫妄裂片加成'],
+    omenTips: ['背包常駐改善之預兆防掉經驗', '高暴匕首可用右偏崇高預兆鎖後綴補暴傷／暴率'],
+  },
   faq: [
     { id: 'sh-faq-1', q: '這是完整正式攻略嗎？', checks: ['這是多職業平台的「範本示範檔」，用來驗證職業切換、主題色變換、工具箱預設指標連動與進度隔離；你可以在 `src/data/builds/` 直接擴充為正式流派！'] },
   ],

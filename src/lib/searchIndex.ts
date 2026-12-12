@@ -1,6 +1,14 @@
 import { sharedActRewards } from '../data/shared/actRewards'
+import { sharedOmens, sharedTabletAffixes } from '../data/shared/endgame'
 import { sharedWaystoneMods } from '../data/shared/mapMods'
-import { sharedTrials } from '../data/shared/trials'
+import {
+  chaosHazards,
+  sekhemaAfflictions,
+  sekhemaBoons,
+  sekhemaRelicAffixes,
+  sharedSoulCores,
+  sharedTrials,
+} from '../data/shared/trials'
 import type { BuildGuide, TabId } from '../types/build'
 import { collectText } from './text'
 
@@ -46,6 +54,12 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
         text: `第 ${t.order} 次試煉 ${collectText({ ...t, ...ov })}`,
       }
     }),
+    {
+      id: 'trial-deep-guide',
+      tab: 'leveling',
+      title: '試煉實戰避雷指南（絲克瑪聖物苦難／混沌詞綴魂核）',
+      text: `絲克瑪 聖物 榮譽抗性 恩惠 苦難 混沌試煉 魂核 Soul Core ${collectText(sekhemaRelicAffixes)} ${collectText(sekhemaBoons)} ${collectText(sekhemaAfflictions)} ${collectText(chaosHazards)} ${collectText(sharedSoulCores)}`,
+    },
 
     // 分頁 3
     ...b.skills.main.map((g) => ({
@@ -71,8 +85,8 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
     {
       id: 'interactive-tree',
       tab: 'passive',
-      title: '互動等級天賦樹（Lv 1～85）',
-      text: `互動天賦樹 等級滑桿 星盤 座標校準 ${collectText(b.passiveTree.nodes)}`,
+      title: '互動等級天賦樹、昇華天賦樹（8 點）與雙武器組切換',
+      text: `互動天賦樹 昇華天賦樹 Weapon Set 武器組 等級滑桿 星盤 座標校準 ${collectText(b.passiveTree.nodes)} ${collectText(b.passiveTree.ascendancyTrees ?? [])} ${collectText(b.passiveTree.weaponSetInfo ?? {})}`,
     },
     { id: 'tree-tip', tab: 'passive', title: '天賦樹搜尋小提示', text: collectText(b.passiveTree.tip) },
     ...b.passiveTree.stages.map((s) => ({
@@ -109,6 +123,32 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
       text: collectText(c),
     })),
     ...b.gearAffixes.map((a) => ({ id: a.id, tab: 'gear' as const, title: `詞綴指南：${a.slot}`, text: collectText(a) })),
+    ...(b.anointRecipes && b.anointRecipes.length > 0
+      ? [
+          {
+            id: 'anoint-recipes',
+            tab: 'gear' as const,
+            title: '項鍊塗油配方（Distilled Emotions）',
+            text: `項鍊塗油 精煉情緒 Anoint Delirium ${collectText(b.anointRecipes)}`,
+          },
+        ]
+      : []),
+    ...(b.charmsAndFlasks
+      ? [
+          {
+            id: 'charms-flasks',
+            tab: 'gear' as const,
+            title: '腰帶護符（Charms）與藥水配置',
+            text: `護符 Charm 腰帶 藥水 血瓶 魔瓶 ${collectText(b.charmsAndFlasks)}`,
+          },
+        ]
+      : []),
+    {
+      id: 'atlas-endgame-strategy',
+      tab: 'gear',
+      title: '異界輿圖機制、碑牌（Tablets）與預兆（Omens）策略',
+      text: `異界輿圖 裂痕 譫妄 祭壇 深淵 碑牌 Tablets 預兆 Omens ${collectText(b.atlasStrategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`,
+    },
     {
       id: 'uniques',
       tab: 'gear',

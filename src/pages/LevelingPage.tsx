@@ -10,6 +10,7 @@ import { Badge, Callout, ProgressBar, SectionTitle } from '../components/ui/Card
 import { Checklist } from '../components/ui/Checklist'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { HL, Rich } from '../components/ui/Highlight'
+import { TrialDeepGuideSection } from '../components/leveling/TrialDeepGuideSection'
 import { accentStyles, cx } from '../lib/styles'
 import { collectText } from '../lib/text'
 
@@ -86,6 +87,8 @@ export function LevelingPage() {
         </Callout>
         <TrialTable />
       </div>
+
+      <TrialDeepGuideSection />
     </>
   )
 }

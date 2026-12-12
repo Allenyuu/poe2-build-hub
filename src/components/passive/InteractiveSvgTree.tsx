@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useBuild, useBuildState } from '../../context/BuildContext'
 import { useSearch } from '../../context/SearchContext'
-import type { AttrNodeType, NotableGlyph, PassiveNodeKind, PassiveTreeNode } from '../../types/build'
+import type { AttrNodeType, NotableGlyph, PassiveNodeKind, PassiveTreeNode, WeaponSetId } from '../../types/build'
 import { Badge } from '../ui/Card'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { HL, Rich } from '../ui/Highlight'
@@ -41,6 +41,27 @@ const KIND_LABELS: Record<PassiveNodeKind, string> = {
   jewel: '珠寶插槽',
   attr: '屬性節點',
   small: '過路小點',
+}
+
+type WeaponSetFilter = 'all' | 'set1' | 'set2'
+
+const WEAPON_SET_COLORS: Record<WeaponSetId, { stroke: string; glow: string; label: string; badge: string }> = {
+  shared: { stroke: '#fbbf24', glow: '#fbbf24', label: '共用天賦（金線）', badge: '共用' },
+  set1: { stroke: '#f87171', glow: '#ef4444', label: 'Weapon Set I（紅線）', badge: 'Set I' },
+  set2: { stroke: '#4ade80', glow: '#22c55e', label: 'Weapon Set II（綠線）', badge: 'Set II' },
+}
+
+function getNodeWeaponSet(n: PassiveTreeNode): WeaponSetId {
+  if (n.kind === 'start' || n.kind === 'jewel') return 'shared'
+  return n.weaponSet ?? 'shared'
+}
+
+function getEdgeWeaponSet(a: PassiveTreeNode, b: PassiveTreeNode): WeaponSetId {
+  const wa = getNodeWeaponSet(a)
+  const wb = getNodeWeaponSet(b)
+  if (wa === 'set1' || wb === 'set1') return wa === 'set2' || wb === 'set2' ? 'shared' : 'set1'
+  if (wa === 'set2' || wb === 'set2') return 'set2'
+  return 'shared'
 }
 
 type CoordMap = Record<string, { x: number; y: number }>
@@ -144,6 +165,7 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
   const [pan, setPan] = useState(tree.config.initialPan)
   const [selectedId, setSelectedId] = useState<string | null>(tree.defaultSelectedNodeId)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [weaponFilter, setWeaponFilter] = useBuildState<WeaponSetFilter>('weapon-set-filter', 'all')
 
   const panDragRef = useRef({
     active: false,
@@ -206,6 +228,28 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
   )
   const totalInteractiveNodes = Math.max(0, nodes.length - 1)
   const modifiedCount = Object.keys(coordOverrides).length
+
+  const weaponSetCounts = useMemo(() => {
+    let sharedTotal = 0
+    let set1Total = 0
+    let set2Total = 0
+    let set1Unlocked = 0
+    let set2Unlocked = 0
+    for (const n of nodes) {
+      if (n.kind === 'start') continue
+      const ws = getNodeWeaponSet(n)
+      if (ws === 'set1') {
+        set1Total += 1
+        if (n.unlockLevel <= level) set1Unlocked += 1
+      } else if (ws === 'set2') {
+        set2Total += 1
+        if (n.unlockLevel <= level) set2Unlocked += 1
+      } else {
+        sharedTotal += 1
+      }
+    }
+    return { sharedTotal, set1Total, set2Total, set1Unlocked, set2Unlocked, hasWeaponSets: set1Total > 0 || set2Total > 0 }
+  }, [nodes, level])
 
   const applyCustomBg = useCallback(
     async (dataUrl: string, message: string) => {
@@ -516,6 +560,50 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
           </div>
         </div>
 
+        {/* 雙武器組天賦切換與武器專精點數列 */}
+        {weaponSetCounts.hasWeaponSets && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ink/85 px-3 py-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="雙武器組天賦濾鏡">
+              <span className="mr-1 text-dim">武器組濾鏡：</span>
+              {(
+                [
+                  { id: 'all', label: '全部顯示', activeCls: 'border-gold bg-gold text-ink' },
+                  { id: 'set1', label: '共用＋Set I（紅）', activeCls: 'border-[#f87171] bg-[#f87171] text-ink' },
+                  { id: 'set2', label: '共用＋Set II（綠）', activeCls: 'border-[#4ade80] bg-[#4ade80] text-ink' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setWeaponFilter(opt.id)}
+                  className={cx(
+                    'rounded border px-2 py-0.5 font-semibold transition',
+                    weaponFilter === opt.id
+                      ? opt.activeCls
+                      : 'border-line bg-panel text-mute hover:border-gold/45 hover:text-bone',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <span
+                className="inline-flex items-center gap-1 rounded border border-[#f87171]/40 bg-[#f87171]/10 px-1.5 py-0.5 text-[#f87171]"
+                title={tree.weaponSetInfo?.set1.focus}
+              >
+                Set I: <strong>{weaponSetCounts.set1Unlocked}</strong>/{weaponSetCounts.set1Total}（上限 24）
+              </span>
+              <span
+                className="inline-flex items-center gap-1 rounded border border-[#4ade80]/40 bg-[#4ade80]/10 px-1.5 py-0.5 text-[#4ade80]"
+                title={tree.weaponSetInfo?.set2.focus}
+              >
+                Set II: <strong>{weaponSetCounts.set2Unlocked}</strong>/{weaponSetCounts.set2Total}（上限 24）
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* 校準模式工具列 */}
         {calibrating && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fire/35 bg-fire/10 px-3 py-2 text-xs">
@@ -709,12 +797,17 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                 })}
               </g>
 
-              {/* 第二層：透明 SVG 發光連線 */}
+              {/* 第二層：透明 SVG 發光連線（支援 Weapon Set I 紅線／Set II 綠線／共用金線） */}
               <g>
                 {edges.map(({ key, a, b }) => {
                   const aOn = a.unlockLevel <= level
                   const bOn = b.unlockLevel <= level
                   const bothOn = aOn && bOn
+                  const edgeWs = getEdgeWeaponSet(a, b)
+                  const dimmedByWs =
+                    (weaponFilter === 'set1' && edgeWs === 'set2') ||
+                    (weaponFilter === 'set2' && edgeWs === 'set1')
+                  const wsStyle = WEAPON_SET_COLORS[edgeWs]
                   const isNextEdge =
                     !bothOn &&
                     ((aOn && nextWindowIds.has(b.id)) ||
@@ -723,26 +816,35 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
 
                   if (bothOn) {
                     return (
-                      <g key={key}>
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={goldHex} strokeWidth="8.5" strokeLinecap="round" opacity="0.24" />
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fbbf24" strokeWidth="3.4" strokeLinecap="round" filter="url(#poe-glow)" />
-                      </g>
-                    )
-                  }
-                  if (isNextEdge) {
-                    return (
-                      <g key={key} className="poe-breathe-line">
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={build.theme.ice} strokeWidth="6.5" strokeLinecap="round" opacity="0.24" />
+                      <g key={key} opacity={dimmedByWs ? 0.14 : 1}>
+                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={wsStyle.glow} strokeWidth="8.5" strokeLinecap="round" opacity="0.26" />
                         <line
                           x1={a.x}
                           y1={a.y}
                           x2={b.x}
                           y2={b.y}
-                          stroke={build.theme.ice}
+                          stroke={wsStyle.stroke}
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                          filter={dimmedByWs ? undefined : 'url(#poe-glow)'}
+                        />
+                      </g>
+                    )
+                  }
+                  if (isNextEdge) {
+                    return (
+                      <g key={key} className={dimmedByWs ? undefined : 'poe-breathe-line'} opacity={dimmedByWs ? 0.14 : 1}>
+                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={edgeWs === 'shared' ? build.theme.ice : wsStyle.stroke} strokeWidth="6.5" strokeLinecap="round" opacity="0.24" />
+                        <line
+                          x1={a.x}
+                          y1={a.y}
+                          x2={b.x}
+                          y2={b.y}
+                          stroke={edgeWs === 'shared' ? build.theme.ice : wsStyle.stroke}
                           strokeWidth="2.6"
                           strokeDasharray="7 5"
                           strokeLinecap="round"
-                          filter="url(#poe-glow-next)"
+                          filter={dimmedByWs ? undefined : 'url(#poe-glow-next)'}
                         />
                       </g>
                     )
@@ -754,11 +856,11 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                       y1={a.y}
                       x2={b.x}
                       y2={b.y}
-                      stroke="#64748b"
+                      stroke={edgeWs === 'shared' ? '#64748b' : wsStyle.stroke}
                       strokeWidth="1.7"
                       strokeDasharray="4 5"
                       strokeLinecap="round"
-                      opacity="0.34"
+                      opacity={dimmedByWs ? 0.1 : edgeWs === 'shared' ? 0.34 : 0.42}
                     />
                   )
                 })}
@@ -772,17 +874,23 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                   const isSelected = selectedId === n.id
                   const isHovered = hoveredId === n.id
                   const isDragging = draggingNodeId === n.id
+                  const nodeWs = getNodeWeaponSet(n)
+                  const dimmedByWs =
+                    (weaponFilter === 'set1' && nodeWs === 'set2') ||
+                    (weaponFilter === 'set2' && nodeWs === 'set1')
+                  const wsColor = WEAPON_SET_COLORS[nodeWs].stroke
                   const searchHit =
                     searchActive && matches(`${n.name} ${n.en ?? ''} ${n.effect} ${n.reason} ${n.ascNote ?? ''}`)
 
-                  const accentHex = build.theme[n.accent]
+                  const accentHex = nodeWs !== 'shared' ? wsColor : build.theme[n.accent]
                   const fillHex =
-                    n.kind === 'attr' && n.attrType ? ATTR_COLORS[n.attrType] : unlocked ? '#fbbf24' : accentHex
+                    n.kind === 'attr' && n.attrType ? ATTR_COLORS[n.attrType] : unlocked ? wsColor : accentHex
 
                   return (
                     <g
                       key={n.id}
                       transform={`translate(${n.x}, ${n.y})`}
+                      opacity={dimmedByWs ? 0.16 : 1}
                       className={calibrating ? 'cursor-move' : 'cursor-pointer'}
                       onPointerDown={(e) => handleNodePointerDown(e, n)}
                       onClick={(e) => {
@@ -792,7 +900,7 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                       onPointerEnter={() => setHoveredId(n.id)}
                       onPointerLeave={() => setHoveredId((cur) => (cur === n.id ? null : cur))}
                     >
-                      <title>{`${n.name}${n.en ? ` (${n.en})` : ''} · Lv.${n.unlockLevel}`}</title>
+                      <title>{`${n.name}${n.en ? ` (${n.en})` : ''} · Lv.${n.unlockLevel}${nodeWs !== 'shared' ? ` · ${WEAPON_SET_COLORS[nodeWs].badge}` : ''}`}</title>
                       <circle r={n.kind === 'notable' || n.kind === 'start' ? 22 : 13} fill="transparent" />
 
                       {calibrating && (isHovered || isDragging) && (
@@ -836,13 +944,13 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                       )}
 
                       {n.kind === 'notable' && (
-                        <g filter={unlocked ? 'url(#poe-glow)' : undefined}>
-                          {unlocked && <circle r="19" fill="#fbbf24" opacity="0.22" />}
+                        <g filter={unlocked && !dimmedByWs ? 'url(#poe-glow)' : undefined}>
+                          {unlocked && <circle r="19" fill={wsColor} opacity="0.24" />}
                           <circle
                             r="14.5"
                             fill={unlocked ? '#1a160c' : isNext ? '#0d1b28' : '#0b0e14'}
                             fillOpacity={unlocked ? 0.88 : 0.72}
-                            stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#64748b'}
+                            stroke={unlocked ? wsColor : isNext ? build.theme.ice : nodeWs !== 'shared' ? wsColor : '#64748b'}
                             strokeOpacity={unlocked || isNext ? 1 : 0.55}
                             strokeWidth={isSelected || isHovered ? 3 : 2.3}
                           />
@@ -886,13 +994,13 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                       )}
 
                       {(n.kind === 'small' || n.kind === 'attr') && (
-                        <g filter={unlocked ? 'url(#poe-glow)' : undefined}>
-                          {unlocked && <circle r="9.5" fill="#fbbf24" opacity="0.22" />}
+                        <g filter={unlocked && !dimmedByWs ? 'url(#poe-glow)' : undefined}>
+                          {unlocked && <circle r="9.5" fill={wsColor} opacity="0.22" />}
                           <circle
                             r={n.kind === 'attr' ? 6.8 : 5.8}
                             fill={unlocked ? '#1a160c' : '#0b0e14'}
                             fillOpacity={unlocked ? 0.9 : 0.65}
-                            stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#64748b'}
+                            stroke={unlocked ? wsColor : isNext ? build.theme.ice : nodeWs !== 'shared' ? wsColor : '#64748b'}
                             strokeOpacity={unlocked || isNext ? 0.98 : 0.45}
                             strokeWidth={isSelected || isHovered ? 2.4 : 1.7}
                           />
@@ -939,15 +1047,23 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5 text-[#fbbf24]">
               <span className="h-0.5 w-4 bg-[#fbbf24] shadow-[0_0_6px_#fbbf24]" />
-              已點亮（≤ Lv.{level}）
+              共用金線（≤ Lv.{level}）
             </span>
+            {weaponSetCounts.hasWeaponSets && (
+              <>
+                <span className="inline-flex items-center gap-1.5 text-[#f87171]">
+                  <span className="h-0.5 w-4 bg-[#f87171] shadow-[0_0_6px_#ef4444]" />
+                  Weapon Set I
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#4ade80]">
+                  <span className="h-0.5 w-4 bg-[#4ade80] shadow-[0_0_6px_#22c55e]" />
+                  Weapon Set II
+                </span>
+              </>
+            )}
             <span className="inline-flex items-center gap-1.5 text-ice">
               <span className="poe-breathe h-0.5 w-4 border-t-2 border-dashed border-ice" />
               下一階段（+1～10 級）
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-dim">
-              <span className="h-0.5 w-4 border-t border-dashed border-slate-500" />
-              未解鎖路線
             </span>
           </div>
           <span className="inline-flex items-center gap-1 text-[10px] text-dim">
@@ -956,6 +1072,66 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
           </span>
         </div>
       </div>
+
+      {/* 雙武器組配置說明卡 */}
+      {tree.weaponSetInfo && (
+        <div className="rounded-xl border border-line bg-panel/80 p-3 text-xs">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setWeaponFilter((f) => (f === 'set1' ? 'all' : 'set1'))}
+              className={cx(
+                'rounded-lg border p-2.5 text-left transition',
+                weaponFilter === 'set1'
+                  ? 'border-[#f87171] bg-[#f87171]/12'
+                  : 'border-[#f87171]/35 bg-ink/55 hover:border-[#f87171]/70',
+              )}
+            >
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="font-bold text-[#f87171]">● {tree.weaponSetInfo.set1.label}</span>
+                <span className="font-mono text-[10px] text-mute">{weaponSetCounts.set1Unlocked}/{weaponSetCounts.set1Total} 點</span>
+              </div>
+              <p className="leading-relaxed text-bone/85">{tree.weaponSetInfo.set1.focus}</p>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {tree.weaponSetInfo.set1.skills.map((s) => (
+                  <span key={s} className="rounded bg-[#f87171]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#fca5a5]">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWeaponFilter((f) => (f === 'set2' ? 'all' : 'set2'))}
+              className={cx(
+                'rounded-lg border p-2.5 text-left transition',
+                weaponFilter === 'set2'
+                  ? 'border-[#4ade80] bg-[#4ade80]/12'
+                  : 'border-[#4ade80]/35 bg-ink/55 hover:border-[#4ade80]/70',
+              )}
+            >
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="font-bold text-[#4ade80]">● {tree.weaponSetInfo.set2.label}</span>
+                <span className="font-mono text-[10px] text-mute">{weaponSetCounts.set2Unlocked}/{weaponSetCounts.set2Total} 點</span>
+              </div>
+              <p className="leading-relaxed text-bone/85">{tree.weaponSetInfo.set2.focus}</p>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {tree.weaponSetInfo.set2.skills.map((s) => (
+                  <span key={s} className="rounded bg-[#4ade80]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#86efac]">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </button>
+          </div>
+          {tree.weaponSetInfo.maxPointsHint && (
+            <p className="compact-hide mt-2 text-[11px] leading-relaxed text-dim">
+              ※ {tree.weaponSetInfo.maxPointsHint}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* 節點詳情卡 */}
       {selectedNode ? (
@@ -982,6 +1158,22 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
                 {selectedStage && (
                   <span className="rounded bg-ink px-1.5 py-0.5 text-[11px] text-dim">{selectedStage.phase}</span>
                 )}
+                {(() => {
+                  const ws = getNodeWeaponSet(selectedNode)
+                  return ws === 'set1' ? (
+                    <span className="rounded border border-[#f87171]/60 bg-[#f87171]/15 px-1.5 py-0.5 text-[11px] font-bold text-[#f87171]">
+                      Weapon Set I（紅線）
+                    </span>
+                  ) : ws === 'set2' ? (
+                    <span className="rounded border border-[#4ade80]/60 bg-[#4ade80]/15 px-1.5 py-0.5 text-[11px] font-bold text-[#4ade80]">
+                      Weapon Set II（綠線）
+                    </span>
+                  ) : (
+                    <span className="rounded border border-gold/40 bg-gold/10 px-1.5 py-0.5 text-[11px] font-semibold text-gold">
+                      共用天賦
+                    </span>
+                  )
+                })()}
                 {selectedNode.ascNote && <Badge accent="fire">{selectedNode.ascNote}</Badge>}
               </div>
               <h3 className="text-base font-bold text-bone">

@@ -39,6 +39,14 @@ export function validateCustomBuild(raw: unknown): { ok: true; build: BuildGuide
       gas: b.theme?.gas || '#4ade80',
       fire: b.theme?.fire || '#fb923c',
     },
+    passiveTree: {
+      ...b.passiveTree,
+      ascendancyTrees: b.passiveTree.ascendancyTrees ?? [],
+      weaponSetInfo: b.passiveTree.weaponSetInfo,
+    },
+    anointRecipes: b.anointRecipes ?? [],
+    charmsAndFlasks: b.charmsAndFlasks,
+    atlasStrategy: b.atlasStrategy,
   }
   return { ok: true, build: normalized }
 }

@@ -10,6 +10,22 @@ export type Accent = 'gold' | 'ice' | 'gas' | 'fire'
 
 export type GemTag = 'ice' | 'gas' | 'fire' | 'phys' | 'utility'
 
+export type WeaponSetId = 'shared' | 'set1' | 'set2'
+
+export type TrafficLight = 'red' | 'yellow' | 'green'
+
+export type EmotionTier =
+  | 'ire'
+  | 'guilt'
+  | 'greed'
+  | 'paranoia'
+  | 'envy'
+  | 'disgust'
+  | 'despair'
+  | 'fear'
+  | 'suffering'
+  | 'isolation'
+
 export type BaseClassId =
   | 'mercenary'
   | 'shadow'
@@ -185,6 +201,40 @@ export interface TrialNoteOverride {
   tips?: string
 }
 
+export interface RelicAffixTier {
+  tier: 'T1' | 'T2'
+  title: string
+  en: string
+  desc: string
+}
+
+export interface SekhemaBoon {
+  id: string
+  name: string
+  en: string
+  effect: string
+  priority: 'S' | 'A'
+}
+
+export interface TrialHazardItem {
+  id: string
+  light: TrafficLight
+  name: string
+  en: string
+  reason: string
+  action: string
+}
+
+export interface SoulCoreItem {
+  id: string
+  name: string
+  en: string
+  weaponEffect: string
+  armourEffect: string
+  tip: string
+  accent: Accent
+}
+
 export interface SupportGem {
   name: string
   en: string
@@ -206,6 +256,9 @@ export interface SkillLink {
   supports: SupportSlot[]
   usage: string
   note?: string
+  /** 雙武器組自動切換標示：set1（紅）／set2（綠）／shared（共用） */
+  weaponSet?: WeaponSetId
+  weaponSetNote?: string
 }
 
 export interface SimpleGem {
@@ -300,6 +353,109 @@ export interface PassiveTreeNode {
   reason: string
   labelPos?: 'top' | 'bottom' | 'left' | 'right'
   ascNote?: string
+  /** 雙武器組專精標示（未指定時視為 shared；珠寶槽與基石天賦固定為 shared） */
+  weaponSet?: WeaponSetId
+}
+
+export type AscendancyNodeKind = 'start' | 'small' | 'notable'
+
+export interface AscendancyTreeNode {
+  id: string
+  name: string
+  en?: string
+  x: number
+  y: number
+  kind: AscendancyNodeKind
+  /** 解鎖對應試煉次數：0=起點, 1=第1次試煉(2點), 2=第2次試煉(4點), 3=第3次試煉(6點), 4=第4次試煉(8點) */
+  trialUnlock: 0 | 1 | 2 | 3 | 4
+  /** 累計昇華點數順序（0～8） */
+  pointOrder: number
+  connections: string[]
+  effect: string
+  reason: string
+  glyph?: NotableGlyph
+  labelPos?: 'top' | 'bottom' | 'left' | 'right'
+}
+
+export interface AscendancyTreeBranch {
+  id: string
+  name: string
+  en: string
+  tagline: string
+  recommended?: boolean
+  accent: Accent
+  defaultImage?: string | null
+  viewWidth: number
+  viewHeight: number
+  nodes: AscendancyTreeNode[]
+}
+
+export interface WeaponSetInfo {
+  set1: {
+    label: string
+    short: string
+    focus: string
+    skills: string[]
+  }
+  set2: {
+    label: string
+    short: string
+    focus: string
+    skills: string[]
+  }
+  maxPointsHint?: string
+}
+
+export interface AnointRecipe {
+  id: string
+  tier: 'budget' | 'endgame'
+  notableName: string
+  notableEn: string
+  emotions: [EmotionTier, EmotionTier, EmotionTier]
+  effect: string
+  reason: string
+  isAnointOnly?: boolean
+}
+
+export interface CharmSetupItem {
+  id: string
+  name: string
+  en: string
+  role: 'core' | 'swap'
+  accent: Accent
+  trigger: string
+  desc: string
+}
+
+export interface FlaskSetupItem {
+  id: string
+  kind: 'life' | 'mana'
+  name: string
+  priorityAffixes: string[]
+  tip: string
+}
+
+export interface CharmsAndFlasksGuide {
+  beltSlotTip: string
+  charms: CharmSetupItem[]
+  flasks: FlaskSetupItem[]
+}
+
+export interface AtlasMechanicRating {
+  id: string
+  name: string
+  en: string
+  rating: 'S' | 'A' | 'B'
+  accent: Accent
+  reason: string
+  keyTip: string
+}
+
+export interface EndgameAtlasStrategy {
+  summary: string
+  mechanics: AtlasMechanicRating[]
+  tabletPriorities: string[]
+  omenTips: string[]
 }
 
 export interface PassiveTreeZone {
@@ -512,6 +668,10 @@ export interface BuildGuide {
     pointAnchors: Array<[number, number]>
     attributeCheatSheet: string
     defaultTreeLinks: TreeLink[]
+    /** 昇華天賦樹（支援同流派多條昇華分支，每條 0～8 點試煉連動） */
+    ascendancyTrees?: AscendancyTreeBranch[]
+    /** 雙武器組天賦（Weapon Set I / II）策略說明 */
+    weaponSetInfo?: WeaponSetInfo
   }
 
   vendorRegex: {
@@ -540,6 +700,12 @@ export interface BuildGuide {
   }
 
   tradePresets: TradePreset[]
+  /** 項鍊塗油配方（Distilled Emotions） */
+  anointRecipes?: AnointRecipe[]
+  /** 腰帶護符（Charms）與藥水配置 */
+  charmsAndFlasks?: CharmsAndFlasksGuide
+  /** 異界輿圖機制相性、碑牌（Tablets）與預兆（Omens）策略 */
+  atlasStrategy?: EndgameAtlasStrategy
   /** 預設勾選的異界輿圖石避雷詞綴 ID（對應 shared/mapMods.ts） */
   recommendedAvoidMapMods: string[]
   faq: FaqEntry[]

@@ -22,6 +22,8 @@ import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { HL, Rich } from '../components/ui/Highlight'
 import { WaystoneRegexSection } from '../components/gear/WaystoneRegexSection'
 import { TradeMarketSection } from '../components/gear/TradeMarketSection'
+import { AnointAndCharmsSection } from '../components/gear/AnointAndCharmsSection'
+import { AtlasEndgameSection } from '../components/gear/AtlasEndgameSection'
 import { copyText } from '../lib/browser'
 import { iconMap } from '../lib/icons'
 import { accentStyles, cx } from '../lib/styles'
@@ -37,8 +39,10 @@ export function GearPage() {
       <VendorChecklistSection />
       <CraftingSopSection />
       <AffixGuidesSection />
+      <AnointAndCharmsSection />
       <UniqueSuggestionsSection />
       <EndgameDefenseSection />
+      <AtlasEndgameSection />
       <WaystoneRegexSection />
       <TradeMarketSection />
       <FaqSection />

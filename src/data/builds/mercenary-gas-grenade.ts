@@ -502,7 +502,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
             ]
           }
         ],
-        "usage": "進場第一發大範圍扇形凍怪，提供安全輸出與走位空間。"
+        "usage": "進場第一發大範圍扇形凍怪，提供安全輸出與走位空間。",
+        "weaponSet": "set1",
+        "weaponSetNote": "自動切換至 Set I（紅線：高裝填＋冰凍累積組）"
       },
       {
         "id": "gem-fragmentation",
@@ -546,7 +548,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
             ]
           }
         ],
-        "usage": "擊碎被永凍彈凍結的目標造成高額物理範圍爆發（若裝備帶大量元素點傷則選**原始武裝**，純物理選**殘暴**）。"
+        "usage": "擊碎被永凍彈凍結的目標造成高額物理範圍爆發（若裝備帶大量元素點傷則選**原始武裝**，純物理選**殘暴**）。",
+        "weaponSet": "set1",
+        "weaponSetNote": "自動切換至 Set I（紅線：高裝填＋弩矢飛行速度組）"
       },
       {
         "id": "gem-gas-grenade",
@@ -599,7 +603,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
             ]
           }
         ],
-        "usage": "1.0 獨立充能主力技能，一次傾瀉多顆毒雲疊加並靠**腐蝕**扒光王的護甲。"
+        "usage": "1.0 獨立充能主力技能，一次傾瀉多顆毒雲疊加並靠**腐蝕**扒光王的護甲。",
+        "weaponSet": "set2",
+        "weaponSetNote": "自動切換至 Set II（綠線：手榴彈冷卻＋額外投射＋範圍組）"
       },
       {
         "id": "gem-explosive-shot",
@@ -630,7 +636,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           }
         ],
         "usage": "遠距離瞬間點燃並引爆地面毒氣雲，打出毀滅級二次範圍爆炸。",
-        "note": "前期（Lv 22 之前）先用 **爆炸手榴彈（Explosive Grenade）** 代替引爆。"
+        "note": "前期（Lv 22 之前）先用 **爆炸手榴彈（Explosive Grenade）** 代替引爆。",
+        "weaponSet": "set2",
+        "weaponSetNote": "自動切換至 Set II（綠線：手榴彈與範圍引爆爆發組）"
       }
     ],
     "spirit": [
@@ -1069,7 +1077,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-14602"
         ],
         "effect": "8% increased Bolt Speed",
-        "reason": "第 16 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 16 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set1"
       },
       {
         "id": "n-14602",
@@ -1088,7 +1097,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "+20% 十字弓傷害、+15% 弩矢飛行速度。",
         "reason": "南下主幹必經大點，同時強化十字弓基傷與永凍彈／爆炸矢命中率。",
-        "labelPos": "right"
+        "labelPos": "right",
+        "weaponSet": "set1"
       },
       {
         "id": "n-48635",
@@ -1146,7 +1156,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-3109"
         ],
         "effect": "12% increased Grenade Damage",
-        "reason": "第 20 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 20 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-3109",
@@ -1164,7 +1175,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-29514"
         ],
         "effect": "10% increased Grenade Area of Effect",
-        "reason": "第 21 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 21 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-29514",
@@ -1184,7 +1196,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "手榴彈額外發射 +1 投射物（引爆時間 +50%，後續可用易爆手榴彈抵消）。",
         "reason": "14 級換出毒氣手榴彈後立即起飛，單次投擲鋪出更多重疊毒雲。",
-        "labelPos": "bottom"
+        "labelPos": "bottom",
+        "weaponSet": "set2"
       },
       {
         "id": "n-24299",
@@ -1202,7 +1215,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-58714"
         ],
         "effect": "可選 +5 力量／敏捷／智慧（依裝備與寶石需求切換）。",
-        "reason": "第 23 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 23 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-58714",
@@ -1221,7 +1235,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "手榴彈技能獲得 +1 冷卻充能上限。",
         "reason": "1.0 手榴彈獨立充能流核心大點，往王腳下一次傾瀉多顆毒氣手榴彈。",
-        "labelPos": "left"
+        "labelPos": "left",
+        "weaponSet": "set2"
       },
       {
         "id": "n-56608",
@@ -1278,6 +1293,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "connections": [
           "n-56978",
           "n-3995",
+          "n-36495",
           "n-39298",
           "n-1019"
         ],
@@ -1300,7 +1316,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-12311"
         ],
         "effect": "15% increased Crossbow Reload speed",
-        "reason": "第 28 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 28 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set1"
       },
       {
         "id": "n-12311",
@@ -1318,7 +1335,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-64119"
         ],
         "effect": "15% increased Crossbow Reload speed",
-        "reason": "第 29 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 29 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set1"
       },
       {
         "id": "n-64119",
@@ -1333,12 +1351,12 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "stepOrder": 30,
         "stageId": "tree-2",
         "connections": [
-          "n-12311",
-          "n-36495"
+          "n-12311"
         ],
         "effect": "+40% 十字弓裝填速度。",
         "reason": "顯著縮短十字弓換彈時間，讓永凍彈 ➔ 破片彈 ➔ 爆炸矢連招流暢無卡頓。",
-        "labelPos": "left"
+        "labelPos": "left",
+        "weaponSet": "set1"
       },
       {
         "id": "n-36495",
@@ -1352,11 +1370,12 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "stepOrder": 31,
         "stageId": "tree-2",
         "connections": [
-          "n-64119",
+          "n-21274",
           "n-17882"
         ],
         "effect": "可選 +5 力量／敏捷／智慧（依裝備與寶石需求切換）。",
-        "reason": "第 31 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 31 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-17882",
@@ -1375,7 +1394,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "手榴彈引爆時間縮短 25%。",
         "reason": "完美抵消集束炸彈的引爆延遲，沒用爆炸矢引爆時手榴彈也能更快炸開。",
-        "labelPos": "right"
+        "labelPos": "right",
+        "weaponSet": "set2"
       },
       {
         "id": "n-39298",
@@ -1450,7 +1470,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-56818"
         ],
         "effect": "12% increased Elemental Damage with Attacks",
-        "reason": "第 36 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 36 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set1"
       },
       {
         "id": "n-56818",
@@ -1468,7 +1489,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-43423"
         ],
         "effect": "12% increased Elemental Damage with Attacks",
-        "reason": "第 37 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 37 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set1"
       },
       {
         "id": "n-43423",
@@ -1487,7 +1509,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "+25% 冰凍累積、+50% 易燃幅度、+25% 感電與電刑累積。",
         "reason": "強化永凍彈對高血量精英怪的凍結穩定度，同時增幅爆炸矢點燃效益。",
-        "labelPos": "right"
+        "labelPos": "right",
+        "weaponSet": "set1"
       },
       {
         "id": "n-1019",
@@ -1860,7 +1883,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-3999"
         ],
         "effect": "10% increased Attack Area Damage",
-        "reason": "第 58 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 58 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-3999",
@@ -1878,7 +1902,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-4577"
         ],
         "effect": "10% increased Attack Area Damage",
-        "reason": "第 59 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 59 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-4577",
@@ -1896,7 +1921,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-20397"
         ],
         "effect": "6% increased Area of Effect for Attacks",
-        "reason": "第 60 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 60 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-20397",
@@ -1916,7 +1942,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "effect": "+15% 攻擊範圍效果（AoE）、+10% 冷卻回復速度。",
         "reason": "同時放大毒氣雲重疊範圍、手榴彈冷卻與獵巫人「狂熱者」屍爆半徑！",
         "labelPos": "left",
-        "ascNote": "獵巫人核心"
+        "ascNote": "獵巫人核心",
+        "weaponSet": "set2"
       },
       {
         "id": "n-36044",
@@ -1991,7 +2018,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-35653"
         ],
         "effect": "12% increased Damage with Crossbows",
-        "reason": "第 65 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 65 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-35653",
@@ -2009,7 +2037,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           "n-65468"
         ],
         "effect": "12% increased Grenade Damage",
-        "reason": "第 66 點過路節點，推進主幹路線前往下一個核心大點。"
+        "reason": "第 66 點過路節點，推進主幹路線前往下一個核心大點。",
+        "weaponSet": "set2"
       },
       {
         "id": "n-65468",
@@ -2029,7 +2058,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "手榴彈有 15% 機率再次觸發引爆。",
         "reason": "異界終局最強手榴彈增傷大點之一，毒氣與爆炸雙重觸發瞬間融化頭目。",
-        "labelPos": "left"
+        "labelPos": "left",
+        "weaponSet": "set2"
       },
       {
         "id": "n-61432",
@@ -2451,6 +2481,357 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "title": "PoE2DB 繁中資料庫（寶石／詞綴查詢）",
         "url": "https://poe2db.tw/tw/"
       }
+    ],
+    "weaponSetInfo": {
+      "set1": {
+        "label": "Set I（控場與快速清圖組）",
+        "short": "Set I 控場清圖",
+        "focus": "偏重十字弓裝填速度、弩矢飛行速度與冰凍累積，確保永凍彈進場一發瞬凍整群並銜接破片彈清場。",
+        "skills": [
+          "永凍彈（Permafrost Bolts）",
+          "破片彈（Fragmentation Rounds）"
+        ]
+      },
+      "set2": {
+        "label": "Set II（手榴彈爆發與秒王組）",
+        "short": "Set II 手榴彈秒王",
+        "focus": "偏重手榴彈冷卻充能上限、額外手榴彈、引爆縮短、範圍效果（AoE）與連環爆破，傾瀉毒氣雲並以爆炸矢瞬間引爆。",
+        "skills": [
+          "毒氣手榴彈（Gas Grenade）",
+          "爆炸矢（Explosive Shot）／爆炸手榴彈"
+        ]
+      },
+      "maxPointsHint": "武器專精點數透過劇情與異界《專精之書（Book of Specialisation）》取得（最多 24 點）；請注意武器組點數不可用於點珠寶插槽或基石天賦（Keystone），兩組可各自共用同一把十字弓或副手放專精特化弓。"
+    },
+    "ascendancyTrees": [
+      {
+        "id": "asc-tree-witchhunter",
+        "name": "獵巫人",
+        "en": "Witchhunter",
+        "tagline": "炸圖爽感首選：先手削血 ➔ 狂熱者連鎖屍爆 ➔ 審判斬殺 ➔ 巫術結界元素護盾",
+        "recommended": true,
+        "accent": "fire",
+        "defaultImage": null,
+        "viewWidth": 900,
+        "viewHeight": 640,
+        "nodes": [
+          {
+            "id": "wh-start",
+            "name": "獵巫人起點",
+            "en": "Witchhunter Start",
+            "x": 450,
+            "y": 545,
+            "kind": "start",
+            "trialUnlock": 0,
+            "pointOrder": 0,
+            "connections": [
+              "wh-s1",
+              "wh-s2",
+              "wh-s4"
+            ],
+            "effect": "傭兵昇華起點（獵巫人分支）。完成 1～4 次試煉依序獲得 2 / 4 / 6 / 8 點昇華點數。",
+            "reason": "刷圖與打王兼具的預設推薦昇華，4 昇巫術結界更大幅降低異界裝備配抗壓力。",
+            "labelPos": "bottom"
+          },
+          {
+            "id": "wh-s1",
+            "name": "獵巫人專精小點 I",
+            "en": "Weapon Damage & Speed",
+            "x": 315,
+            "y": 445,
+            "kind": "small",
+            "trialUnlock": 1,
+            "pointOrder": 1,
+            "connections": [
+              "wh-start",
+              "wh-n1"
+            ],
+            "effect": "過路小點：提升攻擊傷害與對頭目／稀有怪輸出節奏。",
+            "reason": "第 1 次絲克瑪試煉（2 點）第 1 點必經小點。"
+          },
+          {
+            "id": "wh-n1",
+            "name": "無情",
+            "en": "Pitiless Killer",
+            "x": 205,
+            "y": 355,
+            "kind": "notable",
+            "glyph": "crossbow",
+            "trialUnlock": 1,
+            "pointOrder": 2,
+            "connections": [
+              "wh-s1",
+              "wh-s3"
+            ],
+            "effect": "獲得毀滅打擊（Decimating Strike）：對滿血敵人先手直接削去約 10%～30% 最大生命。",
+            "reason": "第 1 次試煉首點！配合高單發傷手榴彈與破片彈，進場瞬間就把小怪與精英壓進斬殺線。",
+            "labelPos": "left"
+          },
+          {
+            "id": "wh-s2",
+            "name": "狂熱專精小點 II",
+            "en": "Damage & Area",
+            "x": 450,
+            "y": 395,
+            "kind": "small",
+            "trialUnlock": 2,
+            "pointOrder": 3,
+            "connections": [
+              "wh-start",
+              "wh-n2"
+            ],
+            "effect": "過路小點：強化攻擊與範圍爆發基傷。",
+            "reason": "第 2 次混沌試煉（累計 4 點）直奔狂熱者屍爆的過路小點。"
+          },
+          {
+            "id": "wh-n2",
+            "name": "狂熱者",
+            "en": "Zealous Inquisition",
+            "x": 450,
+            "y": 230,
+            "kind": "notable",
+            "glyph": "flame",
+            "trialUnlock": 2,
+            "pointOrder": 4,
+            "connections": [
+              "wh-s2"
+            ],
+            "effect": "核心爽點：怪物死亡時有機率引發屍體爆炸，依怪物最大生命造成高額物理範圍傷害（對不死與惡魔機率加倍）。",
+            "reason": "第 2 次試煉最大質變！搭配永凍碎冰與毒氣手榴彈形成整屏連鎖屍爆，裂痕與祭壇刷圖極致流暢。",
+            "labelPos": "top"
+          },
+          {
+            "id": "wh-s3",
+            "name": "審判專精小點 III",
+            "en": "Culling & Boss Damage",
+            "x": 235,
+            "y": 225,
+            "kind": "small",
+            "trialUnlock": 3,
+            "pointOrder": 5,
+            "connections": [
+              "wh-n1",
+              "wh-n3"
+            ],
+            "effect": "過路小點：提高斬殺線效益與對高血量目標輸出。",
+            "reason": "第 3 次試煉（累計 6 點）從無情向上延伸拿取審判。"
+          },
+          {
+            "id": "wh-n3",
+            "name": "審判",
+            "en": "Judge, Jury, and Executioner",
+            "x": 300,
+            "y": 115,
+            "kind": "notable",
+            "glyph": "skull",
+            "trialUnlock": 3,
+            "pointOrder": 6,
+            "connections": [
+              "wh-s3"
+            ],
+            "effect": "強化斬殺線（Culling Strike）與對獨特頭目的單體收尾爆發傷害。",
+            "reason": "第 3 次試煉首選！把前面削血＋後面斬殺串成完整體系，顯著縮短異界與試煉尾王戰時間。",
+            "labelPos": "top"
+          },
+          {
+            "id": "wh-s4",
+            "name": "結界防禦小點 IV",
+            "en": "Armour & Evasion",
+            "x": 610,
+            "y": 420,
+            "kind": "small",
+            "trialUnlock": 4,
+            "pointOrder": 7,
+            "connections": [
+              "wh-start",
+              "wh-n4"
+            ],
+            "effect": "過路小點：提高護甲與閃避轉換效率。",
+            "reason": "第 4 次終局試煉（累計 8 點）通往巫術結界的過路點。"
+          },
+          {
+            "id": "wh-n4",
+            "name": "巫術結界",
+            "en": "Sorcery Ward",
+            "x": 695,
+            "y": 260,
+            "kind": "notable",
+            "glyph": "shield",
+            "trialUnlock": 4,
+            "pointOrder": 8,
+            "connections": [
+              "wh-s4"
+            ],
+            "effect": "依護甲與閃避值提供額外「吸收元素傷害的護盾條」，大幅減輕異界火／冰／電元素爆發壓力。",
+            "reason": "第 4 次終局試煉防禦神技！點出後元素容錯大增，裝備更能騰出空間拉滿生命與混沌抗性。",
+            "labelPos": "right"
+          }
+        ]
+      },
+      {
+        "id": "asc-tree-tactician",
+        "name": "戰術家",
+        "en": "Tactician",
+        "tagline": "砲塔控場＋穩定打王：壓制釘身 ➔ 砲兵支援 ➔ 增傷光環 ➔ 護甲閃避強化",
+        "recommended": false,
+        "accent": "ice",
+        "defaultImage": null,
+        "viewWidth": 900,
+        "viewHeight": 640,
+        "nodes": [
+          {
+            "id": "tc-start",
+            "name": "戰術家起點",
+            "en": "Tactician Start",
+            "x": 450,
+            "y": 545,
+            "kind": "start",
+            "trialUnlock": 0,
+            "pointOrder": 0,
+            "connections": [
+              "tc-s1",
+              "tc-s2",
+              "tc-s3",
+              "tc-s4"
+            ],
+            "effect": "傭兵昇華起點（戰術家分支）。主打硬控釘身（Pin）、砲塔輔助與團隊／自身光環。",
+            "reason": "偏好安全控場與站樁安逸打王的玩家首選路線。",
+            "labelPos": "bottom"
+          },
+          {
+            "id": "tc-s1",
+            "name": "壓制過路小點 I",
+            "en": "Pin Buildup & Projectile",
+            "x": 270,
+            "y": 445,
+            "kind": "small",
+            "trialUnlock": 1,
+            "pointOrder": 1,
+            "connections": [
+              "tc-start",
+              "tc-n1"
+            ],
+            "effect": "提高投射物傷害與定身／釘身累積速度。",
+            "reason": "第 1 次試煉（2 點）通往壓制火力的過路小點。"
+          },
+          {
+            "id": "tc-n1",
+            "name": "壓制火力",
+            "en": "Suppressing Fire",
+            "x": 185,
+            "y": 295,
+            "kind": "notable",
+            "glyph": "crossbow",
+            "trialUnlock": 1,
+            "pointOrder": 2,
+            "connections": [
+              "tc-s1"
+            ],
+            "effect": "所有投射物傷害皆可累積釘身／定身值（Pin），將怪物原地釘死無法衝臉與施法。",
+            "reason": "第 1 次試煉核心控場！配合永凍彈形成「凍結＋釘身」雙重硬控，試煉無傷神技。",
+            "labelPos": "left"
+          },
+          {
+            "id": "tc-s2",
+            "name": "砲塔過路小點 II",
+            "en": "Totem & Ballista Speed",
+            "x": 385,
+            "y": 385,
+            "kind": "small",
+            "trialUnlock": 2,
+            "pointOrder": 3,
+            "connections": [
+              "tc-start",
+              "tc-n2"
+            ],
+            "effect": "提高弩砲砲塔部署速度與攻擊速度。",
+            "reason": "第 2 次試煉（累計 4 點）強化砲塔體系過路小點。"
+          },
+          {
+            "id": "tc-n2",
+            "name": "砲兵支援／砲塔強化",
+            "en": "Cannons, Ready!",
+            "x": 360,
+            "y": 210,
+            "kind": "notable",
+            "glyph": "turret",
+            "trialUnlock": 2,
+            "pointOrder": 4,
+            "connections": [
+              "tc-s2"
+            ],
+            "effect": "強化砲塔數量上限、攻速與協同射擊觸發，打王走位期間砲塔持續自動補傷與釘身。",
+            "reason": "第 2 次試煉質變節點，大幅提升單體打王與試煉防禦戰的穩定度。",
+            "labelPos": "top"
+          },
+          {
+            "id": "tc-s3",
+            "name": "戰術光環小點 III",
+            "en": "Presence & Aura Effect",
+            "x": 525,
+            "y": 385,
+            "kind": "small",
+            "trialUnlock": 3,
+            "pointOrder": 5,
+            "connections": [
+              "tc-start",
+              "tc-n3"
+            ],
+            "effect": "擴大光環／精魂技能影響範圍與增傷效益。",
+            "reason": "第 3 次試煉（累計 6 點）通往自身攻擊增傷光環。"
+          },
+          {
+            "id": "tc-n3",
+            "name": "戰術增傷光環",
+            "en": "Watch How I Do It",
+            "x": 565,
+            "y": 210,
+            "kind": "notable",
+            "glyph": "flame",
+            "trialUnlock": 3,
+            "pointOrder": 6,
+            "connections": [
+              "tc-s3"
+            ],
+            "effect": "將手中高物理十字弓傷害依比例轉化為光環增傷，同時拉高自身、砲塔與友軍攻擊輸出。",
+            "reason": "第 3 次試煉核心增傷，武器越強收益越高。",
+            "labelPos": "top"
+          },
+          {
+            "id": "tc-s4",
+            "name": "防禦陣線小點 IV",
+            "en": "Armour & Evasion Defence",
+            "x": 635,
+            "y": 445,
+            "kind": "small",
+            "trialUnlock": 4,
+            "pointOrder": 7,
+            "connections": [
+              "tc-start",
+              "tc-n4"
+            ],
+            "effect": "提高護甲、閃避與防禦裝備基礎數值。",
+            "reason": "第 4 次終局試煉（累計 8 點）補強異界防禦面。"
+          },
+          {
+            "id": "tc-n4",
+            "name": "護甲／閃避防禦強化",
+            "en": "Polish That Gear",
+            "x": 725,
+            "y": 295,
+            "kind": "notable",
+            "glyph": "shield",
+            "trialUnlock": 4,
+            "pointOrder": 8,
+            "connections": [
+              "tc-s4"
+            ],
+            "effect": "大幅強化裝備護甲與閃避防禦轉換，並提高異界高階圖承傷容錯。",
+            "reason": "第 4 次試煉補齊終局生存底盤，穩刷 T15 輿圖與終局頭目。",
+            "labelPos": "right"
+          }
+        ]
+      }
     ]
   },
   "vendorRegex": {
@@ -2833,6 +3214,193 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
     "ws-def",
     "ws-recovery"
   ],
+  "anointRecipes": [
+    {
+      "id": "anoint-rapid-reload",
+      "tier": "budget",
+      "notableName": "快速裝填／裝填效率類大點（省點過渡）",
+      "notableEn": "Rapid Reload / Repeating Explosives",
+      "emotions": [
+        "ire",
+        "guilt",
+        "greed"
+      ],
+      "effect": "+40% 十字弓裝填速度或手榴彈冷卻回復加速，直接省下 3～5 點天賦樹過路點。",
+      "reason": "低造價開荒進異界首選！用最便宜的前 3 階精煉情緒（怒／疚／貪）就能立刻改善換彈與丟雷手感。"
+    },
+    {
+      "id": "anoint-grenadier-budget",
+      "tier": "budget",
+      "notableName": "遠方手榴彈冷卻／範圍大點",
+      "notableEn": "Authority / Grenade Cooldown Notable",
+      "emotions": [
+        "guilt",
+        "paranoia",
+        "envy"
+      ],
+      "effect": "強化攻擊範圍效果（AoE）與冷卻回復速度，同時放大毒氣雲重疊範圍與獵巫人屍爆半徑。",
+      "reason": "若尚未點到最外圈手榴彈群，中期塗在過渡項鍊上性價比極高。"
+    },
+    {
+      "id": "anoint-storms-rebuke",
+      "tier": "endgame",
+      "notableName": "風暴斥責（1.0 塗油專屬）",
+      "notableEn": "Storm's Rebuke",
+      "emotions": [
+        "despair",
+        "fear",
+        "suffering"
+      ],
+      "effect": "對破甲目標同時大幅增幅冰冷與閃電元素傷害，並強化異常狀態累積倍率。",
+      "reason": "與本流派「腐蝕毒氣破甲 ➔ 永凍彈冰凍爆發」完美聯動！屬於天賦樹點不到的塗油專屬畢業級選項。",
+      "isAnointOnly": true
+    },
+    {
+      "id": "anoint-paragon",
+      "tier": "endgame",
+      "notableName": "典範（1.0 塗油專屬）",
+      "notableEn": "Paragon",
+      "emotions": [
+        "fear",
+        "suffering",
+        "isolation"
+      ],
+      "effect": "提供所有技能寶石額外品質加成，全面拉高永凍彈、破片彈、毒氣手榴彈與爆炸矢傷害與機制。",
+      "reason": "萬金油終局頂配塗油，所有主力與輔助技能同步受惠。",
+      "isAnointOnly": true
+    },
+    {
+      "id": "anoint-magnum-opus",
+      "tier": "endgame",
+      "notableName": "傑作（1.0 塗油專屬）",
+      "notableEn": "Magnum Opus",
+      "emotions": [
+        "disgust",
+        "suffering",
+        "isolation"
+      ],
+      "effect": "腰帶每留空 1 個護符（Charm）插槽，已裝備的護符效果獲得 +100% 增效。",
+      "reason": "搭配 3 格護符腰帶＋核心功能護符（或搭配防異常特化玩法）可將單一護符覆蓋率與抗性加成拉滿。",
+      "isAnointOnly": true
+    }
+  ],
+  "charmsAndFlasks": {
+    "beltSlotTip": "腰帶優先尋找「自帶 2～3 個護符插槽（Charm Slots）」＋最大生命＋元素／混沌抗性；進異界後 2 格起跳、3 格畢業。",
+    "charms": [
+      {
+        "id": "charm-thawing",
+        "name": "解凍護符（防冰凍必備）",
+        "en": "Thawing Charm",
+        "role": "core",
+        "accent": "ice",
+        "trigger": "即將被冰凍時自動觸發並短暫免疫冰凍",
+        "desc": "全遊戲最優先常駐的第 1 格護符！被冰凍在原地等於直接暴斃，從第一章尾王 Geonor 到異界 T15 全程建議常駐。"
+      },
+      {
+        "id": "charm-staunching",
+        "name": "止血護符（防流血常駐）",
+        "en": "Staunching Charm",
+        "role": "core",
+        "accent": "fire",
+        "trigger": "受到流血異常時自動解除並短暫免疫",
+        "desc": "十字弓流派頻繁翻滾走位，高層地圖吃移動流血掉血極快，建議常駐第 2 格（若天賦已靠韌性裝備免疫流血則可換抗性護符）。"
+      },
+      {
+        "id": "charm-topaz",
+        "name": "黃玉護符（抗閃電動態替換）",
+        "en": "Topaz Charm",
+        "role": "swap",
+        "accent": "gold",
+        "trigger": "受到閃電擊中時自動提供大量額外電抗",
+        "desc": "第二章尾王 Jamanra 與高電傷異界頭目必換！大幅降低感電暴斃風險。"
+      },
+      {
+        "id": "charm-amethyst",
+        "name": "紫晶護符（抗混沌動態替換）",
+        "en": "Amethyst Charm",
+        "role": "swap",
+        "accent": "gas",
+        "trigger": "受到混沌傷害時自動提供額外混沌抗性",
+        "desc": "進異界初期混沌抗尚未滿 75%、或打祭壇／深淵高混傷圖時極度好用。"
+      }
+    ],
+    "flasks": [
+      {
+        "id": "flask-life",
+        "kind": "life",
+        "name": "終極生命藥水（每進新章節必換最高階）",
+        "priorityAffixes": [
+          "部分或全部立即回復（Instant Recovery / Low Life Instant）",
+          "增加回復量（#% increased Amount Recovered）",
+          "每秒自動獲得充能（Gain # Charges per Second）"
+        ],
+        "tip": "PoE2 沒有多瓶藥水連按，單瓶血瓶「立即回復」與「低血瞬回」是救命最關鍵詞綴。"
+      },
+      {
+        "id": "flask-mana",
+        "kind": "mana",
+        "name": "終極魔力藥水",
+        "priorityAffixes": [
+          "增加充能回復速度／減少每次消耗充能",
+          "增加魔力回復量（#% increased Amount Recovered）",
+          "每秒自動獲得充能（打長線頭目戰極實用）"
+        ],
+        "tip": "前期 30 級前魔耗吃緊時可搭配戒指「擊殺回魔」與清晰輔助，打王前務必更新至最高階魔瓶。"
+      }
+    ]
+  },
+  "atlasStrategy": {
+    "summary": "傭兵「永凍碎冰＋毒氣引爆＋獵巫人狂熱者屍爆」天生專治高密度怪群，越密集炸得越快！異界輿圖優先放大怪物群密度與高價值裂片／預兆產出。",
+    "mechanics": [
+      {
+        "id": "atlas-breach",
+        "name": "裂痕",
+        "en": "Breach",
+        "rating": "S",
+        "accent": "fire",
+        "reason": "怪海極度密集，獵巫人「狂熱者」屍爆一炸就是一整圈，永凍彈控住邊緣完全不怕被貼臉。",
+        "keyTip": "搭配增加怪物群大小與額外裂痕碑牌，優先點出裂痕手與裂片掉落加倍節點。"
+      },
+      {
+        "id": "atlas-delirium",
+        "name": "譫妄",
+        "en": "Delirium",
+        "rating": "S",
+        "accent": "ice",
+        "reason": "邊走邊丟毒氣手榴彈＋爆炸矢清圖節奏極順，自產大量「精煉情緒（Distilled Emotions）」自用塗油或賣錢兩相宜。",
+        "keyTip": "把輿圖石用低階精煉情緒塗上一層薄霧，白嫖全圖怪物密度與額外獎勵進度。"
+      },
+      {
+        "id": "atlas-ritual",
+        "name": "祭壇",
+        "en": "Ritual",
+        "rating": "A",
+        "accent": "gas",
+        "reason": "圓形封閉場地極適合往正中央鋪滿毒氣雲並靠永凍彈控全場，是「進階做裝預兆（Omens）」與防掉經驗預兆的核心產地。",
+        "keyTip": "祭壇怪混沌傷偏高，建議混沌抗達 40%+ 並備好紫晶護符再大量農祭壇。"
+      },
+      {
+        "id": "atlas-abyss",
+        "name": "深淵／高密菁英機制",
+        "en": "Abyss / High-Density Elites",
+        "rating": "A",
+        "accent": "gold",
+        "reason": "線性湧出的大批稀有與魔法怪群吃滿散射毒氣手榴彈與腐蝕破甲，收割速度極快且出高階做裝材料與預兆。",
+        "keyTip": "裂縫開啟前先在洞口腳下預鋪 2 顆毒氣手榴彈，怪一鑽出直接一發爆炸矢瞬間蒸發。"
+      }
+    ],
+    "tabletPriorities": [
+      "T1 核心：區域內「物品數量增加（Quantity）」＋「稀有怪物數量增加（Rare Monsters）」。",
+      "T1 爽度：區域內「怪物群大小增加（Pack Size）」，直接放大屍爆連鎖與經驗收益。",
+      "拓荒期（T1～T14 缺圖）：補放「輿圖石掉落機率（Waystone Drop Chance）」碑牌穩住永續刷圖。",
+      "專農機制：把多座哨塔（Towers）交集區塞滿「裂痕／譫妄／祭壇」對應碑牌疊加收益。"
+    ],
+    "omenTips": [
+      "Lv 88+ 衝等常駐背包放 1 顆「改善之預兆（Omen of Amelioration）」，死亡少掉 75% 經驗。",
+      "做終局高物理十字弓時，先用前綴鎖定或「左／右偏崇高預兆」精準補前綴物理或後綴攻速／投射物等級。",
+      "已做出 4～5 條好詞但卡 1 條廢詞的裝備，用「削鑿之預兆（Omen of Whittling）」＋混沌石安全洗掉最低階廢詞。"
+    ]
+  },
   "faq": [
     {
       "id": "faq-low-damage",
