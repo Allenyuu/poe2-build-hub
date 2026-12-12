@@ -1,10 +1,12 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { BuildProvider, useBuild } from './context/BuildContext'
 import { SearchProvider } from './context/SearchContext'
 import { StoreProvider, useGlobalState, useStore } from './context/StoreContext'
 import { platformConfig, tabs } from './data/shared/siteConfig'
 import type { TabId } from './types/build'
+import { FaqModal } from './components/FaqModal'
 import { Header } from './components/Header'
+import { NotesDrawer } from './components/NotesDrawer'
 import { FOCUS_EVENT } from './hooks/hooks'
 import type { SearchEntry } from './lib/searchIndex'
 import { cx } from './lib/styles'
@@ -22,6 +24,8 @@ function AppInner() {
   const { build } = useBuild()
   const [storedTab, setTab] = useGlobalState<TabId>('activeTab', 'overview')
   const [compact, setCompact] = useGlobalState<boolean>('compactMode', false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [faqOpen, setFaqOpen] = useState(false)
   const tab: TabId = validTabs.has(storedTab) ? storedTab : 'overview'
 
   const changeTab = useCallback(
@@ -34,6 +38,10 @@ function AppInner() {
 
   const navigate = useCallback(
     (entry: SearchEntry) => {
+      if (entry.id.startsWith('faq-')) {
+        setFaqOpen(true)
+        return
+      }
       setTab(entry.tab)
       window.setTimeout(() => {
         window.dispatchEvent(new CustomEvent<string>(FOCUS_EVENT, { detail: entry.id }))
@@ -66,9 +74,12 @@ function AppInner() {
         onNavigate={navigate}
         compact={compact}
         onToggleCompact={() => setCompact((v) => !v)}
+        notesOpen={notesOpen}
+        onToggleNotes={() => setNotesOpen((v) => !v)}
+        onOpenFaq={() => setFaqOpen(true)}
       />
       {/* key={build.id} 確保切換流派時完全隔離元件內部暫存狀態 */}
-      <main key={build.id} className="mx-auto max-w-6xl space-y-6 px-3 py-5 sm:px-4 sm:py-6">
+      <main key={build.id} className="mx-auto max-w-6xl space-y-3.5 px-3 py-3.5 sm:px-4 sm:py-4">
         {tab === 'overview' && <OverviewPage />}
         {tab === 'leveling' && <LevelingPage />}
         {tab === 'skills' && <SkillsPage />}
@@ -76,16 +87,13 @@ function AppInner() {
         {tab === 'gear' && <GearPage />}
         {tab === 'tools' && <ToolsPage />}
       </main>
-      <footer className="compact-hide border-t border-line">
-        <div className="mx-auto max-w-6xl space-y-1 px-3 py-5 text-[11px] leading-relaxed text-dim sm:px-4">
-          <p className="font-display tracking-widest text-gold/70">{platformConfig.gameVersion} · PoE2 Build Hub</p>
-          <p>{platformConfig.footerNote}</p>
-          <p>
-            流派擴充目錄：<code className="text-mute">src/data/builds/</code>（範本：
-            <code className="text-mute">template.ts</code>）
-          </p>
+      <footer className="compact-hide border-t border-line/60">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-[10px] text-dim sm:px-4">
+          <span>{platformConfig.gameVersion} · 數值與譯名以遊戲內為準；資料全存本機，不讀取遊戲記憶體。</span>
         </div>
       </footer>
+      <NotesDrawer open={notesOpen} onClose={() => setNotesOpen(false)} />
+      <FaqModal open={faqOpen} onClose={() => setFaqOpen(false)} />
     </div>
   )
 }

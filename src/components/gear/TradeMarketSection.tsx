@@ -132,12 +132,9 @@ export function TradeMarketSection() {
             />
           </label>
         </div>
-        <p className="compact-hide mt-2 text-[11px] text-dim">
-          預設市集目標：<code className="text-mute">{baseTradeUrl}</code>（點擊開啟市集一律交由系統預設瀏覽器開啟）。
-        </p>
       </Card>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-2.5 md:grid-cols-2">
         {build.tradePresets.map((preset) => {
           const Icon = iconMap[preset.icon]
           const a = accentStyles[preset.accent]

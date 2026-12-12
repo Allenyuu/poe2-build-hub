@@ -19,9 +19,21 @@ interface HeaderProps {
   onNavigate: (entry: SearchEntry) => void
   compact: boolean
   onToggleCompact: () => void
+  notesOpen: boolean
+  onToggleNotes: () => void
+  onOpenFaq: () => void
 }
 
-export function Header({ tab, onTab, onNavigate, compact, onToggleCompact }: HeaderProps) {
+export function Header({
+  tab,
+  onTab,
+  onNavigate,
+  compact,
+  onToggleCompact,
+  notesOpen,
+  onToggleNotes,
+  onOpenFaq,
+}: HeaderProps) {
   const { build } = useBuild()
   const { query, setQuery, active, matches, hideUnmatched, setHideUnmatched } = useSearch()
   const [open, setOpen] = useState(false)
@@ -37,7 +49,13 @@ export function Header({ tab, onTab, onNavigate, compact, onToggleCompact }: Hea
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur-md">
       {/* PoE 暗黑無邊框自訂標題列 ＋ 自動更新通知條 */}
-      <Titlebar compact={compact} onToggleCompact={onToggleCompact} />
+      <Titlebar
+        compact={compact}
+        onToggleCompact={onToggleCompact}
+        notesOpen={notesOpen}
+        onToggleNotes={onToggleNotes}
+        onOpenFaq={onOpenFaq}
+      />
 
       <div className="mx-auto max-w-6xl px-3 pt-2 sm:px-4">
         {/* 流派切換器 + 搜尋 + 備份 */}

@@ -263,19 +263,19 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-01-1",
-          "text": "創角選傭兵，進營地領取十字弓。"
+          "text": "創角選傭兵，進營地領十字弓。"
         },
         {
           "id": "lv-01-2",
-          "text": "依序用未切割寶石兌換：1. **破片彈（Fragmentation Rounds）** ➔ 2. **爆炸手榴彈（Explosive Grenade）** ➔ 3. **永凍彈（Permafrost Bolts）**。"
+          "text": "依序兌換：**破片彈** ➔ **爆炸手榴彈** ➔ **永凍彈**。"
         },
         {
           "id": "lv-01-3",
-          "text": "輔助寶石：破片彈連「雙管（Double Barrel）」；手榴彈連「散射（Scattershot）」。"
+          "text": "輔助：破片彈連「雙管」；手榴彈連「散射」。"
         },
         {
           "id": "lv-01-4",
-          "text": "商店優先找 `+10%～15% 移動速度` 鞋子與高物理傷十字弓。"
+          "text": "商店掃 `+10%～15% 跑速鞋` 與高物傷十字弓。"
         }
       ]
     },
@@ -288,24 +288,24 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-02-1",
-          "text": "補上「高速彈（High Velocity Rounds）」作為前期打王備用。"
+          "text": "補「高速彈（High Velocity）」前期打王用。"
         },
         {
           "id": "lv-02-2",
-          "text": "完成第一章支線首領拿到第一顆未切割精魂寶石，立刻開啟 **灰燼之捷（Herald of Ash）**。",
+          "text": "拿首顆精魂寶石立刻開 **灰燼之捷**。",
           "tag": "core"
         },
         {
           "id": "lv-02-3",
-          "text": "順手清完第一章提供永久天賦點數與元素抗性獎勵的支線王。"
+          "text": "清第一章永久天賦點與冰抗支線王。"
         },
         {
           "id": "lv-02-4",
-          "text": "輔助補齊：永凍彈連「冰川（Glaciation）」；破片彈連「殘暴（Brutality）」或「原始武裝（Primal Armament）」。"
+          "text": "永凍連「冰川」；破片連「殘暴／原始武裝」。"
         },
         {
           "id": "lv-02-5",
-          "text": "**王前提醒（Geonor）**：偏重冰冷傷害，進場前盡量將冰抗撐到約 30% 以上，並更新最新階級生命藥水。",
+          "text": "**Geonor 王前**：冰抗 30%+，換最新血瓶。",
           "tag": "boss"
         }
       ]
@@ -319,26 +319,26 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-03-1",
-          "text": "**核心質變**：14 級解鎖三階技能寶石，第一時間換出 **毒氣手榴彈（Gas Grenade）**。",
+          "text": "14 級第一時間換出 **毒氣手榴彈**。",
           "tag": "core"
         },
         {
           "id": "lv-03-2",
-          "text": "把「散射（Scattershot）」移給毒氣手榴彈，並連上 **腐蝕（Corrosion）** 處理 1.0 破甲問題。",
+          "text": "毒氣手榴彈連「散射」＋ **腐蝕破甲**。",
           "tag": "core"
         },
         {
           "id": "lv-03-3",
-          "text": "選配「閃光手榴彈（Flash Grenade）」作為保命或累積暈眩手段。"
+          "text": "選配「閃光手榴彈」控場保命。"
         },
         {
           "id": "lv-03-4",
-          "text": "**王前提醒（Jamanra）**：偏重閃電傷害，先在商店買電抗防具／戒指與 **抗閃電護符（Topaz Charm）**。",
+          "text": "**Jamanra 王前**：買電抗裝與 **黃玉護符**。",
           "tag": "boss"
         },
         {
           "id": "lv-03-5",
-          "text": "完成第 1 次昇華試煉，轉職獵巫人（無情）或戰術家（壓制火力）。",
+          "text": "過 1 昇試煉：選獵巫人（無情）／戰術家。",
           "tag": "trial"
         }
       ]
@@ -352,16 +352,16 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-04-1",
-          "text": "換出 **爆炸矢（Explosive Shot）**，取代手動等爆炸手榴彈延遲，實現遠距即時引爆毒雲。",
+          "text": "換出 **爆炸矢** 遠距即時引爆毒雲。",
           "tag": "core"
         },
         {
           "id": "lv-04-2",
-          "text": "爆炸矢連「火焰灌注（Fire Infusion）」；永凍彈補「武術節奏（Martial Tempo）」。"
+          "text": "爆炸矢連「火焰灌注」；永凍補「武術節奏」。"
         },
         {
           "id": "lv-04-3",
-          "text": "精魂足夠時補開 **疾風之舞（Wind Dancer）**，增加閃避與近戰擊退容錯。"
+          "text": "精魂夠時補開 **疾風之舞（Wind Dancer）**。"
         }
       ]
     },
@@ -374,15 +374,15 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-05-1",
-          "text": "每 4～6 級持續汰換高物理基底十字弓，並利用基礎通貨與物理符文（Iron Rune）強化過渡武器。"
+          "text": "每 4～6 級換高物傷弓並插物理鐵符文。"
         },
         {
           "id": "lv-05-2",
-          "text": "清完第三章提供永久精魂、抗性或屬性獎勵的支線任務。"
+          "text": "清完第三章永久精魂、抗性與屬性支線。"
         },
         {
           "id": "lv-05-3",
-          "text": "完成第 2 次昇華試煉（獵巫人點出「狂熱者」屍爆，刷圖手感迎來最大質變）。",
+          "text": "過 2 昇試煉：點「狂熱者」屍爆質變。",
           "tag": "trial"
         }
       ]
@@ -396,15 +396,15 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-06-1",
-          "text": "全身防具逐步轉為「護甲＋閃避」複合基底，將火／冰／電三抗朝 75% 拉齊。"
+          "text": "防具轉「護甲＋閃避」基底，三抗拉向 75%。"
         },
         {
           "id": "lv-06-2",
-          "text": "檢查輔助寶石孔數，優先幫「毒氣手榴彈」與「永凍彈」開到 4 連。"
+          "text": "優先幫「毒氣手榴彈」與「永凍彈」開 4 連。"
         },
         {
           "id": "lv-06-3",
-          "text": "完成第 3 次昇華試煉，並準備一對紫晶戒指（Amethyst Ring）為異界混沌抗性鋪路。",
+          "text": "過 3 昇試煉，備一對紫晶戒指補混抗。",
           "tag": "trial"
         }
       ]
@@ -418,16 +418,16 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-07-1",
-          "text": "完成第 4 次昇華試煉（獵巫人拿「巫術結界」大幅強化元素防禦）。",
+          "text": "過 4 昇試煉：點「巫術結界」強化元素防禦。",
           "tag": "trial"
         },
         {
           "id": "lv-07-2",
-          "text": "在天賦珠寶槽放入平價珠寶（優先詞綴：手榴彈傷害、範圍傷害、十字弓裝填速度、最大生命）。"
+          "text": "珠寶槽插手榴彈傷／範圍／裝填／生命珠寶。"
         },
         {
           "id": "lv-07-3",
-          "text": "將混沌抗性拉升至 40%～75%，項鍊補上 `+1～2 投射物技能等級` 與精魂上限。"
+          "text": "混抗拉至 40%～75%，項鍊補 `+1～2 投射等級`。"
         }
       ]
     }

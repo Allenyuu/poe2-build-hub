@@ -5,7 +5,7 @@ function readArg(prefix, fallback) {
   return found ? found.slice(prefix.length) : fallback
 }
 
-const appVersion = readArg('--poe2-app-version=', '1.0.0')
+const appVersion = readArg('--poe2-app-version=', '0.1.0')
 const isPackaged = readArg('--poe2-is-packaged=', '0') === '1'
 
 contextBridge.exposeInMainWorld('poe2Desktop', {

@@ -95,7 +95,7 @@ export function BuildSwitcher() {
           <div className="compact-hide flex items-center gap-1.5 text-[10px] text-mute">
             <span>{currentClass.name}</span>
             <span>·</span>
-            <span>v{build.version}</span>
+            <span className="rounded bg-ink px-1 py-px font-mono text-[9px] text-ice">PoE2 {build.version}</span>
             <span>·</span>
             <span className="font-mono text-gold">進度 {currentProgress.pct}%</span>
           </div>
@@ -194,6 +194,10 @@ export function BuildSwitcher() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-mute">
                       <span>{cls.name}（{item.ascendancies.join('／')}）</span>
+                      <span>·</span>
+                      <span className="rounded bg-panel px-1 py-px font-mono text-[9px] text-ice">
+                        PoE2 {item.version}
+                      </span>
                       <span>·</span>
                       <span className="font-mono text-gold">
                         拓荒進度 {prog.pct}%（{prog.done}/{prog.total}）

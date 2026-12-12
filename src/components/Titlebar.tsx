@@ -2,22 +2,28 @@ import { useEffect, useState } from 'react'
 import {
   Crosshair,
   Download,
+  HelpCircle,
   Layers,
   Maximize2,
   Minimize2,
   Minus,
+  NotebookPen,
   Pin,
   PinOff,
   RefreshCw,
   Square,
   X,
 } from 'lucide-react'
+import { useBuildState } from '../context/BuildContext'
 import type { UpdateStatus } from '../vite-env'
 import { cx } from '../lib/styles'
 
 interface TitlebarProps {
   compact: boolean
   onToggleCompact: () => void
+  notesOpen: boolean
+  onToggleNotes: () => void
+  onOpenFaq: () => void
 }
 
 /**
@@ -26,10 +32,12 @@ interface TitlebarProps {
  * 右側控制區：視窗置頂、透明度（60%～100%）、極簡模式、檢查更新、最小化／最大化／關閉
  * 下方內建 PoE 暗黑風格自動更新狀態條
  */
-export function Titlebar({ compact, onToggleCompact }: TitlebarProps) {
+export function Titlebar({ compact, onToggleCompact, notesOpen, onToggleNotes, onOpenFaq }: TitlebarProps) {
   const bridge = typeof window !== 'undefined' ? window.poe2Desktop : undefined
   const isElectron = !!bridge?.isElectron
-  const appVersion = bridge?.appVersion ?? '1.0.0'
+  const appVersion = bridge?.appVersion ?? __APP_VERSION__
+  const [notes] = useBuildState<string>('notes', '')
+  const hasNotes = notes.trim().length > 0
 
   const [alwaysOnTop, setAlwaysOnTop] = useState(false)
   const [opacity, setOpacity] = useState(100)
@@ -140,6 +148,37 @@ export function Titlebar({ compact, onToggleCompact }: TitlebarProps) {
               <span className="w-7 text-right font-mono text-[10px] text-gold">{opacity}%</span>
             </label>
           )}
+
+          {/* 個人筆記抽屜 */}
+          <button
+            type="button"
+            onClick={onToggleNotes}
+            aria-pressed={notesOpen}
+            title="個人實戰筆記（右側抽屜）"
+            className={cx(
+              'relative inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[10px] font-semibold transition',
+              notesOpen
+                ? 'border-gold bg-gold text-ink'
+                : 'border-line bg-panel text-mute hover:border-gold/50 hover:text-gold',
+            )}
+          >
+            <NotebookPen className="h-3 w-3" />
+            <span className="hidden sm:inline">筆記</span>
+            {hasNotes && !notesOpen && (
+              <span className="h-1.5 w-1.5 rounded-full bg-gas" />
+            )}
+          </button>
+
+          {/* 卡關救急 FAQ 彈窗 */}
+          <button
+            type="button"
+            onClick={onOpenFaq}
+            title="卡關自我診斷（FAQ 救急彈窗）"
+            className="inline-flex h-6 items-center gap-1 rounded border border-line bg-panel px-1.5 text-[10px] font-semibold text-mute transition hover:border-fire/60 hover:text-fire"
+          >
+            <HelpCircle className="h-3 w-3" />
+            <span className="hidden sm:inline">救急</span>
+          </button>
 
           {/* 副螢幕極簡模式切換 */}
           <button

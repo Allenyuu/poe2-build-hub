@@ -53,6 +53,7 @@ export interface Poe2DesktopBridge {
 }
 
 declare global {
+  const __APP_VERSION__: string
   interface Window {
     poe2Desktop?: Poe2DesktopBridge
   }

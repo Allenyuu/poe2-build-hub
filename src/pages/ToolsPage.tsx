@@ -18,18 +18,40 @@ import {
 import { useBuild, useBuildState } from '../context/BuildContext'
 import { weaponBaseOptions } from '../data/shared/siteConfig'
 import type { ResistState, SpiritItem, WeaponBaseId, WeaponStats } from '../types/build'
-import { Badge, Card, SectionTitle } from '../components/ui/Card'
+import { Badge, Card, SubTabs } from '../components/ui/Card'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
+import { useFocusEvent } from '../hooks/hooks'
 import { uid } from '../lib/browser'
 import { cx } from '../lib/styles'
 
+type ToolsSubTab = 'dps' | 'spirit' | 'resist'
+
 export function ToolsPage() {
+  const [subTab, setSubTab] = useState<ToolsSubTab>('dps')
+
+  useFocusEvent((id) => {
+    if (id === 'tool-dps') setSubTab('dps')
+    else if (id === 'tool-spirit') setSubTab('spirit')
+    else if (id === 'tool-resist') setSubTab('resist')
+  })
+
   return (
-    <>
-      <UniversalWeaponDpsCalculator />
-      <SpiritBudgetCalculator />
-      <ResistanceRuneBalancer />
-    </>
+    <div className="space-y-3">
+      <SubTabs
+        ariaLabel="實戰工具箱子分頁"
+        value={subTab}
+        onChange={setSubTab}
+        items={[
+          { id: 'dps', label: '武器 DPS' },
+          { id: 'spirit', label: '精魂配額' },
+          { id: 'resist', label: '抗性符文' },
+        ]}
+      />
+
+      {subTab === 'dps' && <UniversalWeaponDpsCalculator />}
+      {subTab === 'spirit' && <SpiritBudgetCalculator />}
+      {subTab === 'resist' && <ResistanceRuneBalancer />}
+    </div>
   )
 }
 
@@ -184,41 +206,36 @@ function UniversalWeaponDpsCalculator() {
       accent={isUpgrade ? 'gas' : isDowngrade ? 'fire' : 'gold'}
       searchText="通用武器 DPS 快速比對計算機 pDPS eDPS Total DPS 暴擊率 十字弓 弓 匕首 爪 錘 長杖"
     >
-      <SectionTitle
-        icon="crosshair"
-        title="通用武器 DPS 快速比對計算機"
-        en="Universal Weapon DPS Comparator"
-        accent="fire"
-        right={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <select
-              value={state.weaponType}
-              onChange={(e) => setState((prev) => ({ ...prev, weaponType: e.target.value as WeaponBaseId }))}
-              aria-label="選擇武器基底類型"
-              className="h-7 rounded-md border border-gold/45 bg-ink px-2 text-xs font-semibold text-gold focus:outline-none"
-            >
-              {weaponBaseOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}（{opt.en}）
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={swapCandidateToCurrent}
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-panel2 px-2 py-1 text-xs text-mute hover:border-gold/50 hover:text-gold"
-            >
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">互換</span>
-            </button>
-            <ConfirmButton
-              label="重設範例"
-              confirmText="還原此流派預設武器範例？"
-              onConfirm={() => setState(defaultState)}
-            />
-          </div>
-        }
-      />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-bold text-fire">通用武器 DPS 比對</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <select
+            value={state.weaponType}
+            onChange={(e) => setState((prev) => ({ ...prev, weaponType: e.target.value as WeaponBaseId }))}
+            aria-label="選擇武器基底類型"
+            className="h-7 rounded-md border border-gold/45 bg-ink px-2 text-xs font-semibold text-gold focus:outline-none"
+          >
+            {weaponBaseOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={swapCandidateToCurrent}
+            className="inline-flex items-center gap-1 rounded-md border border-line bg-panel2 px-2 py-1 text-xs text-mute hover:border-gold/50 hover:text-gold"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            互換
+          </button>
+          <ConfirmButton
+            label="重設"
+            confirmText="還原預設範例？"
+            onConfirm={() => setState(defaultState)}
+          />
+        </div>
+      </div>
 
       {/* 中央對比結果橫幅（自動依流派 dpsCalcConfig 高亮核心指標） */}
       <div
@@ -480,13 +497,10 @@ function SpiritBudgetCalculator() {
       className={cx(overBudget && 'border-red-500/70! ring-2 ring-red-500/75')}
       searchText="精魂 Spirit 配額計算機 光環 輔助寶石"
     >
-      <SectionTitle
-        icon="sparkles"
-        title="精魂（Spirit）配額計算機"
-        en="Spirit Reservation Calculator"
-        accent={overBudget ? 'fire' : 'gold'}
-        right={<ConfirmButton label="重設精魂清單" confirmText="還原此流派預設精魂清單？" onConfirm={() => setState(defaultState)} />}
-      />
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className={cx('text-sm font-bold', overBudget ? 'text-fire' : 'text-gold')}>精魂（Spirit）配額</span>
+        <ConfirmButton label="重設" confirmText="還原預設精魂清單？" onConfirm={() => setState(defaultState)} />
+      </div>
 
       <div className={cx('mb-4 rounded-xl border p-3 sm:p-4', overBudget ? 'border-red-500/70 bg-red-500/10' : 'border-line bg-ink/60')}>
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -673,13 +687,10 @@ function ResistanceRuneBalancer() {
 
   return (
     <Card id="tool-resist" accent="ice" searchText="元素抗性 符文 Rune 缺口配平器 火抗 冰抗 電抗 混沌抗性">
-      <SectionTitle
-        icon="shield"
-        title="元素抗性與符文（Rune）缺口配平器"
-        en="Resistance & Rune Deficit Balancer"
-        accent="ice"
-        right={<ConfirmButton label="重設數值" confirmText="還原此流派抗性範例？" onConfirm={() => setRes(build.defaultResistState)} />}
-      />
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-sm font-bold text-ice">抗性與符文（Rune）缺口配平</span>
+        <ConfirmButton label="重設" confirmText="還原抗性範例？" onConfirm={() => setRes(build.defaultResistState)} />
+      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-ink/60 p-3 text-xs sm:grid-cols-4">
         <label className="block">

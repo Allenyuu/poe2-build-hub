@@ -43,7 +43,7 @@ const KIND_LABELS: Record<PassiveNodeKind, string> = {
   small: '過路小點',
 }
 
-type WeaponSetFilter = 'all' | 'set1' | 'set2'
+export type WeaponSetFilter = 'all' | 'set1' | 'set2'
 
 const WEAPON_SET_COLORS: Record<WeaponSetId, { stroke: string; glow: string; label: string; badge: string }> = {
   shared: { stroke: '#fbbf24', glow: '#fbbf24', label: '共用天賦（金線）', badge: '共用' },
@@ -69,6 +69,8 @@ type CoordMap = Record<string, { x: number; y: number }>
 interface Props {
   level: number
   onJumpLevel: (lv: number) => void
+  weaponFilter?: WeaponSetFilter
+  showAdvancedTools?: boolean
 }
 
 interface Edge {
@@ -112,7 +114,12 @@ function compressImageFile(file: File): Promise<string> {
   })
 }
 
-export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
+export function InteractiveSvgTree({
+  level,
+  onJumpLevel,
+  weaponFilter: externalWeaponFilter,
+  showAdvancedTools = false,
+}: Props) {
   const { build } = useBuild()
   const { active: searchActive, matches } = useSearch()
   const tree = build.passiveTree
@@ -165,7 +172,8 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
   const [pan, setPan] = useState(tree.config.initialPan)
   const [selectedId, setSelectedId] = useState<string | null>(tree.defaultSelectedNodeId)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
-  const [weaponFilter, setWeaponFilter] = useBuildState<WeaponSetFilter>('weapon-set-filter', 'all')
+  const [internalWeaponFilter] = useBuildState<WeaponSetFilter>('weapon-set-filter', 'all')
+  const weaponFilter = externalWeaponFilter ?? internalWeaponFilter
 
   const panDragRef = useRef({
     active: false,
@@ -476,155 +484,112 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
           calibrating ? 'border-fire/70 ring-1 ring-fire/40' : 'border-gold/35',
         )}
       >
-        {/* 頂部功能工具列 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/95 px-3 py-2 text-xs">
+        {/* 頂部精簡狀態＋縮放列（校準／換底圖移至進階抽屜） */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/95 px-2.5 py-1.5 text-[11px]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-mute">
+            <span className="inline-flex items-center gap-1 text-mute">
               <Crosshair className="h-3.5 w-3.5 text-gold" />
-              <strong className="text-gold">
+              <strong className="font-mono text-gold">
                 {unlockedCount}/{totalInteractiveNodes}
               </strong>
             </span>
+            {weaponSetCounts.hasWeaponSets && (
+              <>
+                <span className="font-mono text-[#f87171]">Set I {weaponSetCounts.set1Unlocked}/{weaponSetCounts.set1Total}</span>
+                <span className="font-mono text-[#4ade80]">Set II {weaponSetCounts.set2Unlocked}/{weaponSetCounts.set2Total}</span>
+              </>
+            )}
             {nextWindowIds.size > 0 && (
               <span className="inline-flex items-center gap-1 text-ice">
-                <span className="poe-breathe h-2 w-2 rounded-full bg-ice" />+{nextWindowIds.size} 預覽
+                <span className="poe-breathe h-1.5 w-1.5 rounded-full bg-ice" />+{nextWindowIds.size}
               </span>
             )}
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              title="上傳自訂天賦樹截圖（或按 Win+Shift+S 後直接 Ctrl+V 貼上，桌面版會自動備份到 userData）"
-              className="inline-flex h-7 items-center gap-1 rounded border border-gold/45 bg-gold/10 px-2 text-[11px] font-semibold text-gold transition hover:bg-gold hover:text-ink"
-            >
-              <Upload className="h-3 w-3" />
-              更換底圖
-            </button>
-            {isUsingCustomBg && (
-              <button
-                type="button"
-                onClick={handleRestoreDefaultBg}
-                className="inline-flex h-7 items-center gap-1 rounded border border-line bg-ink px-2 text-[11px] text-mute hover:border-gold/50 hover:text-gold"
-              >
-                <RotateCcw className="h-3 w-3" />
-                還原預設
-              </button>
-            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
-              onClick={() => {
-                setCalibrating((c) => !c)
-                if (calibrating) setExportOpen(false)
-              }}
-              aria-pressed={calibrating}
-              className={cx(
-                'inline-flex h-7 items-center gap-1 rounded border px-2 text-[11px] font-bold transition',
-                calibrating
-                  ? 'border-fire bg-fire text-ink shadow-[0_0_12px_rgba(251,146,60,0.45)]'
-                  : 'border-line bg-ink text-mute hover:border-fire/60 hover:text-fire',
-              )}
+              onClick={() => zoomBy(1 / 1.2)}
+              aria-label="縮小天賦樹"
+              className="grid h-6 w-6 place-items-center rounded border border-line bg-ink text-mute hover:border-gold/50 hover:text-gold"
             >
-              <Move className="h-3 w-3" />
-              {calibrating ? '校準模式：開' : '座標校準'}
+              <Minus className="h-3 w-3" />
             </button>
-            <div className="flex items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => zoomBy(1 / 1.2)}
-                aria-label="縮小天賦樹"
-                className="grid h-7 w-7 place-items-center rounded border border-line bg-ink text-mute hover:border-gold/50 hover:text-gold"
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span className="min-w-10 text-center font-mono text-[11px] text-mute">{Math.round(zoom * 100)}%</span>
-              <button
-                type="button"
-                onClick={() => zoomBy(1.2)}
-                aria-label="放大天賦樹"
-                className="grid h-7 w-7 place-items-center rounded border border-line bg-ink text-mute hover:border-gold/50 hover:text-gold"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={resetView}
-                className="ml-0.5 inline-flex h-7 items-center gap-1 rounded border border-line bg-ink px-2 text-[11px] text-mute hover:border-gold/50 hover:text-gold"
-              >
-                <Maximize2 className="h-3 w-3" />
-                <span className="hidden sm:inline">重置視角</span>
-              </button>
-            </div>
+            <span className="min-w-9 text-center font-mono text-[10px] text-mute">{Math.round(zoom * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => zoomBy(1.2)}
+              aria-label="放大天賦樹"
+              className="grid h-6 w-6 place-items-center rounded border border-line bg-ink text-mute hover:border-gold/50 hover:text-gold"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={resetView}
+              title="重置視角"
+              className="ml-0.5 inline-flex h-6 items-center gap-1 rounded border border-line bg-ink px-1.5 text-[10px] text-mute hover:border-gold/50 hover:text-gold"
+            >
+              <Maximize2 className="h-3 w-3" />
+            </button>
           </div>
         </div>
 
-        {/* 雙武器組天賦切換與武器專精點數列 */}
-        {weaponSetCounts.hasWeaponSets && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ink/85 px-3 py-2 text-[11px]">
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="雙武器組天賦濾鏡">
-              <span className="mr-1 text-dim">武器組濾鏡：</span>
-              {(
-                [
-                  { id: 'all', label: '全部顯示', activeCls: 'border-gold bg-gold text-ink' },
-                  { id: 'set1', label: '共用＋Set I（紅）', activeCls: 'border-[#f87171] bg-[#f87171] text-ink' },
-                  { id: 'set2', label: '共用＋Set II（綠）', activeCls: 'border-[#4ade80] bg-[#4ade80] text-ink' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setWeaponFilter(opt.id)}
-                  className={cx(
-                    'rounded border px-2 py-0.5 font-semibold transition',
-                    weaponFilter === opt.id
-                      ? opt.activeCls
-                      : 'border-line bg-panel text-mute hover:border-gold/45 hover:text-bone',
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span
-                className="inline-flex items-center gap-1 rounded border border-[#f87171]/40 bg-[#f87171]/10 px-1.5 py-0.5 text-[#f87171]"
-                title={tree.weaponSetInfo?.set1.focus}
-              >
-                Set I: <strong>{weaponSetCounts.set1Unlocked}</strong>/{weaponSetCounts.set1Total}（上限 24）
-              </span>
-              <span
-                className="inline-flex items-center gap-1 rounded border border-[#4ade80]/40 bg-[#4ade80]/10 px-1.5 py-0.5 text-[#4ade80]"
-                title={tree.weaponSetInfo?.set2.focus}
-              >
-                Set II: <strong>{weaponSetCounts.set2Unlocked}</strong>/{weaponSetCounts.set2Total}（上限 24）
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* 校準模式工具列 */}
-        {calibrating && (
+        {/* 校準與換底圖進階列（預設收合，點右上「⚙️ 校準／書籤」才展開） */}
+        {(showAdvancedTools || calibrating) && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fire/35 bg-fire/10 px-3 py-2 text-xs">
-            <span className="text-fire">
-              <strong>編輯模式</strong>：拖曳任一節點對齊底圖（自動寫入本機存檔）；已微調{' '}
-              <strong className="font-mono">{modifiedCount}</strong> 點。
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCalibrating((c) => !c)
+                  if (calibrating) setExportOpen(false)
+                }}
+                aria-pressed={calibrating}
+                className={cx(
+                  'inline-flex h-7 items-center gap-1 rounded border px-2 text-[11px] font-bold transition',
+                  calibrating
+                    ? 'border-fire bg-fire text-ink'
+                    : 'border-fire/50 bg-ink text-fire hover:bg-fire/15',
+                )}
+              >
+                <Move className="h-3 w-3" />
+                {calibrating ? `拖曳校準中（${modifiedCount}）` : '開啟節點拖曳校準'}
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex h-7 items-center gap-1 rounded border border-gold/45 bg-gold/10 px-2 text-[11px] font-semibold text-gold hover:bg-gold hover:text-ink"
+              >
+                <Upload className="h-3 w-3" />
+                更換底圖
+              </button>
+              {isUsingCustomBg && (
+                <button
+                  type="button"
+                  onClick={handleRestoreDefaultBg}
+                  className="inline-flex h-7 items-center gap-1 rounded border border-line bg-ink px-2 text-[11px] text-mute hover:text-gold"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  還原底圖
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setExportOpen((o) => !o)}
-                className="inline-flex items-center gap-1 rounded border border-gold/60 bg-gold/15 px-2.5 py-1 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink"
+                className="inline-flex items-center gap-1 rounded border border-gold/60 bg-gold/15 px-2 py-1 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink"
               >
-                <Download className="h-3.5 w-3.5" />
-                匯出座標 JSON
+                <Download className="h-3 w-3" />
+                匯出座標
               </button>
               {modifiedCount > 0 && (
                 <ConfirmButton
-                  label="還原預設座標"
-                  confirmText="清除此流派校準座標？"
-                  confirmLabel="確定還原"
+                  label="還原座標"
+                  confirmText="清除校準座標？"
+                  confirmLabel="確定"
                   onConfirm={() => {
                     setCoordOverrides({})
                     setExportOpen(false)
@@ -1042,96 +1007,36 @@ export function InteractiveSvgTree({ level, onJumpLevel }: Props) {
           </svg>
         </div>
 
-        {/* 圖例 */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-line bg-panel/95 px-3 py-2 text-[11px] text-mute">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 text-[#fbbf24]">
-              <span className="h-0.5 w-4 bg-[#fbbf24] shadow-[0_0_6px_#fbbf24]" />
-              共用金線（≤ Lv.{level}）
+        {/* 精簡圖例 */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-panel/95 px-2.5 py-1.5 text-[10px] text-mute">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="inline-flex items-center gap-1 text-[#fbbf24]">
+              <span className="h-0.5 w-3 bg-[#fbbf24]" />
+              共用
             </span>
             {weaponSetCounts.hasWeaponSets && (
               <>
-                <span className="inline-flex items-center gap-1.5 text-[#f87171]">
-                  <span className="h-0.5 w-4 bg-[#f87171] shadow-[0_0_6px_#ef4444]" />
-                  Weapon Set I
+                <span className="inline-flex items-center gap-1 text-[#f87171]">
+                  <span className="h-0.5 w-3 bg-[#f87171]" />
+                  Set I
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#4ade80]">
-                  <span className="h-0.5 w-4 bg-[#4ade80] shadow-[0_0_6px_#22c55e]" />
-                  Weapon Set II
+                <span className="inline-flex items-center gap-1 text-[#4ade80]">
+                  <span className="h-0.5 w-3 bg-[#4ade80]" />
+                  Set II
                 </span>
               </>
             )}
-            <span className="inline-flex items-center gap-1.5 text-ice">
-              <span className="poe-breathe h-0.5 w-4 border-t-2 border-dashed border-ice" />
-              下一階段（+1～10 級）
+            <span className="inline-flex items-center gap-1 text-ice">
+              <span className="h-0.5 w-3 border-t border-dashed border-ice" />
+              +1～10 級
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] text-dim">
+          <span className="hidden items-center gap-1 text-dim sm:inline-flex">
             <ClipboardPaste className="h-3 w-3 text-gold" />
-            支援 <code className="text-mute">Win+Shift+S</code> 後直接 <code className="text-gold">Ctrl+V</code> 換底圖
+            可直接 <code className="text-gold">Ctrl+V</code> 換底圖
           </span>
         </div>
       </div>
-
-      {/* 雙武器組配置說明卡 */}
-      {tree.weaponSetInfo && (
-        <div className="rounded-xl border border-line bg-panel/80 p-3 text-xs">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setWeaponFilter((f) => (f === 'set1' ? 'all' : 'set1'))}
-              className={cx(
-                'rounded-lg border p-2.5 text-left transition',
-                weaponFilter === 'set1'
-                  ? 'border-[#f87171] bg-[#f87171]/12'
-                  : 'border-[#f87171]/35 bg-ink/55 hover:border-[#f87171]/70',
-              )}
-            >
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="font-bold text-[#f87171]">● {tree.weaponSetInfo.set1.label}</span>
-                <span className="font-mono text-[10px] text-mute">{weaponSetCounts.set1Unlocked}/{weaponSetCounts.set1Total} 點</span>
-              </div>
-              <p className="leading-relaxed text-bone/85">{tree.weaponSetInfo.set1.focus}</p>
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {tree.weaponSetInfo.set1.skills.map((s) => (
-                  <span key={s} className="rounded bg-[#f87171]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#fca5a5]">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setWeaponFilter((f) => (f === 'set2' ? 'all' : 'set2'))}
-              className={cx(
-                'rounded-lg border p-2.5 text-left transition',
-                weaponFilter === 'set2'
-                  ? 'border-[#4ade80] bg-[#4ade80]/12'
-                  : 'border-[#4ade80]/35 bg-ink/55 hover:border-[#4ade80]/70',
-              )}
-            >
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="font-bold text-[#4ade80]">● {tree.weaponSetInfo.set2.label}</span>
-                <span className="font-mono text-[10px] text-mute">{weaponSetCounts.set2Unlocked}/{weaponSetCounts.set2Total} 點</span>
-              </div>
-              <p className="leading-relaxed text-bone/85">{tree.weaponSetInfo.set2.focus}</p>
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {tree.weaponSetInfo.set2.skills.map((s) => (
-                  <span key={s} className="rounded bg-[#4ade80]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#86efac]">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </button>
-          </div>
-          {tree.weaponSetInfo.maxPointsHint && (
-            <p className="compact-hide mt-2 text-[11px] leading-relaxed text-dim">
-              ※ {tree.weaponSetInfo.maxPointsHint}
-            </p>
-          )}
-        </div>
-      )}
 
       {/* 節點詳情卡 */}
       {selectedNode ? (

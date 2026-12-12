@@ -150,18 +150,6 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
       text: `異界輿圖 裂痕 譫妄 祭壇 深淵 碑牌 Tablets 預兆 Omens ${collectText(b.atlasStrategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`,
     },
     {
-      id: 'uniques',
-      tab: 'gear',
-      title: '平價過渡暗金裝備參考',
-      text: `暗金 ${b.uniques.note} ${collectText(b.uniques.items)}`,
-    },
-    ...b.endgameDefense.cards.map((c) => ({
-      id: c.id,
-      tab: 'gear' as const,
-      title: `${b.endgameDefense.title}：${c.title}`,
-      text: collectText(c),
-    })),
-    {
       id: 'waystone-regex',
       tab: 'gear',
       title: '異界輿圖石避雷詞綴 ＋ Regex 產生器',
@@ -173,7 +161,7 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
       title: `官方市集快搜：${p.title}`,
       text: `官方市集 Trade ${collectText(p)}`,
     })),
-    ...b.faq.map((f) => ({ id: f.id, tab: 'gear' as const, title: `FAQ：${f.q}`, text: collectText(f) })),
+    ...b.faq.map((f) => ({ id: f.id, tab: 'gear' as const, title: `急救 FAQ：${f.q}`, text: collectText(f) })),
 
     // 分頁 6
     {

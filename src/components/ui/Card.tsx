@@ -24,7 +24,7 @@ export function Card({ id, searchText, accent = 'gold', className, children }: C
     <section
       id={id}
       className={cx(
-        'compact-card relative rounded-xl border bg-panel p-4 transition-all duration-200 sm:p-5',
+        'compact-card relative rounded-xl border bg-panel p-3 transition-all duration-200 sm:p-3.5',
         accentStyles[accent].border,
         participates && hit && 'ring-2 ring-gold/70 shadow-[0_0_24px_rgba(200,168,107,0.18)]',
         participates && !hit && 'opacity-35',
@@ -48,21 +48,82 @@ interface SectionTitleProps {
 export function SectionTitle({ icon, title, en, accent = 'gold', right, className }: SectionTitleProps) {
   const Icon = iconMap[icon]
   return (
-    <div className={cx('mb-3 flex flex-wrap items-end justify-between gap-2', className)}>
-      <div className="flex min-w-0 items-center gap-2.5">
+    <div className={cx('mb-2 flex flex-wrap items-center justify-between gap-2', className)}>
+      <div className="flex min-w-0 items-center gap-2">
         <span
           className={cx(
-            'grid h-8 w-8 shrink-0 place-items-center rounded-lg border',
+            'grid h-7 w-7 shrink-0 place-items-center rounded-lg border',
             accentStyles[accent].border,
             accentStyles[accent].bg,
           )}
         >
-          <Icon className={cx('h-4 w-4', accentStyles[accent].text)} />
+          <Icon className={cx('h-3.5 w-3.5', accentStyles[accent].text)} />
         </span>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold leading-tight text-gold sm:text-xl">{title}</h2>
-          {en && <p className="compact-hide font-display text-[11px] tracking-[0.18em] text-dim uppercase">{en}</p>}
+          <h2 className="text-sm font-bold leading-tight text-gold sm:text-base">{title}</h2>
+          {en && <p className="compact-hide hidden font-display text-[10px] tracking-[0.16em] text-dim uppercase sm:block">{en}</p>}
         </div>
+      </div>
+      {right}
+    </div>
+  )
+}
+
+export interface SubTabOption<T extends string> {
+  id: T
+  label: string
+  badge?: string | number
+}
+
+/** 乾淨膠囊狀子分頁切換列（Pill Sub-tabs） */
+export function SubTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  ariaLabel,
+  right,
+}: {
+  items: SubTabOption<T>[]
+  value: T
+  onChange: (next: T) => void
+  ariaLabel: string
+  right?: ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-panel p-1"
+      >
+        {items.map((item) => {
+          const active = item.id === value
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(item.id)}
+              className={cx(
+                'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
+                active ? 'bg-gold text-ink shadow-sm' : 'text-mute hover:bg-panel2 hover:text-bone',
+              )}
+            >
+              <span>{item.label}</span>
+              {item.badge !== undefined && (
+                <span
+                  className={cx(
+                    'rounded-full px-1.5 py-px font-mono text-[10px]',
+                    active ? 'bg-ink/20 text-ink' : 'bg-ink text-gold',
+                  )}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
       {right}
     </div>
