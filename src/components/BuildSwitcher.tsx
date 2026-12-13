@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Check, ChevronDown, CopyPlus, Download, Pencil, Plus, RotateCcw, Trash2, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, ClipboardPaste, CopyPlus, Download, Pencil, Plus, RotateCcw, Share2, Trash2, Upload, X } from 'lucide-react'
 import { useBuild } from '../context/BuildContext'
 import { useToast } from '../context/ToastContext'
 import { baseClasses } from '../data/shared/classes'
 import type { BaseClassId, BuildGuide } from '../types/build'
+import { copyText } from '../lib/browser'
+import { encodeBuildShareCode } from '../lib/shareCode'
 import { cx } from '../lib/styles'
 import { NewBuildModal } from './NewBuildModal'
+import { ShareCodeModal } from './ShareCodeModal'
 
 interface BuildSwitcherProps {
   sidebar?: boolean
@@ -32,6 +35,7 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
   const { pushToast } = useToast()
   const [open, setOpen] = useState(false)
   const [newModalOpen, setNewModalOpen] = useState(false)
+  const [shareModalOpen, setShareModalOpen] = useState(false)
   const [classFilter, setClassFilter] = useState<'ALL' | BaseClassId>('ALL')
   const [tagFilter, setTagFilter] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -101,6 +105,21 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
     if (count > 0) {
       pushToast(`已還原 ${count} 個內建流派`, 'ok')
       setOpen(false)
+    }
+  }
+
+  const handleCopyShareCode = async (target: BuildGuide) => {
+    try {
+      const code = await encodeBuildShareCode(target)
+      const ok = await copyText(code)
+      if (ok) {
+        pushToast(`已複製「${target.shortTitle}」分享碼（POE2BH:...）`, 'ok')
+        setMsg({ kind: 'ok', text: `已複製「${target.shortTitle}」單行分享碼（共 ${code.length} 字元）` })
+      } else {
+        setMsg({ kind: 'err', text: '無法寫入剪貼簿，請改用匯出 JSON 檔案。' })
+      }
+    } catch {
+      setMsg({ kind: 'err', text: '分享碼產生失敗，請重試。' })
     }
   }
 
@@ -252,6 +271,17 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
                   </button>
                   <button
                     type="button"
+                    onClick={() => {
+                      setOpen(false)
+                      setShareModalOpen(true)
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-ice/50 bg-ice/12 px-2.5 py-1 text-[11px] font-bold text-ice"
+                  >
+                    <ClipboardPaste className="h-3 w-3" />
+                    貼上分享碼
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => fileRef.current?.click()}
                     className="inline-flex items-center gap-1 rounded-lg border border-gas/50 bg-gas/12 px-2.5 py-1 text-[11px] font-bold text-gas"
                   >
@@ -400,8 +430,17 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
                               </div>
                             </button>
 
-                            {/* 操作鈕群：複製、自訂改名／匯出、統一刪除（內建與自訂皆支援） */}
+                            {/* 操作鈕群：分享碼、複製、自訂改名／匯出、統一刪除（內建與自訂皆支援） */}
                             <div className="flex shrink-0 items-center gap-0.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyShareCode(item)}
+                                title="複製單行分享碼（POE2BH:...）"
+                                aria-label={`複製 ${item.shortTitle} 分享碼`}
+                                className="rounded p-1 text-dim hover:bg-ice/15 hover:text-ice"
+                              >
+                                <Share2 className="h-3.5 w-3.5" />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleDuplicate(item)}
@@ -460,25 +499,49 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
               </>
             )}
 
-            {/* 底部：匯入自訂流派 JSON / 匯出目前流派 JSON */}
-            <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-line pt-2.5">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1 rounded-lg border border-gas/50 bg-gas/12 px-2 py-1.5 text-[11px] font-bold text-gas hover:bg-gas hover:text-ink"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                匯入流派 JSON
-              </button>
-              <button
-                type="button"
-                disabled={!activeBuild}
-                onClick={() => activeBuild && handleExportBuild(activeBuild)}
-                className="inline-flex items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink disabled:opacity-40"
-              >
-                <Download className="h-3.5 w-3.5" />
-                匯出目前 JSON
-              </button>
+            {/* 底部：分享碼匯入／複製 ＋ JSON 匯入／匯出 */}
+            <div className="mt-2.5 space-y-1.5 border-t border-line pt-2.5">
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    setShareModalOpen(true)
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-ice/50 bg-ice/12 px-2 py-1.5 text-[11px] font-bold text-ice hover:bg-ice hover:text-ink"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  匯入分享碼
+                </button>
+                <button
+                  type="button"
+                  disabled={!activeBuild}
+                  onClick={() => activeBuild && handleCopyShareCode(activeBuild)}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-ice/40 bg-ink px-2 py-1.5 text-[11px] font-bold text-ice hover:border-ice hover:bg-ice/15 disabled:opacity-40"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  複製目前分享碼
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-gas/50 bg-gas/12 px-2 py-1.5 text-[11px] font-bold text-gas hover:bg-gas hover:text-ink"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  匯入流派 JSON
+                </button>
+                <button
+                  type="button"
+                  disabled={!activeBuild}
+                  onClick={() => activeBuild && handleExportBuild(activeBuild)}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  匯出目前 JSON
+                </button>
+              </div>
             </div>
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImportFile} className="hidden" />
 
@@ -500,6 +563,12 @@ export function BuildSwitcher({ sidebar = false, onRequestDeleteBuild, onOpenBui
         open={newModalOpen}
         onClose={() => setNewModalOpen(false)}
         onCreated={(createdId) => onOpenBuild?.(createdId)}
+      />
+
+      <ShareCodeModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        onImported={(importedId) => onOpenBuild?.(importedId)}
       />
     </>
   )

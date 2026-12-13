@@ -50,6 +50,7 @@ export type BuildScopedField =
   | 'quest-flow-checks'
   | 'skill-stage-id'
   | 'asc-allocated-ids'
+  | 'trial-checks'
 
 export function buildStorageKey(buildId: string, field: BuildScopedField): string {
   return `${platformConfig.storagePrefix}:build:${buildId}:${field}`

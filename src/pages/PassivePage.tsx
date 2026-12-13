@@ -1,26 +1,33 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   Check,
   Compass,
+  CopyPlus,
   Crown,
   ExternalLink,
   Link2,
+  LocateFixed,
   MapPin,
   Minus,
+  Paintbrush,
   Pencil,
   Plus,
+  RotateCcw,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
+  Undo2,
   X,
 } from 'lucide-react'
 import { useBuild, useBuildState } from '../context/BuildContext'
 import { useGlobalState } from '../context/StoreContext'
+import { useToast } from '../context/ToastContext'
 import { interpolateAttributes, interpolatePoints } from '../data/shared/siteConfig'
-import type { AscendancyTreeBranch, AttributeEstimate, PassiveStage, TreeLink } from '../types/build'
+import type { AscendancyTreeBranch, AttributeEstimate, PassiveStage, TreeLink, WeaponSetId } from '../types/build'
 import { AscendancySvgTree, levelToAscPoints } from '../components/passive/AscendancySvgTree'
 import { InteractiveSvgTree } from '../components/passive/InteractiveSvgTree'
-import type { TreeLangMode, WeaponSetFilter } from '../components/passive/InteractiveSvgTree'
+import type { TreeLangMode, TreeStatsSnapshot, WeaponSetFilter } from '../components/passive/InteractiveSvgTree'
 import { CustomImageTree } from '../components/passive/CustomImageTree'
 import { EditModeBanner } from '../components/EditModeBanner'
 import { Badge, Card } from '../components/ui/Card'
@@ -32,7 +39,8 @@ import { accentStyles, cx } from '../lib/styles'
 type TreeViewMode = 'svg' | 'ascendancy' | 'custom'
 
 export function PassivePage() {
-  const { build } = useBuild()
+  const { build, isCustomBuild, duplicateBuild } = useBuild()
+  const { pushToast } = useToast()
   const tree = build.passiveTree
   const ascBranches = tree.ascendancyTrees ?? []
   const defaultBranchId = ascBranches.find((b) => b.recommended)?.id ?? ascBranches[0]?.id ?? ''
@@ -45,6 +53,22 @@ export function PassivePage() {
   const [treeLang, setTreeLang] = useGlobalState<TreeLangMode>('passiveTreeLang', 'both')
   const [manualAscPoints, setManualAscPoints] = useState<number | null>(null)
   const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false)
+  const [activeBrush, setActiveBrush] = useState<WeaponSetId>('shared')
+  const [customizeMode, setCustomizeMode] = useState(false)
+  const [actionSignal, setActionSignal] = useState<{ type: 'undo' | 'clear' | 'focus-start'; nonce: number } | null>(null)
+  const [treeStats, setTreeStats] = useState<TreeStatsSnapshot>({
+    allocatedCount: 0,
+    sharedCount: 0,
+    set1Count: 0,
+    set2Count: 0,
+    canUndo: false,
+  })
+
+  const effectiveCustomizeMode = isCustomBuild && customizeMode
+
+  const sendAction = useCallback((type: 'undo' | 'clear' | 'focus-start') => {
+    setActionSignal({ type, nonce: Date.now() + Math.random() })
+  }, [])
 
   const viewMode: TreeViewMode =
     storedViewMode === 'custom' ? 'custom' : storedViewMode === 'ascendancy' ? 'ascendancy' : 'svg'
@@ -76,8 +100,11 @@ export function PassivePage() {
   }, [level, tree.quickLevels, tree.stages])
 
   const hasWeaponSets = useMemo(
-    () => tree.nodes.some((n) => n.weaponSet === 'set1' || n.weaponSet === 'set2'),
-    [tree.nodes],
+    () =>
+      treeStats.set1Count > 0 ||
+      treeStats.set2Count > 0 ||
+      tree.nodes.some((n) => n.weaponSet === 'set1' || n.weaponSet === 'set2'),
+    [tree.nodes, treeStats.set1Count, treeStats.set2Count],
   )
 
   const pct = ((level - 1) / (85 - 1)) * 100
@@ -85,7 +112,7 @@ export function PassivePage() {
 
   return (
     <div id="interactive-tree" className="space-y-3">
-      <EditModeBanner hint="可直接在星盤新增／拖曳／連線節點、切換雙武器組，或點擊昇華星盤配 8 點" />
+      <EditModeBanner hint="預設即為純點擊自動尋路配點模式；如需拖曳微調或吸附新增節點，請於右側開啟「自訂節點／吸附微調模式」" />
       {/* 雙行整合控制列（第 1 行：等級滑桿＋5 階段快選；第 2 行：主天賦／昇華／圖釘 ＋ 武器組濾鏡 ＋ ⚙️校準／書籤） */}
       <div className="space-y-2 rounded-xl border border-gold/30 bg-panel p-2.5 sm:p-3">
         {/* 第 1 行：角色等級滑桿 ＋ 預估點數 ＋ 快選 */}
@@ -267,8 +294,12 @@ export function PassivePage() {
               level={level}
               onJumpLevel={setLevel}
               weaponFilter={weaponFilter}
+              activeBrush={activeBrush}
+              customizeMode={effectiveCustomizeMode}
               showAdvancedTools={toolsDrawerOpen}
               lang={treeLang}
+              actionSignal={actionSignal}
+              onStatsChange={setTreeStats}
             />
           ) : viewMode === 'ascendancy' ? (
             <AscendancySvgTree
@@ -287,6 +318,168 @@ export function PassivePage() {
         </div>
 
         <aside className="min-w-0 space-y-2.5 lg:sticky lg:top-14">
+          {/* 配點與武器組筆刷控制卡（主天賦視圖專用） */}
+          {viewMode === 'svg' && (
+            <div className="space-y-2.5 rounded-xl border border-gold/30 bg-panel p-3 shadow-[var(--ui-card-shadow)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gold">
+                  <Paintbrush className="h-3.5 w-3.5" />
+                  配點與武器組筆刷
+                </span>
+                <span className="rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-bone">
+                  已點 {treeStats.allocatedCount} 點
+                </span>
+              </div>
+
+              {!isCustomBuild && (
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-gold/35 bg-gold/10 px-2.5 py-2 text-[11px]">
+                  <span className="leading-snug text-bone/90">內建流派唯讀防誤改，複製後即可點擊自由配點。</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cloned = duplicateBuild(build)
+                      pushToast(`已複製為「${cloned.shortTitle}」，可直接點擊天賦配點！`, 'ok')
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md bg-gold px-2 py-1 text-[11px] font-black text-ink hover:opacity-90"
+                  >
+                    <CopyPlus className="h-3 w-3" />
+                    複製自訂
+                  </button>
+                </div>
+              )}
+
+              {/* 三色武器組筆刷選擇 */}
+              <div role="group" aria-label="配點武器組筆刷" className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    {
+                      id: 'shared' as const,
+                      label: '共用',
+                      sub: '金線',
+                      count: treeStats.sharedCount,
+                      activeCls: 'border-[#fbbf24] bg-[#fbbf24]/18 text-[#fbbf24]',
+                      dot: '#fbbf24',
+                    },
+                    {
+                      id: 'set1' as const,
+                      label: '武器組 I',
+                      sub: '紅線',
+                      count: treeStats.set1Count,
+                      activeCls: 'border-[#f87171] bg-[#f87171]/18 text-[#f87171]',
+                      dot: '#f87171',
+                    },
+                    {
+                      id: 'set2' as const,
+                      label: '武器組 II',
+                      sub: '綠線',
+                      count: treeStats.set2Count,
+                      activeCls: 'border-[#4ade80] bg-[#4ade80]/18 text-[#4ade80]',
+                      dot: '#4ade80',
+                    },
+                  ] as const
+                ).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setActiveBrush(b.id)}
+                    aria-pressed={activeBrush === b.id}
+                    className={cx(
+                      'flex flex-col items-start rounded-lg border px-2 py-1.5 text-left transition',
+                      activeBrush === b.id ? b.activeCls : 'border-line bg-ink/60 text-mute hover:border-gold/45 hover:text-bone',
+                    )}
+                  >
+                    <span className="flex w-full items-center justify-between gap-1 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: b.dot }} />
+                        {b.label}
+                      </span>
+                      <span className="font-mono text-[10px] opacity-80">{b.count}</span>
+                    </span>
+                    <span className="text-[9px] opacity-75">{b.sub}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] leading-snug text-dim">
+                點擊任一節點即以選中筆刷自動尋路配點；基石與珠寶槽固定為共用點數。
+              </p>
+
+              {/* 操作按鈕列：撤銷 / 清空重置 / 聚焦起點 */}
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2">
+                {isCustomBuild && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={!treeStats.canUndo}
+                      onClick={() => sendAction('undo')}
+                      className="inline-flex items-center gap-1 rounded-md border border-line bg-ink px-2 py-1 text-[11px] font-semibold text-bone transition hover:border-gold/50 hover:text-gold disabled:opacity-35"
+                    >
+                      <Undo2 className="h-3 w-3" />
+                      撤銷
+                    </button>
+                    <ConfirmButton
+                      label="清空重置"
+                      confirmText="清空全部已點天賦？"
+                      confirmLabel="清空"
+                      icon={<RotateCcw className="h-3 w-3" />}
+                      onConfirm={() => sendAction('clear')}
+                    />
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => sendAction('focus-start')}
+                  className="ml-auto inline-flex items-center gap-1 rounded-md border border-line bg-ink px-2 py-1 text-[11px] font-semibold text-mute transition hover:border-gold/50 hover:text-gold"
+                >
+                  <LocateFixed className="h-3 w-3" />
+                  聚焦起點
+                </button>
+              </div>
+
+              {/* 進階：自訂節點／吸附微調模式開關（預設關閉防誤拖） */}
+              {isCustomBuild && (
+                <div className="border-t border-line/70 pt-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={effectiveCustomizeMode}
+                    onClick={() => setCustomizeMode((v) => !v)}
+                    className={cx(
+                      'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition',
+                      effectiveCustomizeMode
+                        ? 'border-fire/60 bg-fire/12 text-fire'
+                        : 'border-line bg-ink/50 text-mute hover:border-gold/45 hover:text-bone',
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                        <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                        <span>自訂節點／吸附微調模式</span>
+                      </div>
+                      <p className="mt-0.5 text-[10px] leading-snug opacity-80">
+                        {effectiveCustomizeMode
+                          ? '已開啟：可插點吸附連線、拖曳微調座標或手動連線'
+                          : '預設關閉鎖定座標，避免配點時誤拖節點'}
+                      </p>
+                    </div>
+                    <span
+                      className={cx(
+                        'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition',
+                        effectiveCustomizeMode ? 'bg-fire' : 'bg-line',
+                      )}
+                    >
+                      <span
+                        className={cx(
+                          'inline-block h-3.5 w-3.5 rounded-full bg-ink transition-transform',
+                          effectiveCustomizeMode ? 'translate-x-4.5' : 'translate-x-1',
+                        )}
+                      />
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 精簡單行三色屬性配比條 */}
           <CompactAttributeBar level={level} estAttrs={estAttrs} />
 

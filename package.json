@@ -1,7 +1,7 @@
 {
   "name": "poe2-build-hub",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "Path of Exile 2 1.0 multi-class interactive build cheat sheet and offline desktop companion app",
   "author": "Allenyuu",

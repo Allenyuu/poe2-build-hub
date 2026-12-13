@@ -6,6 +6,7 @@ import {
   ArrowUp,
   Calculator,
   Check,
+  ClipboardPaste,
   ExternalLink,
   Eye,
   EyeOff,
@@ -15,6 +16,7 @@ import {
   Plus,
   RotateCcw,
   Settings2,
+  Share2,
   Shield,
   Sparkles,
   Star,
@@ -26,10 +28,12 @@ import { useBuild } from '../context/BuildContext'
 import { useGlobalState } from '../context/StoreContext'
 import { useToast } from '../context/ToastContext'
 import { baseClasses } from '../data/shared/classes'
-import { openExternalUrl, uid } from '../lib/browser'
+import { copyText, openExternalUrl, uid } from '../lib/browser'
+import { encodeBuildShareCode } from '../lib/shareCode'
 import { cx } from '../lib/styles'
 import type { BaseClassId, BuildGuide } from '../types/build'
 import { NewBuildModal } from '../components/NewBuildModal'
+import { ShareCodeModal } from '../components/ShareCodeModal'
 import type { ToolsSectionId } from '../components/CommandPalette'
 
 export type HomeWidgetId = 'resume' | 'quick-tools' | 'builds' | 'quick-links' | 'scratchpad'
@@ -82,6 +86,7 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
 
   const [customizing, setCustomizing] = useState(false)
   const [newModalOpen, setNewModalOpen] = useState(false)
+  const [shareModalOpen, setShareModalOpen] = useState(false)
   const [classFilter, setClassFilter] = useState<'ALL' | BaseClassId>('ALL')
   const [pinnedOnly, setPinnedOnly] = useState(false)
   const [newLinkLabel, setNewLinkLabel] = useState('')
@@ -191,6 +196,20 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
     const count = restoreAllBuiltInBuilds()
     if (count > 0) {
       pushToast(`已還原全部 ${count} 個內建流派！`, 'ok')
+    }
+  }
+
+  const handleCopyShareCode = async (target: BuildGuide) => {
+    try {
+      const code = await encodeBuildShareCode(target)
+      const ok = await copyText(code)
+      if (ok) {
+        pushToast(`已複製「${target.shortTitle}」分享碼（POE2BH:...，共 ${code.length} 字元）`, 'ok')
+      } else {
+        pushToast('無法寫入剪貼簿，請改用匯出 JSON 檔案。', 'warn')
+      }
+    } catch {
+      pushToast('產生分享碼失敗，請重試。', 'warn')
     }
   }
 
@@ -386,6 +405,14 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
                       </button>
                       <button
                         type="button"
+                        onClick={() => setShareModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-ice/50 bg-ice/12 px-3 py-1.5 text-xs font-bold text-ice hover:bg-ice hover:text-ink"
+                      >
+                        <ClipboardPaste className="h-3.5 w-3.5" />
+                        貼上分享碼
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => fileRef.current?.click()}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink px-3 py-1.5 text-xs font-semibold text-bone hover:border-gold/50 hover:text-gold"
                       >
@@ -489,6 +516,14 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
                     </button>
                     <button
                       type="button"
+                      onClick={() => setShareModalOpen(true)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-ice/45 bg-ice/10 px-2.5 py-1 text-xs font-bold text-ice hover:bg-ice hover:text-ink"
+                    >
+                      <ClipboardPaste className="h-3.5 w-3.5" />
+                      貼上分享碼
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => fileRef.current?.click()}
                       className="inline-flex items-center gap-1 rounded-lg border border-line bg-ink px-2.5 py-1 text-xs font-semibold text-mute hover:border-gold/50 hover:text-bone"
                     >
@@ -548,6 +583,14 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
                       >
                         <Plus className="h-3.5 w-3.5" />
                         ＋ 新增自訂流派
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShareModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-ice/55 bg-ice/12 px-3.5 py-2 text-xs font-bold text-ice transition hover:bg-ice hover:text-ink"
+                      >
+                        <ClipboardPaste className="h-3.5 w-3.5" />
+                        貼上分享碼
                       </button>
                       <button
                         type="button"
@@ -613,6 +656,15 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
                                   </div>
                                 </button>
                                 <div className="flex shrink-0 items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyShareCode(item)}
+                                    title="複製單行分享碼（POE2BH:...）"
+                                    aria-label={`複製 ${item.shortTitle} 分享碼`}
+                                    className="rounded p-1 text-dim transition hover:bg-ice/15 hover:text-ice"
+                                  >
+                                    <Share2 className="h-3.5 w-3.5" />
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() => togglePinBuild(item.id)}
@@ -789,6 +841,12 @@ export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: Home
         open={newModalOpen}
         onClose={() => setNewModalOpen(false)}
         onCreated={(createdId) => onOpenBuild(createdId)}
+      />
+
+      <ShareCodeModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        onImported={(importedId) => onOpenBuild(importedId)}
       />
     </div>
   )

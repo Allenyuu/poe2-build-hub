@@ -16,13 +16,16 @@ import {
   X,
 } from 'lucide-react'
 import { useBuild, useBuildState } from '../../context/BuildContext'
+import { useGlobalState } from '../../context/StoreContext'
 import { useSearch } from '../../context/SearchContext'
+import { useToast } from '../../context/ToastContext'
 import type { AscendancyTreeBranch, AscendancyTreeNode, NotableGlyph } from '../../types/build'
 import type { TreeLangMode } from './InteractiveSvgTree'
 import { Badge } from '../ui/Card'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { HL, Rich } from '../ui/Highlight'
 import { copyText } from '../../lib/browser'
+import { buildAdjacency, findPrunedNodesOnRemove, findShortestAllocationPath } from '../../lib/passiveGraph'
 import { accentStyles, cx } from '../../lib/styles'
 
 const MIN_ZOOM = 0.75
@@ -102,6 +105,8 @@ export function AscendancySvgTree({
 }: Props) {
   const { build, editMode, updateActiveBuild } = useBuild()
   const { active: searchActive, matches } = useSearch()
+  const { pushToast } = useToast()
+  const [dismissHint, setDismissHint] = useGlobalState<boolean>('dismissTreeHint', false)
   const branches = build.passiveTree.ascendancyTrees ?? []
 
   const branch: AscendancyTreeBranch | undefined = useMemo(
@@ -222,6 +227,8 @@ export function AscendancySvgTree({
   }, [branch, coordOverrides])
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
+  const adjMap = useMemo(() => buildAdjacency(nodes), [nodes])
+  const startNodeId = useMemo(() => nodes.find((n) => n.kind === 'start')?.id ?? '', [nodes])
 
   const edges = useMemo<AscEdge[]>(() => {
     const seen = new Set<string>()
@@ -351,7 +358,6 @@ export function AscendancySvgTree({
       originY: pan.y,
       moved: false,
     }
-    e.currentTarget.setPointerCapture(e.pointerId)
   }
 
   const handleSvgPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -388,7 +394,14 @@ export function AscendancySvgTree({
     if (!rect.width || !rect.height) return
     const dxScreen = e.clientX - d.startX
     const dyScreen = e.clientY - d.startY
-    if (Math.abs(dxScreen) > 4 || Math.abs(dyScreen) > 4) d.moved = true
+    if (!d.moved && (Math.abs(dxScreen) > 4 || Math.abs(dyScreen) > 4)) {
+      d.moved = true
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        /* ignore */
+      }
+    }
     if (!d.moved) return
     setPan({
       x: d.originX + dxScreen * (VIEW_W / rect.width),
@@ -411,8 +424,9 @@ export function AscendancySvgTree({
     }
   }
 
+  // 昇華畫布預設鎖定座標禁止誤拖；僅明確開啟「座標校準」時才允許拖曳節點位置
   const handleNodePointerDown = (e: ReactPointerEvent<SVGGElement>, node: AscendancyTreeNode) => {
-    if (!calibrating && !editMode) return
+    if (!calibrating) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
     e.stopPropagation()
     nodeDragRef.current = { nodeId: node.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false }
@@ -427,6 +441,20 @@ export function AscendancySvgTree({
       .slice(0, 8)
       .map((n) => n.id)
   }, [isCustomAllocated, customAllocatedIds, nodes, ascPoints])
+
+  const allocatedSetWithStart = useMemo(() => {
+    const s = new Set<string>(activeAllocatedIds)
+    if (startNodeId) s.add(startNodeId)
+    return s
+  }, [activeAllocatedIds, startNodeId])
+
+  // Hover 預覽自動前置連通路徑
+  const hoverPathIds = useMemo<string[]>(() => {
+    if (calibrating || !hoveredId || hoveredId === startNodeId) return []
+    if (allocatedSetWithStart.has(hoveredId)) return []
+    return findShortestAllocationPath(adjMap, allocatedSetWithStart, startNodeId, hoveredId) ?? []
+  }, [adjMap, allocatedSetWithStart, calibrating, hoveredId, startNodeId])
+  const hoverPathSet = useMemo(() => new Set(hoverPathIds), [hoverPathIds])
 
   const allocatedOrderMap = useMemo(() => {
     const m = new Map<string, number>()
@@ -444,6 +472,7 @@ export function AscendancySvgTree({
   const clearBranchAllocated = () => {
     setLimitNotice(null)
     setBranchAllocated([])
+    pushToast(`已清空「${branch.name}」昇華配點`, 'info')
   }
 
   const handleSelectPresetPoints = (pts: number) => {
@@ -464,22 +493,36 @@ export function AscendancySvgTree({
       return
     }
     setSelectedId(node.id)
-    if (node.kind === 'start') return
+    if (calibrating || node.kind === 'start') return
     setLimitNotice(null)
 
     const current = [...activeAllocatedIds]
     const existingIdx = current.indexOf(node.id)
     if (existingIdx >= 0) {
-      current.splice(existingIdx, 1)
-      setBranchAllocated(current)
+      // 取消節點時自動連同失去連通性的下游大點一併取消
+      const toRemove = new Set(findPrunedNodesOnRemove(adjMap, allocatedSetWithStart, startNodeId, node.id))
+      const next = current.filter((id) => !toRemove.has(id))
+      setBranchAllocated(next)
+      if (toRemove.size > 1) {
+        pushToast(`已取消「${node.name}」及相依下游節點（共 -${toRemove.size} 點）`, 'info')
+      }
       return
     }
-    if (current.length >= 8) {
-      setLimitNotice('已達 8 點上限（4 次試煉 × 2 點），請先點擊取消其他已點節點。')
+
+    // BFS 找出自動連通前置小點＋目標大點的路徑
+    const path = findShortestAllocationPath(adjMap, allocatedSetWithStart, startNodeId, node.id) ?? [node.id]
+    if (current.length + path.length > 8) {
+      const msg = `點亮「${node.name}」需 ${path.length} 點，將超過 8 點上限（目前已用 ${current.length}/8 點），請先取消其他節點。`
+      setLimitNotice(msg)
+      pushToast(msg, 'warn')
       return
     }
-    current.push(node.id)
-    setBranchAllocated(current)
+
+    const next = [...current, ...path]
+    setBranchAllocated(next)
+    if (path.length > 1) {
+      pushToast(`已連同前置自動點亮「${node.name}」（+${path.length} 點，累計 ${next.length}/8）`, 'ok')
+    }
   }
 
   const exportedJson = JSON.stringify(
@@ -774,6 +817,27 @@ export function AscendancySvgTree({
             </div>
           )}
 
+          {hoverPathIds.length > 0 && hoveredId && (
+            <div className="pointer-events-none absolute right-3 top-3 z-20 rounded-md border border-ice/60 bg-[#0b1320]/95 px-2.5 py-1 text-[11px] font-bold text-ice shadow-lg">
+              點擊連同前置點亮 <strong className="font-mono text-[#fbbf24]">+{hoverPathIds.length} 點</strong>（累計{' '}
+              {effectivePoints + hoverPathIds.length}/8）
+            </div>
+          )}
+
+          {!dismissHint && (
+            <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0b0e15]/88 px-2.5 py-1 text-[10px] text-[#cbd5e1] backdrop-blur-sm">
+              <span>左鍵點擊直接配點（自動連通前置，上限 8 點）｜滾輪縮放｜拖曳移動視角</span>
+              <button
+                type="button"
+                onClick={() => setDismissHint(true)}
+                aria-label="關閉操作提示"
+                className="rounded-full p-0.5 text-[#94a3b8] hover:text-white"
+              >
+                <X className="h-2.5 w-2.5" />
+              </button>
+            </div>
+          )}
+
           {activeBg && (
             <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5 rounded-md border border-line/80 bg-ink/82 px-2 py-1 text-[10px] text-mute">
               <ImagePlus className="h-3 w-3 text-gold" />
@@ -900,6 +964,7 @@ export function AscendancySvgTree({
                 {nodes.map((n) => {
                   const allocOrder = allocatedOrderMap.get(n.id)
                   const unlocked = n.kind === 'start' || allocOrder !== undefined
+                  const isPreview = !unlocked && hoverPathSet.has(n.id)
                   const isNext = !unlocked && !isCustomAllocated && n.pointOrder <= ascPoints + 2
                   const trialNum = allocOrder !== undefined ? Math.ceil(allocOrder / 2) : n.trialUnlock
                   const trialBadgeText = trialNum === 1 ? '1st' : trialNum === 2 ? '2nd' : trialNum === 3 ? '3rd' : trialNum === 4 ? '4th' : ''
@@ -913,7 +978,7 @@ export function AscendancySvgTree({
                     <g
                       key={n.id}
                       transform={`translate(${n.x}, ${n.y})`}
-                      className={calibrating || editMode ? 'cursor-move' : 'cursor-pointer'}
+                      className={calibrating ? 'cursor-move' : 'cursor-pointer'}
                       onPointerDown={(e) => handleNodePointerDown(e, n)}
                       onClick={(e) => {
                         e.stopPropagation()
@@ -925,12 +990,14 @@ export function AscendancySvgTree({
                       <title>{`${n.name}${n.en ? ` (${n.en})` : ''} · ${n.trialUnlock ? `第 ${n.trialUnlock} 次試煉（${n.pointOrder}/8 點）` : '起點'}`}</title>
                       <circle r={radius + 9} fill="transparent" />
 
-                      {isNext && (
+                      {(isNext || isPreview) && (
                         <circle
                           r={radius + 8}
-                          fill="none"
+                          fill={isPreview ? '#38bdf8' : 'none'}
+                          fillOpacity={isPreview ? 0.16 : 0}
                           stroke={build.theme.ice}
                           strokeWidth="2.4"
+                          strokeDasharray={isPreview ? '5 3' : undefined}
                           className="poe-breathe"
                         />
                       )}

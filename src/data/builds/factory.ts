@@ -1,6 +1,7 @@
 import type { Accent, BaseClassId, BuildGuide, BuildTheme, WeaponBaseId } from '../../types/build'
 import { ASCENDANCIES_BY_CLASS, COMMON_CHARM_PRESETS } from '../shared/ascendanciesCatalog'
 import { baseClasses } from '../shared/classes'
+import { buildMergedSkeletonNodes } from '../shared/passiveTreeSkeleton'
 
 export interface ThemePreset {
   id: string
@@ -84,6 +85,7 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
   const tags = input.tags.length > 0 ? input.tags : [cls.name, '自訂流派']
   const accents: Accent[] = ['gold', 'ice', 'gas', 'fire']
   const weaponType = DEFAULT_WEAPON_BY_CLASS[input.baseClass] ?? 'crossbow'
+  const skeleton = buildMergedSkeletonNodes(input.baseClass, [])
 
   return {
     id: makeCustomId(input.baseClass),
@@ -208,38 +210,17 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
     },
 
     passiveTree: {
-      tip: '開啟「編輯模式」即可直接在星盤上點擊新增節點、拉線、切換雙武器組與調整解鎖等級。',
+      tip: '直接左鍵點選任一節點即可自動尋路配點；若需微調座標或插點吸附，請開啟右側「自訂節點／吸附微調模式」。',
       startNote: `${cls.name}起點（${cls.attrs}）`,
       config: {
-        defaultImage: input.baseClass === 'mercenary' ? './images/mercenary-tree.png' : null,
-        viewWidth: 1000,
-        viewHeight: 1000,
-        initialZoom: 1,
-        initialPan: { x: 0, y: 0 },
+        defaultImage: null,
+        viewWidth: skeleton.viewWidth,
+        viewHeight: skeleton.viewHeight,
+        initialZoom: skeleton.initialZoom,
+        initialPan: skeleton.initialPan,
       },
-      zones: [
-        { id: 'z-start', label: `${cls.name}起點（${cls.attrs}）`, sub: `${cls.en} Start`, x: 500, y: 90, accent: 'gold' },
-      ],
-      nodes: [
-        {
-          id: 'n-start',
-          name: `${cls.name}起點`,
-          en: `${cls.en} Start`,
-          x: 500,
-          y: 160,
-          kind: 'start',
-          accent: 'gold',
-          unlockLevel: 1,
-          stepOrder: 0,
-          stageId: 'ps-1',
-          connections: [],
-          effect: `${cls.name}起始節點（${cls.attrs}）。`,
-          reason: '開啟編輯模式後，可點選「新增節點」自動從此處向外拉出你的專屬路線。',
-          labelPos: 'top',
-          weaponSet: 'shared',
-          allocated: true,
-        },
-      ],
+      zones: skeleton.zones,
+      nodes: skeleton.nodes,
       stages: [
         {
           id: 'ps-1',
@@ -247,7 +228,7 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
           range: 'Lv 1～30',
           title: '前期核心輸出與過路',
           accent: 'gold',
-          steps: [{ text: '優先拿起點周邊核心增傷與手感大點。' }],
+          steps: [{ text: '從職業起點直接點擊周圍核心增傷與手感大點，系統會自動連通最短路徑。' }],
         },
         {
           id: 'ps-2',
@@ -255,7 +236,7 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
           range: 'Lv 31～65',
           title: '中期防禦與雙武器專精',
           accent: 'ice',
-          steps: [{ text: '補齊主要防禦層、珠寶槽與武器組專精。' }],
+          steps: [{ text: '補齊主要防禦層、珠寶槽，並使用右側武器組筆刷塗上 Set I／Set II 專精點。' }],
         },
         {
           id: 'ps-3',
@@ -263,7 +244,7 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
           range: 'Lv 66～85',
           title: '異界終局成型',
           accent: 'gas',
-          steps: [{ text: '依裝備詞綴補強暴擊／異常／範圍與生存大點。' }],
+          steps: [{ text: '依裝備詞綴補強外圈基石、暴擊／異常／範圍與生存大點。' }],
         },
       ],
       quickLevels: [
@@ -274,7 +255,7 @@ export function createBlankCustomBuild(input: NewCustomBuildInput): BuildGuide {
         { level: 80, label: '終局', short: 'Lv 80+', stageId: 'ps-3' },
       ],
       stageJumpLevels: { 'ps-1': 15, 'ps-2': 50, 'ps-3': 80 },
-      defaultSelectedNodeId: 'n-start',
+      defaultSelectedNodeId: skeleton.startNodeId,
       attributes: [
         { id: 'attr-str', name: '力量', en: 'Strength', share: 35, shareLabel: '約 35%', target: '滿足裝備需求', desc: '生命與力量裝備門檻', color: '#ef4444' },
         { id: 'attr-dex', name: '敏捷', en: 'Dexterity', share: 35, shareLabel: '約 35%', target: '滿足裝備需求', desc: '命中與敏捷寶石門檻', color: '#4ade80' },

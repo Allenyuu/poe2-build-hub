@@ -441,6 +441,10 @@ export interface PassiveTreeNode {
   weaponSet?: WeaponSetId
   /** 自訂規劃模式中是否啟用（未指定時預設視為 true，隨等級滑桿連動） */
   allocated?: boolean
+  /** 供天賦搜尋與分類比對之關鍵字標籤（中英文皆可） */
+  tags?: string[]
+  /** 所屬屬性方位區（int / dex_int / dex / str_dex / str / str_int） */
+  sector?: string
 }
 
 export type AscendancyNodeKind = 'start' | 'small' | 'notable'
