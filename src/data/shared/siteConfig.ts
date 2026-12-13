@@ -47,6 +47,8 @@ export type BuildScopedField =
   | 'asc-node-overrides'
   | 'weapon-set-filter'
   | 'anoint-notes'
+  | 'quest-flow-checks'
+  | 'skill-stage-id'
 
 export function buildStorageKey(buildId: string, field: BuildScopedField): string {
   return `${platformConfig.storagePrefix}:build:${buildId}:${field}`
@@ -71,8 +73,21 @@ export const searchSynonyms: string[][] = [
   ['試煉', 'trial', '昇華'],
   ['紫晶', 'amethyst'],
   ['精魂', 'spirit'],
-  ['手榴彈', 'grenade'],
-  ['十字弓', 'crossbow'],
+  ['手榴彈', '擲彈', 'grenade'],
+  ['十字弓', '戰弩', 'crossbow'],
+  ['永凍彈', '永凍弩箭', 'permafrost'],
+  ['破片彈', '分裂彈藥', 'fragmentation'],
+  ['爆炸矢', '爆炸箭矢', 'explosive shot'],
+  ['散射', '多重射擊', 'scattershot', 'multishot'],
+  ['冰川', '冰凍', 'glaciation', 'freeze'],
+  ['武術節奏', '疾速攻擊', 'martial tempo', 'rapid attacks'],
+  ['獨創', '冷卻時間恢復', 'ingenuity', 'cooldown recovery'],
+  ['火焰灌注', '火焰同調', 'fire infusion', 'fire attunement'],
+  ['原始武裝', '元素武裝', 'primal armament', 'elemental armament'],
+  ['集中效應', '集中範圍', 'concentrated effect', 'concentrated area'],
+  ['範圍擴大', 'magnified effect', 'magnified area'],
+  ['疾風之舞', '風魔舞者', 'wind dancer'],
+  ['殘暴', '野性殘暴', 'brutality'],
   ['屍爆', '狂熱者', 'zealous'],
   ['符文', 'rune'],
   ['陷阱', 'trap'],
@@ -83,6 +98,7 @@ export const searchSynonyms: string[][] = [
   ['魂核', 'soul core', '聖物', 'relic'],
   ['預兆', 'omen', '碑牌', 'tablet', '裂痕', 'breach'],
   ['武器組', 'weapon set', '雙武器'],
+  ['任務流程', '跑圖', '主線順序', 'quest'],
 ]
 
 export const tradeServers = {

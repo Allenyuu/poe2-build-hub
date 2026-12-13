@@ -267,11 +267,11 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         },
         {
           "id": "lv-01-2",
-          "text": "依序兌換：**破片彈** ➔ **爆炸手榴彈** ➔ **永凍彈**。"
+          "text": "依序兌換：**分裂彈藥** ➔ **爆炸擲彈** ➔ **永凍弩箭**。"
         },
         {
           "id": "lv-01-3",
-          "text": "輔助：破片彈連「雙管」；手榴彈連「散射」。"
+          "text": "輔助：分裂彈藥連「雙管」；爆炸擲彈連「多重射擊」。"
         },
         {
           "id": "lv-01-4",
@@ -288,7 +288,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-02-1",
-          "text": "補「高速彈（High Velocity）」前期打王用。"
+          "text": "補「高速彈藥（High Velocity Rounds）」前期打王用。"
         },
         {
           "id": "lv-02-2",
@@ -301,7 +301,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         },
         {
           "id": "lv-02-4",
-          "text": "永凍連「冰川」；破片連「殘暴／原始武裝」。"
+          "text": "永凍弩箭連「冰凍」；分裂彈藥連「野性殘暴／元素武裝」。"
         },
         {
           "id": "lv-02-5",
@@ -319,17 +319,17 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-03-1",
-          "text": "14 級第一時間換出 **毒氣手榴彈**。",
+          "text": "14 級（5 階技能石）第一時間換出 **毒氣擲彈**。",
           "tag": "core"
         },
         {
           "id": "lv-03-2",
-          "text": "毒氣手榴彈連「散射」＋ **腐蝕破甲**。",
+          "text": "毒氣擲彈連「多重射擊」＋ **腐蝕破甲**。",
           "tag": "core"
         },
         {
           "id": "lv-03-3",
-          "text": "選配「閃光手榴彈」控場保命。"
+          "text": "選配「閃光擲彈」控場保命。"
         },
         {
           "id": "lv-03-4",
@@ -352,16 +352,16 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       "items": [
         {
           "id": "lv-04-1",
-          "text": "換出 **爆炸矢** 遠距即時引爆毒雲。",
+          "text": "22 級（7 階技能石）換出 **爆炸箭矢** 遠距引爆毒雲。",
           "tag": "core"
         },
         {
           "id": "lv-04-2",
-          "text": "爆炸矢連「火焰灌注」；永凍補「武術節奏」。"
+          "text": "爆炸箭矢連「火焰同調」；永凍弩箭補「疾速攻擊」。"
         },
         {
           "id": "lv-04-3",
-          "text": "精魂夠時補開 **疾風之舞（Wind Dancer）**。"
+          "text": "精魂夠時補開 **風魔舞者（Wind Dancer）**。"
         }
       ]
     },
@@ -400,7 +400,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         },
         {
           "id": "lv-06-2",
-          "text": "優先幫「毒氣手榴彈」與「永凍彈」開 4 連。"
+          "text": "優先幫「毒氣擲彈」與「永凍弩箭」開 4 連。"
         },
         {
           "id": "lv-06-3",
@@ -439,7 +439,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
     "pr-a2-ancient-vows": "前期 30 級前若缺魔可先選「藥水魔力回復」；進異界後隨時可回祭壇免費切換為「護符充能」。",
     "pr-a3-silverfist": "必打！注意走位躲翻滾重砸，建議先用永凍彈控場再丟毒氣手榴彈。",
     "pr-a3-venom-crypts": "傭兵推薦優先選「元素異常門檻」（防異界被冰凍感電）或「魔力回復率」（手感更順）。",
-    "pr-a3-ignagduk": "必打！拿到後精魂足夠同時開「灰燼之捷＋疾風之舞（Wind Dancer）」。"
+    "pr-a3-ignagduk": "必打！拿到後精魂足夠同時開「灰燼之捷＋風魔舞者（Wind Dancer）」。"
   },
   "trialNotes": {
     "trial-1": {
@@ -468,17 +468,19 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       {
         "id": "gem-permafrost",
         "category": "控場起手",
-        "name": "永凍彈",
+        "name": "永凍弩箭",
         "en": "Permafrost Bolts",
-        "unlock": "Lv 1+",
+        "alias": "社群常稱：永凍彈",
+        "unlock": "1 階 · Lv 1+",
         "tag": "ice",
         "icon": "snowflake",
         "supports": [
           {
             "options": [
               {
-                "name": "散射",
-                "en": "Scattershot",
+                "name": "多重射擊",
+                "en": "Multishot",
+                "alias": "舊稱：散射 / Scattershot",
                 "tag": "phys"
               }
             ]
@@ -486,8 +488,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           {
             "options": [
               {
-                "name": "冰川",
-                "en": "Glaciation",
+                "name": "冰凍",
+                "en": "Freeze",
+                "alias": "舊稱：冰川 / Glaciation",
                 "tag": "ice"
               }
             ]
@@ -495,8 +498,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           {
             "options": [
               {
-                "name": "武術節奏",
-                "en": "Martial Tempo",
+                "name": "疾速攻擊",
+                "en": "Rapid Attacks",
+                "alias": "舊稱：武術節奏 / Martial Tempo",
                 "tag": "utility"
               }
             ]
@@ -509,22 +513,25 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       {
         "id": "gem-fragmentation",
         "category": "群怪清場",
-        "name": "破片彈",
+        "name": "分裂彈藥",
         "en": "Fragmentation Rounds",
-        "unlock": "Lv 1+",
+        "alias": "社群常稱：破片彈",
+        "unlock": "1 階 · Lv 1+",
         "tag": "phys",
         "icon": "crosshair",
         "supports": [
           {
             "options": [
               {
-                "name": "原始武裝",
-                "en": "Primal Armament",
+                "name": "元素武裝",
+                "en": "Elemental Armament",
+                "alias": "舊稱：原始武裝 / Primal Armament",
                 "tag": "fire"
               },
               {
-                "name": "殘暴",
+                "name": "野性殘暴",
                 "en": "Brutality",
+                "alias": "舊稱：殘暴",
                 "tag": "phys"
               }
             ]
@@ -533,7 +540,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
             "options": [
               {
                 "name": "範圍擴大",
-                "en": "Magnified Effect",
+                "en": "Magnified Area",
+                "alias": "舊稱：Magnified Effect",
                 "tag": "utility"
               }
             ]
@@ -548,24 +556,26 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
             ]
           }
         ],
-        "usage": "擊碎被永凍彈凍結的目標造成高額物理範圍爆發（若裝備帶大量元素點傷則選**原始武裝**，純物理選**殘暴**）。",
+        "usage": "擊碎被永凍弩箭凍結的目標造成高額物理範圍爆發（帶元素點傷選**元素武裝**，純物理選**野性殘暴**）。",
         "weaponSet": "set1",
         "weaponSetNote": "自動切換至 Set I（紅線：高裝填＋弩矢飛行速度組）"
       },
       {
         "id": "gem-gas-grenade",
         "category": "核心秒王",
-        "name": "毒氣手榴彈",
+        "name": "毒氣擲彈",
         "en": "Gas Grenade",
-        "unlock": "Lv 14+",
+        "alias": "社群常稱：毒氣手榴彈",
+        "unlock": "5 階 · Lv 14+",
         "tag": "gas",
         "icon": "bomb",
         "supports": [
           {
             "options": [
               {
-                "name": "散射",
-                "en": "Scattershot",
+                "name": "多重射擊",
+                "en": "Multishot",
+                "alias": "舊稱：散射 / Scattershot",
                 "tag": "phys"
               }
             ]
@@ -588,7 +598,8 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
               },
               {
                 "name": "範圍擴大",
-                "en": "Magnified Effect",
+                "en": "Magnified Area",
+                "alias": "舊稱：Magnified Effect",
                 "tag": "utility"
               }
             ]
@@ -596,8 +607,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           {
             "options": [
               {
-                "name": "獨創",
-                "en": "Ingenuity",
+                "name": "冷卻時間恢復",
+                "en": "Cooldown Recovery",
+                "alias": "舊稱：獨創 / Ingenuity",
                 "tag": "utility"
               }
             ]
@@ -610,17 +622,19 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       {
         "id": "gem-explosive-shot",
         "category": "毒雲引爆",
-        "name": "爆炸矢",
+        "name": "爆炸箭矢",
         "en": "Explosive Shot",
-        "unlock": "Lv 22+",
+        "alias": "社群常稱：爆炸矢",
+        "unlock": "7 階 · Lv 22+",
         "tag": "fire",
         "icon": "flame",
         "supports": [
           {
             "options": [
               {
-                "name": "火焰灌注",
-                "en": "Fire Infusion",
+                "name": "火焰同調",
+                "en": "Fire Attunement",
+                "alias": "舊稱：火焰灌注 / Fire Infusion",
                 "tag": "fire"
               }
             ]
@@ -628,15 +642,16 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
           {
             "options": [
               {
-                "name": "集中效應",
-                "en": "Concentrated Effect",
+                "name": "集中範圍",
+                "en": "Concentrated Area",
+                "alias": "舊稱：集中效應 / Concentrated Effect",
                 "tag": "fire"
               }
             ]
           }
         ],
-        "usage": "遠距離瞬間點燃並引爆地面毒氣雲，打出毀滅級二次範圍爆炸。",
-        "note": "前期（Lv 22 之前）先用 **爆炸手榴彈（Explosive Grenade）** 代替引爆。",
+        "usage": "遠距離瞬間點燃並引爆地面毒氣雲，打出毀滅級二次範圍爆炸（Lv 22 前先用爆炸擲彈）。",
+        "note": "前期（Lv 22 之前）先用 **爆炸擲彈（Explosive Grenade）** 代替引爆。",
         "weaponSet": "set2",
         "weaponSetNote": "自動切換至 Set II（綠線：手榴彈與範圍引爆爆發組）"
       }
@@ -652,8 +667,9 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "gem-wind-dancer",
-        "name": "疾風之舞",
+        "name": "風魔舞者",
         "en": "Wind Dancer",
+        "alias": "社群常稱：疾風之舞",
         "tag": "utility",
         "timing": "第三章後精魂足夠時開啟",
         "desc": "提升閃避並在被近戰貼臉時擊退保命。"
@@ -662,26 +678,37 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
     "backup": [
       {
         "id": "gem-high-velocity",
-        "name": "高速彈",
+        "name": "高速彈藥",
         "en": "High Velocity Rounds",
+        "alias": "社群常稱：高速彈",
         "tag": "phys",
-        "timing": "第一章",
+        "timing": "3 階 · 第一章",
         "desc": "第一章打王補單體用。"
       },
       {
         "id": "gem-flash-grenade",
-        "name": "閃光手榴彈",
+        "name": "閃光擲彈",
         "en": "Flash Grenade",
+        "alias": "社群常稱：閃光手榴彈",
         "tag": "utility",
-        "timing": "第二章",
+        "timing": "3 階 · 第二章",
         "desc": "第二章過渡控場／致盲保命選配。"
+      },
+      {
+        "id": "gem-explosive-grenade",
+        "name": "爆炸擲彈",
+        "en": "Explosive Grenade",
+        "alias": "社群常稱：爆炸手榴彈",
+        "tag": "fire",
+        "timing": "1 階 · Lv 1–21",
+        "desc": "Lv 22 換爆炸箭矢前的過渡清怪與引爆毒雲主力。"
       }
     ],
     "legend": [
       {
         "tag": "ice",
         "label": "冰凍控場",
-        "desc": "永凍彈／冰凍累積"
+        "desc": "永凍弩箭／冰凍累積"
       },
       {
         "tag": "gas",
@@ -702,6 +729,355 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         "tag": "utility",
         "label": "功能通用",
         "desc": "範圍／冷卻／機制"
+      }
+    ],
+    "progression": [
+      {
+        "id": "sk-p1",
+        "range": "Lv 1～13",
+        "short": "Lv 1–13",
+        "title": "第一章：永凍弩箭＋分裂彈藥起手，補灰燼之捷",
+        "minLevel": 1,
+        "maxLevel": 13,
+        "accent": "gold",
+        "summary": "進營地依序換分裂彈藥 ➔ 爆炸擲彈 ➔ 永凍弩箭；拿到迷霧之王精魂立刻開灰燼之捷。",
+        "slots": [
+          {
+            "slotKey": "左鍵",
+            "name": "永凍弩箭",
+            "en": "Permafrost Bolts",
+            "alias": "常稱：永凍彈",
+            "tag": "ice",
+            "weaponSet": "set1",
+            "gemTier": "1階 Lv.1",
+            "supports": [
+              { "name": "冰凍", "en": "Freeze", "alias": "舊稱：冰川 / Glaciation", "tag": "ice" }
+            ],
+            "changeNote": "起手凍怪控場"
+          },
+          {
+            "slotKey": "右鍵",
+            "name": "分裂彈藥",
+            "en": "Fragmentation Rounds",
+            "alias": "常稱：破片彈",
+            "tag": "phys",
+            "weaponSet": "set1",
+            "gemTier": "1階 Lv.1",
+            "supports": [
+              { "name": "雙管", "en": "Double Barrel", "tag": "phys" },
+              { "name": "野性殘暴", "en": "Brutality", "alias": "舊稱：殘暴", "tag": "phys" }
+            ],
+            "changeNote": "碎冰群爆主力（帶元素點傷改連元素武裝 Elemental Armament）"
+          },
+          {
+            "slotKey": "Q",
+            "name": "爆炸擲彈",
+            "en": "Explosive Grenade",
+            "alias": "常稱：爆炸手榴彈",
+            "tag": "fire",
+            "weaponSet": "set2",
+            "gemTier": "1階 Lv.1",
+            "supports": [
+              { "name": "多重射擊", "en": "Multishot", "alias": "舊稱：散射 / Scattershot", "tag": "phys" }
+            ],
+            "changeNote": "14 級前過渡清怪與打王補傷"
+          },
+          {
+            "slotKey": "E",
+            "name": "高速彈藥",
+            "en": "High Velocity Rounds",
+            "alias": "常稱：高速彈",
+            "tag": "phys",
+            "weaponSet": "shared",
+            "gemTier": "3階 Lv.6+",
+            "supports": [],
+            "changeNote": "第一章打王單體補刀選配"
+          },
+          {
+            "slotKey": "光環",
+            "name": "灰燼之捷",
+            "en": "Herald of Ash",
+            "tag": "fire",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30",
+            "supports": [],
+            "changeNote": "★ 擊殺迷霧之王取得首顆精魂寶石立刻開啟"
+          }
+        ]
+      },
+      {
+        "id": "sk-p2",
+        "range": "Lv 14～21",
+        "short": "Lv 14–21",
+        "title": "第二章：14 級換出毒氣擲彈＋腐蝕破甲",
+        "minLevel": 14,
+        "maxLevel": 21,
+        "accent": "gas",
+        "summary": "14 級（5 階技能石）核心質變！立刻換出毒氣擲彈，把多重射擊移給它並連上腐蝕破甲。",
+        "slots": [
+          {
+            "slotKey": "左鍵",
+            "name": "永凍弩箭",
+            "en": "Permafrost Bolts",
+            "alias": "常稱：永凍彈",
+            "tag": "ice",
+            "weaponSet": "set1",
+            "gemTier": "持續升級",
+            "supports": [
+              { "name": "冰凍", "en": "Freeze", "alias": "舊稱：冰川 / Glaciation", "tag": "ice" },
+              { "name": "疾速攻擊", "en": "Rapid Attacks", "alias": "舊稱：武術節奏 / Martial Tempo", "tag": "utility" }
+            ]
+          },
+          {
+            "slotKey": "右鍵",
+            "name": "分裂彈藥",
+            "en": "Fragmentation Rounds",
+            "alias": "常稱：破片彈",
+            "tag": "phys",
+            "weaponSet": "set1",
+            "gemTier": "持續升級",
+            "supports": [
+              { "name": "雙管", "en": "Double Barrel", "tag": "phys" },
+              { "name": "元素武裝", "en": "Elemental Armament", "alias": "舊稱：原始武裝 / Primal Armament", "tag": "fire" }
+            ]
+          },
+          {
+            "slotKey": "Q",
+            "name": "毒氣擲彈",
+            "en": "Gas Grenade",
+            "alias": "常稱：毒氣手榴彈",
+            "tag": "gas",
+            "weaponSet": "set2",
+            "gemTier": "5階 Lv.14",
+            "supports": [
+              { "name": "多重射擊", "en": "Multishot", "alias": "舊稱：散射 / Scattershot", "tag": "phys" },
+              { "name": "腐蝕", "en": "Corrosion", "tag": "gas" }
+            ],
+            "changeNote": "★ 14 級質變核心：把多重射擊從爆炸擲彈移過來並連腐蝕破甲"
+          },
+          {
+            "slotKey": "E",
+            "name": "爆炸擲彈",
+            "en": "Explosive Grenade",
+            "alias": "常稱：爆炸手榴彈",
+            "tag": "fire",
+            "weaponSet": "set2",
+            "gemTier": "暫代引爆",
+            "supports": [
+              { "name": "火焰同調", "en": "Fire Attunement", "alias": "舊稱：火焰灌注 / Fire Infusion", "tag": "fire" }
+            ],
+            "changeNote": "Lv 22 換爆炸箭矢前，先用來引爆地面毒雲"
+          },
+          {
+            "slotKey": "R",
+            "name": "閃光擲彈",
+            "en": "Flash Grenade",
+            "alias": "常稱：閃光手榴彈",
+            "tag": "utility",
+            "weaponSet": "shared",
+            "gemTier": "3階 選配",
+            "supports": [],
+            "changeNote": "致盲與暈眩保命（第二章試煉好用）"
+          },
+          {
+            "slotKey": "光環",
+            "name": "灰燼之捷",
+            "en": "Herald of Ash",
+            "tag": "fire",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30",
+            "supports": [
+              { "name": "清晰", "en": "Clarity", "tag": "utility" }
+            ],
+            "changeNote": "精魂足夠可插清晰輔助（+10 精魂）緩解魔耗"
+          }
+        ]
+      },
+      {
+        "id": "sk-p3",
+        "range": "Lv 22～45",
+        "short": "Lv 22–45",
+        "title": "第三章～中期：爆炸箭矢即時引爆＋雙光環",
+        "minLevel": 22,
+        "maxLevel": 45,
+        "accent": "fire",
+        "summary": "22 級（7 階技能石）換出爆炸箭矢實現遠距瞬爆，第三章拿完女巫精魂補開風魔舞者。",
+        "slots": [
+          {
+            "slotKey": "左鍵",
+            "name": "永凍弩箭",
+            "en": "Permafrost Bolts",
+            "alias": "常稱：永凍彈",
+            "tag": "ice",
+            "weaponSet": "set1",
+            "gemTier": "3 連",
+            "supports": [
+              { "name": "冰凍", "en": "Freeze", "alias": "舊稱：冰川 / Glaciation", "tag": "ice" },
+              { "name": "疾速攻擊", "en": "Rapid Attacks", "alias": "舊稱：武術節奏 / Martial Tempo", "tag": "utility" }
+            ]
+          },
+          {
+            "slotKey": "右鍵",
+            "name": "分裂彈藥",
+            "en": "Fragmentation Rounds",
+            "alias": "常稱：破片彈",
+            "tag": "phys",
+            "weaponSet": "set1",
+            "gemTier": "3～4 連",
+            "supports": [
+              { "name": "元素武裝", "en": "Elemental Armament", "alias": "舊稱：原始武裝 / Primal Armament", "tag": "fire" },
+              { "name": "範圍擴大", "en": "Magnified Area", "alias": "舊稱：Magnified Effect", "tag": "utility" },
+              { "name": "雙管", "en": "Double Barrel", "tag": "phys" }
+            ]
+          },
+          {
+            "slotKey": "Q",
+            "name": "毒氣擲彈",
+            "en": "Gas Grenade",
+            "alias": "常稱：毒氣手榴彈",
+            "tag": "gas",
+            "weaponSet": "set2",
+            "gemTier": "3～4 連",
+            "supports": [
+              { "name": "多重射擊", "en": "Multishot", "alias": "舊稱：散射 / Scattershot", "tag": "phys" },
+              { "name": "腐蝕", "en": "Corrosion", "tag": "gas" },
+              { "name": "致命毒藥", "en": "Deadly Poison", "tag": "gas" }
+            ],
+            "changeNote": "開 3 孔後補致命毒藥或範圍擴大（Magnified Area）"
+          },
+          {
+            "slotKey": "E",
+            "name": "爆炸箭矢",
+            "en": "Explosive Shot",
+            "alias": "常稱：爆炸矢",
+            "tag": "fire",
+            "weaponSet": "set2",
+            "gemTier": "7階 Lv.22",
+            "supports": [
+              { "name": "火焰同調", "en": "Fire Attunement", "alias": "舊稱：火焰灌注 / Fire Infusion", "tag": "fire" },
+              { "name": "集中範圍", "en": "Concentrated Area", "alias": "舊稱：集中效應 / Concentrated Effect", "tag": "fire" }
+            ],
+            "changeNote": "★ 核心換裝：取代爆炸擲彈，遠距離瞬間引爆毒雲"
+          },
+          {
+            "slotKey": "光環 1",
+            "name": "灰燼之捷",
+            "en": "Herald of Ash",
+            "tag": "fire",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30",
+            "supports": [
+              { "name": "清晰", "en": "Clarity", "tag": "utility" }
+            ]
+          },
+          {
+            "slotKey": "光環 2",
+            "name": "風魔舞者",
+            "en": "Wind Dancer",
+            "alias": "常稱：疾風之舞",
+            "tag": "utility",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30",
+            "supports": [],
+            "changeNote": "★ 擊殺第三章沼澤女巫拿 +30 精魂後補開"
+          }
+        ]
+      },
+      {
+        "id": "sk-p4",
+        "range": "Lv 46～70+",
+        "short": "Lv 46–70+",
+        "title": "後期～異界成型：4～5 連滿配終局連線",
+        "minLevel": 46,
+        "maxLevel": 85,
+        "accent": "ice",
+        "summary": "優先用珠寶商工匠石幫「毒氣擲彈」與「永凍弩箭」開到 4～5 連，完整銜接雙武器組。",
+        "slots": [
+          {
+            "slotKey": "左鍵",
+            "name": "永凍弩箭",
+            "en": "Permafrost Bolts",
+            "alias": "常稱：永凍彈",
+            "tag": "ice",
+            "weaponSet": "set1",
+            "gemTier": "4 連",
+            "supports": [
+              { "name": "多重射擊", "en": "Multishot", "alias": "舊稱：散射 / Scattershot", "tag": "phys" },
+              { "name": "冰凍", "en": "Freeze", "alias": "舊稱：冰川 / Glaciation", "tag": "ice" },
+              { "name": "疾速攻擊", "en": "Rapid Attacks", "alias": "舊稱：武術節奏 / Martial Tempo", "tag": "utility" }
+            ],
+            "changeNote": "大範圍扇形進場瞬凍控場（開 4 連優先度 #2）"
+          },
+          {
+            "slotKey": "右鍵",
+            "name": "分裂彈藥",
+            "en": "Fragmentation Rounds",
+            "alias": "常稱：破片彈",
+            "tag": "phys",
+            "weaponSet": "set1",
+            "gemTier": "4 連",
+            "supports": [
+              { "name": "元素武裝", "en": "Elemental Armament", "alias": "舊稱：原始武裝 / Primal Armament", "tag": "fire" },
+              { "name": "範圍擴大", "en": "Magnified Area", "alias": "舊稱：Magnified Effect", "tag": "utility" },
+              { "name": "雙管", "en": "Double Barrel", "tag": "phys" }
+            ],
+            "changeNote": "純物理弓可把元素武裝換成野性殘暴（Brutality）"
+          },
+          {
+            "slotKey": "Q",
+            "name": "毒氣擲彈",
+            "en": "Gas Grenade",
+            "alias": "常稱：毒氣手榴彈",
+            "tag": "gas",
+            "weaponSet": "set2",
+            "gemTier": "5 連優先 #1",
+            "supports": [
+              { "name": "多重射擊", "en": "Multishot", "alias": "舊稱：散射 / Scattershot", "tag": "phys" },
+              { "name": "腐蝕", "en": "Corrosion", "tag": "gas" },
+              { "name": "致命毒藥", "en": "Deadly Poison", "tag": "gas" },
+              { "name": "冷卻時間恢復", "en": "Cooldown Recovery", "alias": "舊稱：獨創 / Ingenuity", "tag": "utility" }
+            ],
+            "changeNote": "★ 最高優先開 4～5 孔！冷卻時間恢復大幅提升爆發節奏"
+          },
+          {
+            "slotKey": "E",
+            "name": "爆炸箭矢",
+            "en": "Explosive Shot",
+            "alias": "常稱：爆炸矢",
+            "tag": "fire",
+            "weaponSet": "set2",
+            "gemTier": "3～4 連",
+            "supports": [
+              { "name": "火焰同調", "en": "Fire Attunement", "alias": "舊稱：火焰灌注 / Fire Infusion", "tag": "fire" },
+              { "name": "集中範圍", "en": "Concentrated Area", "alias": "舊稱：集中效應 / Concentrated Effect", "tag": "fire" }
+            ],
+            "changeNote": "點燃整片毒氣雲打出二次範圍核爆"
+          },
+          {
+            "slotKey": "光環 1",
+            "name": "灰燼之捷",
+            "en": "Herald of Ash",
+            "tag": "fire",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30+",
+            "supports": [
+              { "name": "清晰", "en": "Clarity", "tag": "utility" }
+            ]
+          },
+          {
+            "slotKey": "光環 2",
+            "name": "風魔舞者",
+            "en": "Wind Dancer",
+            "alias": "常稱：疾風之舞",
+            "tag": "utility",
+            "weaponSet": "shared",
+            "gemTier": "精魂 30+",
+            "supports": [
+              { "name": "食人", "en": "Cannibalism", "tag": "gas" }
+            ],
+            "changeNote": "依裝備精魂上限決定是否補食人（擊殺回血）或活力（Vitality）"
+          }
+        ]
       }
     ]
   },
@@ -3467,12 +3843,12 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
     },
     {
       "id": "sp-wind-dancer",
-      "name": "疾風之舞",
+      "name": "風魔舞者",
       "en": "Wind Dancer",
       "cost": 30,
       "enabled": true,
       "category": "aura",
-      "note": "第三章後開啟，提升閃避與貼臉擊退。"
+      "note": "第三章後開啟（常稱疾風之舞），提升閃避與貼臉擊退。"
     },
     {
       "id": "sp-clarity",

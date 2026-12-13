@@ -3,9 +3,10 @@ import { Check, ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react
 import { useBuild, useBuildState } from '../context/BuildContext'
 import { useSearch } from '../context/SearchContext'
 import { sharedActRewards } from '../data/shared/actRewards'
+import { sharedQuestFlow } from '../data/shared/questFlow'
 import { sharedTrials } from '../data/shared/trials'
 import { useFocusEvent } from '../hooks/hooks'
-import type { LevelingStage, PermanentReward, TrialThreshold } from '../types/build'
+import type { LevelingStage, PermanentReward, QuestFlowStep, QuestStepKind, TrialThreshold } from '../types/build'
 import { TrialDeepGuideSection } from '../components/leveling/TrialDeepGuideSection'
 import { Badge, ProgressBar, SubTabs } from '../components/ui/Card'
 import { Checklist } from '../components/ui/Checklist'
@@ -14,13 +15,14 @@ import { HL, Rich } from '../components/ui/Highlight'
 import { accentStyles, cx } from '../lib/styles'
 import { collectText } from '../lib/text'
 
-type LevelingSubTab = 'campaign' | 'rewards' | 'trials'
+type LevelingSubTab = 'campaign' | 'quest-flow' | 'rewards' | 'trials'
 
 export function LevelingPage() {
   const { build } = useBuild()
   const stages = build.levelingStages
   const [subTab, setSubTab] = useState<LevelingSubTab>('campaign')
   const [checks, setChecks] = useBuildState<Record<string, boolean>>('leveling-checks', {})
+  const [questChecks, setQuestChecks] = useBuildState<Record<string, boolean>>('quest-flow-checks', {})
   const [rewardChecks, setRewardChecks] = useBuildState<Record<string, boolean>>('perm-reward-checks', {})
   const [manualOpen, setManualOpen] = useState<Record<string, boolean> | null>(null)
 
@@ -29,6 +31,7 @@ export function LevelingPage() {
   const total = allItemIds.length
   const pct = total ? Math.round((done / total) * 100) : 0
 
+  const questDone = sharedQuestFlow.filter((q) => questChecks[q.id]).length
   const rewardDone = sharedActRewards.filter((r) => rewardChecks[r.id]).length
 
   // 預設只展開「第一個尚未全部完成的階段」
@@ -46,6 +49,8 @@ export function LevelingPage() {
     if (stages.some((s) => s.id === id)) {
       setSubTab('campaign')
       setManualOpen((prev) => ({ ...(prev ?? openMap), [id]: true }))
+    } else if (id === 'quest-flow' || id.startsWith('qf-')) {
+      setSubTab('quest-flow')
     } else if (id === 'permanent-rewards') {
       setSubTab('rewards')
     } else if (id.startsWith('trial-') || id === 'trial-deep-guide') {
@@ -64,6 +69,7 @@ export function LevelingPage() {
         onChange={setSubTab}
         items={[
           { id: 'campaign', label: '主線進度', badge: `${pct}%` },
+          { id: 'quest-flow', label: '任務流程', badge: `${questDone}/${sharedQuestFlow.length}` },
           { id: 'rewards', label: '永久支線', badge: `${rewardDone}/${sharedActRewards.length}` },
           { id: 'trials', label: '昇華試煉', badge: '4 階' },
         ]}
@@ -89,6 +95,12 @@ export function LevelingPage() {
                 }}
               />
             </div>
+          ) : subTab === 'quest-flow' ? (
+            <ConfirmButton
+              label="重置流程"
+              confirmText="清空任務流程勾選？"
+              onConfirm={() => setQuestChecks({})}
+            />
           ) : subTab === 'rewards' ? (
             <ConfirmButton
               label="重置支線"
@@ -125,6 +137,13 @@ export function LevelingPage() {
             ))}
           </ol>
         </div>
+      )}
+
+      {subTab === 'quest-flow' && (
+        <QuestFlowRouteSection
+          checks={questChecks}
+          onToggle={(id) => setQuestChecks((p) => ({ ...p, [id]: !p[id] }))}
+        />
       )}
 
       {subTab === 'rewards' && (
@@ -206,6 +225,129 @@ function StageRow({
         </div>
       )}
     </li>
+  )
+}
+
+const QUEST_KIND_META: Record<QuestStepKind, { label: string; accent: 'gold' | 'gas' | 'ice' | 'fire' }> = {
+  main: { label: '主線', accent: 'ice' },
+  reward: { label: '永久獎勵', accent: 'gold' },
+  trial: { label: '昇華試煉', accent: 'gas' },
+  boss: { label: '章節王', accent: 'fire' },
+}
+
+function QuestFlowRouteSection({
+  checks,
+  onToggle,
+}: {
+  checks: Record<string, boolean>
+  onToggle: (id: string) => void
+}) {
+  const defaultAct = useMemo<'Act 1' | 'Act 2' | 'Act 3'>(() => {
+    for (const act of ['Act 1', 'Act 2', 'Act 3'] as const) {
+      if (sharedQuestFlow.some((q) => q.act === act && !checks[q.id])) return act
+    }
+    return 'Act 1'
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [actFilter, setActFilter] = useState<'ALL' | QuestFlowStep['act']>(defaultAct)
+  const { active, matches } = useSearch()
+
+  const filtered = sharedQuestFlow.filter((q) => actFilter === 'ALL' || q.act === actFilter)
+  const doneInView = filtered.filter((q) => checks[q.id]).length
+
+  return (
+    <div id="quest-flow" className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1">
+          {(['Act 1', 'Act 2', 'Act 3', 'ALL'] as const).map((a) => {
+            const list = a === 'ALL' ? sharedQuestFlow : sharedQuestFlow.filter((q) => q.act === a)
+            const done = list.filter((q) => checks[q.id]).length
+            return (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setActFilter(a)}
+                className={cx(
+                  'inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition',
+                  actFilter === a
+                    ? 'border-gold bg-gold text-ink'
+                    : 'border-line bg-panel text-mute hover:text-bone',
+                )}
+              >
+                <span>{a === 'ALL' ? '全部' : a === 'Act 1' ? '第一章' : a === 'Act 2' ? '第二章' : '第三章'}</span>
+                <span className={cx('font-mono text-[10px]', actFilter === a ? 'text-ink/80' : 'text-dim')}>
+                  {done}/{list.length}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <span className="font-mono text-[11px] text-mute">
+          已完成 {doneInView}/{filtered.length}
+        </span>
+      </div>
+
+      <ProgressBar value={doneInView} total={filtered.length} accent={doneInView === filtered.length ? 'gas' : 'gold'} />
+
+      <ol className="space-y-1.5">
+        {filtered.map((step) => {
+          const done = !!checks[step.id]
+          const meta = QUEST_KIND_META[step.kind]
+          const hit = active && matches(`${step.zone} ${step.zoneEn} ${step.objective} ${step.rewardTag ?? ''}`)
+
+          return (
+            <li
+              key={step.id}
+              id={step.id}
+              className={cx(
+                'rounded-xl border bg-panel transition',
+                done ? 'border-gas/30 bg-gas/[0.04]' : step.kind === 'boss' ? 'border-fire/45' : 'border-line',
+                hit && 'ring-2 ring-gold/70',
+              )}
+            >
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={done}
+                onClick={() => onToggle(step.id)}
+                className="flex w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-panel2/30"
+              >
+                <span
+                  className={cx(
+                    'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border font-mono text-[10px] font-black transition',
+                    done ? 'border-gas bg-gas text-ink' : 'border-line bg-ink text-gold',
+                  )}
+                >
+                  {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : step.order}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {actFilter === 'ALL' && (
+                      <span className="rounded bg-ink px-1.5 py-px font-mono text-[10px] text-dim">{step.act}</span>
+                    )}
+                    <Badge accent={meta.accent}>{meta.label}</Badge>
+                    <span className={cx('text-xs font-bold sm:text-sm', done ? 'text-mute line-through' : 'text-bone')}>
+                      <HL text={step.zone} />
+                    </span>
+                    <span className="text-[11px] text-dim">
+                      <HL text={step.zoneEn} />
+                    </span>
+                    {step.rewardTag && (
+                      <span className="ml-auto rounded border border-gold/45 bg-gold/12 px-1.5 py-0.5 text-[10px] font-bold text-gold">
+                        <HL text={step.rewardTag} />
+                      </span>
+                    )}
+                  </div>
+                  <p className={cx('mt-1 text-xs leading-relaxed', done ? 'text-dim' : 'text-bone/85')}>
+                    <HL text={step.objective} />
+                  </p>
+                </div>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import { sharedActRewards } from '../data/shared/actRewards'
 import { sharedOmens, sharedTabletAffixes } from '../data/shared/endgame'
 import { sharedWaystoneMods } from '../data/shared/mapMods'
+import { sharedQuestFlow } from '../data/shared/questFlow'
 import {
   chaosHazards,
   sekhemaAfflictions,
@@ -40,6 +41,12 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
       text: collectText(s),
     })),
     {
+      id: 'quest-flow',
+      tab: 'leveling',
+      title: '第一章～第三章推薦任務與跑圖流程（Act 1–3）',
+      text: `任務流程 跑圖順序 主線 ${collectText(sharedQuestFlow)}`,
+    },
+    {
       id: 'permanent-rewards',
       tab: 'leveling',
       title: '必打永久獎勵支線速查表（第一章～第三章）',
@@ -62,6 +69,12 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
     },
 
     // 分頁 3
+    ...(b.skills.progression ?? []).map((st) => ({
+      id: st.id,
+      tab: 'skills' as const,
+      title: `等級技能配置：${st.range} ${st.title}`,
+      text: `技能配置 等級推薦 ${collectText(st)}`,
+    })),
     ...b.skills.main.map((g) => ({
       id: g.id,
       tab: 'skills' as const,

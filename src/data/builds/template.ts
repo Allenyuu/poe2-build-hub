@@ -144,6 +144,30 @@ export const newBuildTemplate: BuildGuide = {
       { id: 'tpl-sp-1', name: '核心光環', en: 'Core Aura', tag: 'fire', timing: '第一章開啟', desc: '說明光環效果。' },
     ],
     backup: [],
+    /** 選填：依等級階段推薦的技能與輔助放置（鍵位／Weapon Set／中英雙語） */
+    progression: [
+      {
+        id: 'tpl-sk-1',
+        range: 'Lv 1～20',
+        short: 'Lv 1–20',
+        title: '前期開荒配置',
+        minLevel: 1,
+        maxLevel: 20,
+        accent: 'gold',
+        summary: '填寫前期技能與輔助放置重點。',
+        slots: [
+          {
+            slotKey: '右鍵',
+            name: '主力技能',
+            en: 'Main Skill',
+            tag: 'fire',
+            weaponSet: 'set1',
+            gemTier: '1階 Lv.1',
+            supports: [{ name: '輔助寶石 A', en: 'Support A', tag: 'phys' }],
+          },
+        ],
+      },
+    ],
   },
 
   /** 分頁 4：天賦樹（defaultImage 設為 null 時自動啟用暗黑星盤降級模式） */

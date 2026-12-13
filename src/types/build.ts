@@ -183,6 +183,19 @@ export interface PermanentReward {
   accent: Accent
 }
 
+export type QuestStepKind = 'main' | 'reward' | 'trial' | 'boss'
+
+export interface QuestFlowStep {
+  id: string
+  act: 'Act 1' | 'Act 2' | 'Act 3'
+  order: number
+  zone: string
+  zoneEn: string
+  kind: QuestStepKind
+  objective: string
+  rewardTag?: string
+}
+
 export interface TrialThreshold {
   id: string
   order: number
@@ -239,6 +252,8 @@ export interface SupportGem {
   name: string
   en: string
   tag: GemTag
+  /** 舊版／社群舊譯（僅供對照與搜尋，複製時只會複製現用官方名） */
+  alias?: string
 }
 
 export interface SupportSlot {
@@ -250,6 +265,8 @@ export interface SkillLink {
   category: string
   name: string
   en: string
+  /** 舊版／社群舊譯 */
+  alias?: string
   unlock: string
   tag: GemTag
   icon: IconKey
@@ -265,6 +282,8 @@ export interface SimpleGem {
   id: string
   name: string
   en: string
+  /** 舊版／社群舊譯 */
+  alias?: string
   tag: GemTag
   timing: string
   desc: string
@@ -274,6 +293,33 @@ export interface GemTagLegend {
   tag: GemTag
   label: string
   desc: string
+}
+
+export interface SkillLoadoutSlot {
+  /** 建議放置鍵位／欄位（如 左鍵／右鍵／Q／E／R／光環） */
+  slotKey: string
+  name: string
+  en: string
+  /** 舊版／社群舊譯 */
+  alias?: string
+  tag: GemTag
+  weaponSet?: WeaponSetId
+  gemTier?: string
+  supports: SupportGem[]
+  /** 此等級區間的重點更換提示 */
+  changeNote?: string
+}
+
+export interface SkillProgressionStage {
+  id: string
+  range: string
+  short: string
+  title: string
+  minLevel: number
+  maxLevel: number
+  accent: Accent
+  summary: string
+  slots: SkillLoadoutSlot[]
 }
 
 export interface PassiveStep {
@@ -651,6 +697,8 @@ export interface BuildGuide {
     spirit: SimpleGem[]
     backup: SimpleGem[]
     legend: GemTagLegend[]
+    /** 依角色等級推薦的技能與輔助放置配置 */
+    progression?: SkillProgressionStage[]
   }
 
   passiveTree: {
