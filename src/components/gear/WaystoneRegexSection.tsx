@@ -87,11 +87,11 @@ export function WaystoneRegexSection() {
     <Card
       id="waystone-regex"
       accent="fire"
-      searchText="異界輿圖石 Waystone 避雷詞綴 Regex 產生器 冷卻回復 異常狀態門檻 護甲 閃避 回復 暴擊 能量護盾"
+      searchText="異界換界石 輿圖石 Waystone 避雷詞綴 Regex 產生器 冷卻時間恢復 冷卻回復 異常狀態門檻 護甲 閃避 回復 暴擊 能量護盾"
     >
       <SectionTitle
         icon="skull"
-        title="異界輿圖石（Waystone）避雷詞綴 ＋ Regex 產生器"
+        title="異界換界石（Waystone）避雷詞綴 ＋ Regex 產生器"
         en="Waystone Mod Avoidance & Regex Builder"
         accent="fire"
         right={

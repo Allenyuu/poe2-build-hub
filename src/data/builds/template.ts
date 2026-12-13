@@ -79,21 +79,59 @@ export const newBuildTemplate: BuildGuide = {
     quickKeywords: ['跑速', '試煉', '抗性'],
   },
 
-  /** 實戰連招流程圖 */
+  /** 實戰三情境連招流程（mapping 清圖 / bossing 打王 / defensive 保命） */
   combos: [
     {
-      id: 'tpl-combo-1',
-      title: '平時刷圖循環',
+      id: 'tpl-combo-mapping',
+      scenario: 'mapping',
+      title: '清圖循環',
       en: 'Mapping Loop',
-      accent: 'gold',
+      accent: 'ice',
       icon: 'map',
-      summary: '技能 A ➔ 技能 B。',
+      summary: '起手技 ➔ 主力清群技，維持高速推進節奏。',
       steps: [
         { action: '起手控場', skills: [{ name: '技能 A', accent: 'ice' }] },
         { action: '主力收割', skills: [{ name: '技能 B', accent: 'fire' }] },
       ],
     },
+    {
+      id: 'tpl-combo-bossing',
+      scenario: 'bossing',
+      title: '打王爆發',
+      en: 'Bossing Burst',
+      accent: 'fire',
+      icon: 'skull',
+      summary: '破防／印記 ➔ 核心爆發輸出。',
+      steps: [
+        { action: '掛上增傷', skills: [{ name: '技能 A', accent: 'gas' }] },
+        { action: '單體爆發', skills: [{ name: '技能 B', accent: 'fire' }] },
+      ],
+    },
+    {
+      id: 'tpl-combo-defensive',
+      scenario: 'defensive',
+      title: '危機保命',
+      en: 'Defensive Escape',
+      accent: 'gas',
+      icon: 'shield',
+      summary: '翻滾拉開 ➔ 反手控場拉出安全空間。',
+      steps: [
+        { action: '拉開距離', skills: [{ name: '翻滾閃避', accent: 'gold' }] },
+        { action: '反手控場', skills: [{ name: '技能 A', accent: 'ice' }] },
+      ],
+    },
   ],
+
+  /** 選填：鍵位配置與雙武器切換建議（總覽頁預設折疊收合） */
+  playstyleGuide: {
+    keybindHints: [
+      { key: '滑鼠右鍵', skill: '主力清圖技能', reason: '最常使用，走位點射順手', weaponSet: 'set1' },
+      { key: 'Q / E', skill: '爆發／引爆技能', reason: '打精英與頭目連按順手', weaponSet: 'set2' },
+    ],
+    weaponSwapTips: [
+      '於遊戲內技能面板展開詳細設定，手動勾選各技能對應的「武器組 I／II」即可按鍵自動切換。',
+    ],
+  },
 
   /** 分頁 2：分階段拓荒勾選清單 */
   levelingStages: [
@@ -134,7 +172,15 @@ export const newBuildTemplate: BuildGuide = {
         tag: 'fire',
         icon: 'flame',
         supports: [{ options: [{ name: '輔助寶石 A', en: 'Support A', tag: 'phys' }] }],
-        usage: '填寫實戰用途。',
+        usage: '填寫實戰一句話定位。',
+        /** 選填：折疊式實戰使用說明（施放時機、技巧、過渡替換與品質優先度） */
+        usageGuide: {
+          timing: '說明對白怪／稀有／頭目何時施放。',
+          tips: ['實戰技巧或避坑提醒 1', '實戰技巧或避坑提醒 2'],
+          progression: '拓荒前期與後期開孔替換建議。',
+          qualityPriority: 'high',
+          qualityNote: '簡短說明為何優先投資品質。',
+        },
         /** 選填：雙武器組自動切換標示（'set1' 紅標 | 'set2' 綠標 | 'shared' 共用） */
         weaponSet: 'set1',
         weaponSetNote: '選填：武器組切換備註。',
@@ -305,7 +351,7 @@ export const newBuildTemplate: BuildGuide = {
     },
   ],
   recommendedAvoidMapMods: ['ws-recovery', 'ws-maxres'],
-  /** 選填：項鍊塗油配方（Distilled Emotions） */
+  /** 選填：項鍊塗油配方（Liquid Emotions） */
   anointRecipes: [
     {
       id: 'tpl-anoint-1',
@@ -331,10 +377,10 @@ export const newBuildTemplate: BuildGuide = {
   atlasStrategy: {
     summary: '填寫此流派最擅長的異界機制方向。',
     mechanics: [
-      { id: 'tpl-at-1', name: '裂痕', en: 'Breach', rating: 'S', accent: 'fire', reason: '填寫相性理由。', keyTip: '填寫搭配碑牌要訣。' },
+      { id: 'tpl-at-1', name: '裂隙', en: 'Breach', rating: 'S', accent: 'fire', reason: '填寫相性理由。', keyTip: '填寫搭配碑牌要訣。' },
     ],
     tabletPriorities: ['物品數量（Quantity）＋稀有怪物數量'],
-    omenTips: ['衝等常駐改善之預兆防掉經驗'],
+    omenTips: ['衝等常駐改善之兆防掉經驗'],
   },
   faq: [{ id: 'tpl-faq-1', q: '常見問題？', checks: ['檢查武器等級與抗性。'] }],
   notesPlaceholder: '輸入此流派專屬實戰筆記…',

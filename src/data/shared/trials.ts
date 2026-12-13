@@ -205,7 +205,7 @@ export const sekhemaAfflictions: TrialHazardItem[] = [
 ]
 
 /* ============================================================================
- *  混沌試煉（Trial of Chaos）深度避雷指南 ＋ 常用魂核速查
+ *  混沌試煉（Trial of Chaos）深度避雷指南 ＋ 常用靈魂核心速查
  * ========================================================================== */
 
 export const chaosHazards: TrialHazardItem[] = [
@@ -246,7 +246,7 @@ export const chaosHazards: TrialHazardItem[] = [
     light: 'yellow',
     name: '怪物加速／額外投射物／偶發傳送',
     en: 'Monster Speed / Extra Projectiles / Shroud',
-    reason: '會增加被突臉風險，但傭兵可先手射「永凍彈」直接凍住壓制。',
+    reason: '會增加被突臉風險，但傭兵可先手射「永凍弩箭」直接凍住壓制。',
     action: '黃燈視裝備與控場熟練度斟酌選擇。',
   },
   {
@@ -262,7 +262,7 @@ export const chaosHazards: TrialHazardItem[] = [
     light: 'green',
     name: '怪物獲得護甲／護盾或單一非主力抗性',
     en: 'Monsters gain Armour / ES / Off-element Res',
-    reason: '毒氣手榴彈連「腐蝕（Corrosion）」會直接扒光怪物護甲，幾乎不受怪物護甲詞綴影響。',
+    reason: '毒氣擲彈連「腐蝕（Corrosion）」會直接扒光怪物護甲，幾乎不受怪物護甲詞綴影響。',
     action: '綠燈！本流派優先拿來當作免費過關詞綴。',
   },
   {
@@ -278,7 +278,7 @@ export const chaosHazards: TrialHazardItem[] = [
 export const sharedSoulCores: SoulCoreItem[] = [
   {
     id: 'sc-citaqualotl',
-    name: '西塔夸洛特魂核',
+    name: '西塔夸洛特靈魂核心',
     en: 'Soul Core of Citaqualotl',
     weaponEffect: '武器：+30% 攻擊元素傷害',
     armourEffect: '防具：+5% 全部元素抗性',
@@ -287,7 +287,7 @@ export const sharedSoulCores: SoulCoreItem[] = [
   },
   {
     id: 'sc-tacati',
-    name: '塔卡提魂核',
+    name: '塔卡提靈魂核心',
     en: 'Soul Core of Tacati',
     weaponEffect: '武器：+15% 擊中中毒機率',
     armourEffect: '防具：+7% 混沌抗性',
@@ -296,7 +296,7 @@ export const sharedSoulCores: SoulCoreItem[] = [
   },
   {
     id: 'sc-jiquani',
-    name: '吉夸尼魂核',
+    name: '吉夸尼靈魂核心',
     en: 'Soul Core of Jiquani',
     weaponEffect: '武器：擊殺回復 2% 最大生命',
     armourEffect: '防具：+2% 最大生命',
@@ -305,16 +305,16 @@ export const sharedSoulCores: SoulCoreItem[] = [
   },
   {
     id: 'sc-azcapa',
-    name: '阿茲卡帕魂核',
+    name: '阿茲卡帕靈魂核心',
     en: 'Soul Core of Azcapa',
     weaponEffect: '武器：+15 精魂（Spirit）',
     armourEffect: '防具：+10% 物品稀有度（IIR）',
-    tip: '高價熱門魂核！防具堆稀有度打寶，或武器缺精魂開多光環時可補洞。',
+    tip: '高價熱門靈魂核心！防具堆稀有度打寶，或武器缺精魂開多光環時可補洞。',
     accent: 'gold',
   },
   {
     id: 'sc-zalatl',
-    name: '札拉特魂核',
+    name: '札拉特靈魂核心',
     en: 'Soul Core of Zalatl',
     weaponEffect: '武器：擊殺回復 2% 最大魔力',
     armourEffect: '防具：+2% 最大魔力',
@@ -323,11 +323,11 @@ export const sharedSoulCores: SoulCoreItem[] = [
   },
   {
     id: 'sc-puhuarte',
-    name: '普華特魂核／物理過渡對照',
+    name: '普華特靈魂核心／物理過渡對照',
     en: 'Iron Rune vs Soul Core of Topotante / Puhuarte',
-    weaponEffect: '十字弓物理流：高物理十字弓通常仍優先插「鐵符文 Iron Rune（+20% 物理傷害）」；元素流才改插元素增傷／穿透魂核。',
-    armourEffect: '防具：火抗上限 +1%（普華特）或冰／電抗上限對應魂核。',
-    tip: '小提醒：物理十字弓插雙鐵符文效益往往高於一般魂核，先用本工具箱 DPS 計算機比對！',
+    weaponEffect: '十字弓物理流：高物理十字弓通常仍優先插「鐵符文 Iron Rune（+20% 物理傷害）」；元素流才改插元素增傷／穿透靈魂核心。',
+    armourEffect: '防具：火抗上限 +1%（普華特）或冰／電抗上限對應靈魂核心。',
+    tip: '小提醒：物理十字弓插雙鐵符文效益往往高於一般靈魂核心，先用本工具箱 DPS 計算機比對！',
     accent: 'gold',
   },
 ]

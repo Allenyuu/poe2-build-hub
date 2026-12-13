@@ -8,32 +8,18 @@ import { iconMap } from '../lib/icons'
 import { buildSearchIndex } from '../lib/searchIndex'
 import type { SearchEntry } from '../lib/searchIndex'
 import { cx } from '../lib/styles'
-import { BackupMenu } from './BackupMenu'
 import { BuildSwitcher } from './BuildSwitcher'
-import { Titlebar } from './Titlebar'
 import { HL } from './ui/Highlight'
 
 interface HeaderProps {
   tab: TabId
   onTab: (t: TabId) => void
   onNavigate: (entry: SearchEntry) => void
-  compact: boolean
-  onToggleCompact: () => void
-  notesOpen: boolean
-  onToggleNotes: () => void
-  onOpenFaq: () => void
+  /** 是否顯示左側固定桌面側邊欄（寬版桌面顯示側邊欄時，隱藏上方重複的流派切換器與 6 分頁列） */
+  hasDesktopSidebar: boolean
 }
 
-export function Header({
-  tab,
-  onTab,
-  onNavigate,
-  compact,
-  onToggleCompact,
-  notesOpen,
-  onToggleNotes,
-  onOpenFaq,
-}: HeaderProps) {
+export function Header({ tab, onTab, onNavigate, hasDesktopSidebar }: HeaderProps) {
   const { build } = useBuild()
   const { query, setQuery, active, matches, hideUnmatched, setHideUnmatched } = useSearch()
   const [open, setOpen] = useState(false)
@@ -47,29 +33,19 @@ export function Header({
   }, [results])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur-md">
-      {/* PoE 暗黑無邊框自訂標題列 ＋ 自動更新通知條 */}
-      <Titlebar
-        compact={compact}
-        onToggleCompact={onToggleCompact}
-        notesOpen={notesOpen}
-        onToggleNotes={onToggleNotes}
-        onOpenFaq={onOpenFaq}
-      />
-
-      <div className="mx-auto max-w-6xl px-3 pt-2 sm:px-4">
-        {/* 流派切換器 + 搜尋 + 備份 */}
+    <header className="theme-surface sticky top-10 z-30 border-b border-line bg-ink/92 backdrop-blur-md">
+      <div className="mx-auto max-w-[1440px] px-3 py-2 sm:px-5">
+        {/* 窄版／側邊浮窗：顯示流派切換器＋搜尋；寬版桌面：單行精簡搜尋列＋快搜標籤 */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <BuildSwitcher />
-            <div className="md:hidden">
-              <BackupMenu />
+          {!hasDesktopSidebar && (
+            <div className="min-w-0">
+              <BuildSwitcher />
             </div>
-          </div>
+          )}
 
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 md:ml-auto md:max-w-lg">
+          <div className={cx('flex min-w-0 flex-1 items-center gap-1.5', hasDesktopSidebar && 'max-w-xl')}>
             <label className="relative flex min-w-0 flex-1 items-center">
-              <Search className="pointer-events-none absolute left-2.5 h-4 w-4 text-dim" />
+              <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-dim" />
               <input
                 type="search"
                 value={query}
@@ -88,17 +64,17 @@ export function Header({
                   }
                 }}
                 placeholder={platformConfig.searchPlaceholder}
-                aria-label="全站關鍵字搜尋"
-                className="h-9 w-full rounded-lg border border-line bg-panel pl-8 pr-8 text-sm text-bone placeholder:text-dim focus:border-gold/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                aria-label="流派內關鍵字篩選"
+                className="h-8 w-full rounded-lg border border-line bg-panel pl-8 pr-7 text-xs text-bone placeholder:text-dim focus:border-gold/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="absolute right-1.5 rounded p-1 text-dim hover:text-bone"
+                  className="absolute right-1.5 rounded p-0.5 text-dim hover:text-bone"
                   aria-label="清除搜尋"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </label>
@@ -107,78 +83,76 @@ export function Header({
               onClick={() => setHideUnmatched(!hideUnmatched)}
               title={hideUnmatched ? '目前：隱藏不符合的卡片（點擊改為變暗）' : '目前：不符合的卡片變暗（點擊改為隱藏）'}
               className={cx(
-                'inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs transition',
+                'inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs transition',
                 hideUnmatched ? 'border-gold/60 bg-gold/15 text-gold' : 'border-line bg-panel text-mute hover:text-bone',
               )}
             >
-              {hideUnmatched ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {hideUnmatched ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{hideUnmatched ? '篩選' : '高亮'}</span>
             </button>
-            <div className="hidden md:block">
-              <BackupMenu />
-            </div>
+          </div>
+
+          {/* 寬版桌面：快搜關鍵字直接併排於搜尋列右側，省去多餘一行高度 */}
+          <div className="compact-hide no-scrollbar flex items-center gap-1 overflow-x-auto">
+            <span className="shrink-0 text-[10px] text-dim">快搜</span>
+            {build.overview.quickKeywords.map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setQuery(query === k ? '' : k)
+                  setOpen(true)
+                }}
+                className={cx(
+                  'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium transition',
+                  query === k ? 'border-gold bg-gold/20 text-gold' : 'border-line bg-panel text-mute hover:border-gold/50 hover:text-bone',
+                )}
+              >
+                {k}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* 快捷關鍵字（依當前流派自動切換，極簡模式自動隱藏） */}
-        <div className="compact-hide no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto">
-          <span className="shrink-0 text-[11px] text-dim">快搜</span>
-          {build.overview.quickKeywords.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => {
-                setQuery(query === k ? '' : k)
-                setOpen(true)
-              }}
-              className={cx(
-                'shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] transition',
-                query === k ? 'border-gold bg-gold/20 text-gold' : 'border-line text-mute hover:border-gold/50 hover:text-bone',
-              )}
-            >
-              {k}
-            </button>
-          ))}
-        </div>
-
-        {/* 六大分頁 */}
-        <nav className="mt-2 grid grid-cols-6 gap-0.5 sm:gap-1" aria-label="分頁導覽">
-          {tabs.map((t) => {
-            const Icon = iconMap[t.icon]
-            const selected = t.id === tab
-            const count = countByTab[t.id] ?? 0
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onTab(t.id)}
-                aria-current={selected ? 'page' : undefined}
-                title={`${t.label}｜${t.en}`}
-                className={cx(
-                  'relative flex flex-col items-center justify-center gap-0.5 rounded-t-lg border-b-2 px-1 py-1.5 text-[10px] transition sm:flex-row sm:gap-1 sm:text-xs lg:text-[13px]',
-                  selected
-                    ? 'border-gold bg-gold/10 font-semibold text-gold'
-                    : 'border-transparent text-mute hover:bg-panel hover:text-bone',
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="xl:hidden">{t.short}</span>
-                <span className="hidden xl:inline">{t.label}</span>
-                {active && count > 0 && (
-                  <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-gold px-1 text-center text-[10px] font-bold leading-4 text-ink sm:static">
-                    {count}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </nav>
+        {/* 窄版視窗（< 960px 或側邊浮窗模式）平滑降級為頂部精簡 6 分頁列 */}
+        {!hasDesktopSidebar && (
+          <nav className="mt-2 grid grid-cols-6 gap-0.5 sm:gap-1" aria-label="分頁導覽">
+            {tabs.map((t) => {
+              const Icon = iconMap[t.icon]
+              const selected = t.id === tab
+              const count = countByTab[t.id] ?? 0
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onTab(t.id)}
+                  aria-current={selected ? 'page' : undefined}
+                  title={`${t.label}｜${t.en}`}
+                  className={cx(
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-t-lg border-b-2 px-1 py-1.5 text-[10px] transition sm:flex-row sm:gap-1 sm:text-xs',
+                    selected
+                      ? 'border-gold bg-gold/10 font-semibold text-gold'
+                      : 'border-transparent text-mute hover:bg-panel hover:text-bone',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t.short}</span>
+                  {active && count > 0 && (
+                    <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-gold px-1 text-center font-mono text-[10px] font-bold leading-4 text-ink sm:static">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
+        )}
       </div>
 
       {/* 搜尋結果列 */}
       {active && (
         <div className="border-t border-line bg-panel/95">
-          <div className="mx-auto max-w-6xl px-3 sm:px-4">
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-5">
             <button
               type="button"
               onClick={() => setOpen(!open)}
@@ -186,7 +160,7 @@ export function Header({
             >
               <span className="text-mute">
                 「<span className="text-gold">{query.trim()}</span>」在「{build.shortTitle}」找到{' '}
-                <span className="font-bold text-gold">{results.length}</span> 張相關卡片
+                <span className="font-mono font-bold tabular-nums text-gold">{results.length}</span> 張相關卡片
               </span>
               <ChevronDown className={cx('h-4 w-4 shrink-0 text-mute transition', open && 'rotate-180')} />
             </button>

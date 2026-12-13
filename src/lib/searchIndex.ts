@@ -32,6 +32,16 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
       text: collectText(r),
     })),
     ...b.combos.map((f) => ({ id: f.id, tab: 'overview' as const, title: `連招：${f.title}`, text: collectText(f) })),
+    ...(b.playstyleGuide
+      ? [
+          {
+            id: 'playstyle-keybinds',
+            tab: 'overview' as const,
+            title: '按鍵配置與雙武器切換建議',
+            text: `按鍵 武器切換 Weapon Set ${collectText(b.playstyleGuide)}`,
+          },
+        ]
+      : []),
 
     // 分頁 2
     ...b.levelingStages.map((s) => ({
@@ -64,8 +74,8 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
     {
       id: 'trial-deep-guide',
       tab: 'leveling',
-      title: '試煉實戰避雷指南（絲克瑪聖物苦難／混沌詞綴魂核）',
-      text: `絲克瑪 聖物 榮譽抗性 恩惠 苦難 混沌試煉 魂核 Soul Core ${collectText(sekhemaRelicAffixes)} ${collectText(sekhemaBoons)} ${collectText(sekhemaAfflictions)} ${collectText(chaosHazards)} ${collectText(sharedSoulCores)}`,
+      title: '試煉實戰避雷指南（絲克瑪聖物苦難／混沌詞綴靈魂核心）',
+      text: `絲克瑪 聖物 榮譽抗性 恩惠 苦難 混沌試煉 靈魂核心 魂核 Soul Core ${collectText(sekhemaRelicAffixes)} ${collectText(sekhemaBoons)} ${collectText(sekhemaAfflictions)} ${collectText(chaosHazards)} ${collectText(sharedSoulCores)}`,
     },
 
     // 分頁 3
@@ -141,8 +151,8 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
           {
             id: 'anoint-recipes',
             tab: 'gear' as const,
-            title: '項鍊塗油配方（Distilled Emotions）',
-            text: `項鍊塗油 精煉情緒 Anoint Delirium ${collectText(b.anointRecipes)}`,
+            title: '項鍊塗油配方（Liquid Emotions）',
+            text: `項鍊塗油 液態情感 精煉情緒 Anoint Delirium Liquid Distilled ${collectText(b.anointRecipes)}`,
           },
         ]
       : []),
@@ -159,14 +169,14 @@ export function buildSearchIndex(b: BuildGuide): SearchEntry[] {
     {
       id: 'atlas-endgame-strategy',
       tab: 'gear',
-      title: '異界輿圖機制、碑牌（Tablets）與預兆（Omens）策略',
-      text: `異界輿圖 裂痕 譫妄 祭壇 深淵 碑牌 Tablets 預兆 Omens ${collectText(b.atlasStrategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`,
+      title: '異界輿圖機制、先行者碑牌（Tablets）與預兆（Omens）策略',
+      text: `異界輿圖 裂隙 裂痕 譫妄 祭祀 祭壇 深淵 先行者碑牌 前驅者碑牌 碑牌 Tablets 預兆 Omens ${collectText(b.atlasStrategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`,
     },
     {
       id: 'waystone-regex',
       tab: 'gear',
-      title: '異界輿圖石避雷詞綴 ＋ Regex 產生器',
-      text: `輿圖石 Waystone 避雷 Regex ${collectText(sharedWaystoneMods)}`,
+      title: '異界換界石避雷詞綴 ＋ Regex 產生器',
+      text: `換界石 輿圖石 Waystone 避雷 Regex ${collectText(sharedWaystoneMods)}`,
     },
     ...b.tradePresets.map((p) => ({
       id: p.id,

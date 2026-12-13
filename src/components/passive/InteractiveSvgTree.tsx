@@ -7,12 +7,17 @@ import {
   Crosshair,
   Download,
   ImagePlus,
+  Link2,
   Maximize2,
   Minus,
+  MousePointer2,
   Move,
   Plus,
+  PlusCircle,
   RotateCcw,
   Sparkles,
+  Trash2,
+  Undo2,
   Upload,
   X,
 } from 'lucide-react'
@@ -22,7 +27,7 @@ import type { AttrNodeType, NotableGlyph, PassiveNodeKind, PassiveTreeNode, Weap
 import { Badge } from '../ui/Card'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { HL, Rich } from '../ui/Highlight'
-import { copyText } from '../../lib/browser'
+import { copyText, uid } from '../../lib/browser'
 import { accentStyles, cx } from '../../lib/styles'
 
 const MIN_ZOOM = 0.7
@@ -38,10 +43,13 @@ const ATTR_COLORS: Record<AttrNodeType, string> = {
 const KIND_LABELS: Record<PassiveNodeKind, string> = {
   start: '職業起點',
   notable: '核心大點',
+  keystone: '基石天賦',
   jewel: '珠寶插槽',
   attr: '屬性節點',
   small: '過路小點',
 }
+
+type CanvasTool = 'select' | 'add' | 'connect'
 
 export type WeaponSetFilter = 'all' | 'set1' | 'set2'
 export type TreeLangMode = 'both' | 'zh' | 'en'
@@ -53,7 +61,7 @@ const WEAPON_SET_COLORS: Record<WeaponSetId, { stroke: string; glow: string; lab
 }
 
 function getNodeWeaponSet(n: PassiveTreeNode): WeaponSetId {
-  if (n.kind === 'start' || n.kind === 'jewel') return 'shared'
+  if (n.kind === 'start' || n.kind === 'jewel' || n.kind === 'keystone') return 'shared'
   return n.weaponSet ?? 'shared'
 }
 
@@ -123,7 +131,7 @@ export function InteractiveSvgTree({
   showAdvancedTools = false,
   lang = 'both',
 }: Props) {
-  const { build } = useBuild()
+  const { build, editMode, updateActiveBuild } = useBuild()
   const { active: searchActive, matches } = useSearch()
   const tree = build.passiveTree
   const VIEW_W = tree.config.viewWidth
@@ -167,10 +175,50 @@ export function InteractiveSvgTree({
 
   const [coordOverrides, setCoordOverrides] = useBuildState<CoordMap>('node-coord-overrides', {})
   const [calibrating, setCalibrating] = useState(false)
+  const [canvasTool, setCanvasTool] = useState<CanvasTool>('select')
+  const [autoConnectNew, setAutoConnectNew] = useState(true)
+  const [connectSourceId, setConnectSourceId] = useState<string | null>(null)
+  const [undoStack, setUndoStack] = useState<PassiveTreeNode[][]>([])
+  const [editorRuleMsg, setEditorRuleMsg] = useState<string | null>(null)
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [copiedJson, setCopiedJson] = useState(false)
   const [copiedNodeKey, setCopiedNodeKey] = useState<string | null>(null)
+
+  const showRuleHint = (text: string) => {
+    setEditorRuleMsg(text)
+    window.setTimeout(() => setEditorRuleMsg((cur) => (cur === text ? null : cur)), 3200)
+  }
+
+  /** 將當前主天賦節點快照推入撤銷堆疊（最多保留 30 步） */
+  const pushUndo = useCallback(() => {
+    setUndoStack((prev) => [...prev.slice(-29), JSON.parse(JSON.stringify(tree.nodes)) as PassiveTreeNode[]])
+  }, [tree.nodes])
+
+  const mutateTreeNodes = useCallback(
+    (fn: (prevNodes: PassiveTreeNode[]) => PassiveTreeNode[], recordUndo = true) => {
+      if (!editMode) return
+      if (recordUndo) pushUndo()
+      updateActiveBuild((prev) => ({
+        ...prev,
+        passiveTree: {
+          ...prev.passiveTree,
+          nodes: fn(prev.passiveTree.nodes),
+        },
+      }))
+    },
+    [editMode, pushUndo, updateActiveBuild],
+  )
+
+  const handleUndo = () => {
+    if (!editMode || undoStack.length === 0) return
+    const prevNodes = undoStack[undoStack.length - 1]
+    setUndoStack((s) => s.slice(0, -1))
+    updateActiveBuild((prev) => ({
+      ...prev,
+      passiveTree: { ...prev.passiveTree, nodes: prevNodes },
+    }))
+  }
 
   const handleCopyNodeName = async (key: string, text: string) => {
     const clean = text.trim()
@@ -195,9 +243,11 @@ export function InteractiveSvgTree({
     originY: 0,
     moved: false,
   })
-  const nodeDragRef = useRef<{ nodeId: string | null; pointerId: number; moved: boolean }>({
+  const nodeDragRef = useRef<{ nodeId: string | null; pointerId: number; startX: number; startY: number; moved: boolean }>({
     nodeId: null,
     pointerId: -1,
+    startX: 0,
+    startY: 0,
     moved: false,
   })
 
@@ -242,7 +292,7 @@ export function InteractiveSvgTree({
   }, [nodes, level])
 
   const unlockedCount = useMemo(
-    () => nodes.filter((n) => n.kind !== 'start' && n.unlockLevel <= level).length,
+    () => nodes.filter((n) => n.kind !== 'start' && n.allocated !== false && n.unlockLevel <= level).length,
     [nodes, level],
   )
   const totalInteractiveNodes = Math.max(0, nodes.length - 1)
@@ -250,6 +300,7 @@ export function InteractiveSvgTree({
 
   const weaponSetCounts = useMemo(() => {
     let sharedTotal = 0
+    let sharedUnlocked = 0
     let set1Total = 0
     let set2Total = 0
     let set1Unlocked = 0
@@ -257,17 +308,27 @@ export function InteractiveSvgTree({
     for (const n of nodes) {
       if (n.kind === 'start') continue
       const ws = getNodeWeaponSet(n)
+      const isOn = n.allocated !== false && n.unlockLevel <= level
       if (ws === 'set1') {
         set1Total += 1
-        if (n.unlockLevel <= level) set1Unlocked += 1
+        if (isOn) set1Unlocked += 1
       } else if (ws === 'set2') {
         set2Total += 1
-        if (n.unlockLevel <= level) set2Unlocked += 1
+        if (isOn) set2Unlocked += 1
       } else {
         sharedTotal += 1
+        if (isOn) sharedUnlocked += 1
       }
     }
-    return { sharedTotal, set1Total, set2Total, set1Unlocked, set2Unlocked, hasWeaponSets: set1Total > 0 || set2Total > 0 }
+    return {
+      sharedTotal,
+      sharedUnlocked,
+      set1Total,
+      set2Total,
+      set1Unlocked,
+      set2Unlocked,
+      hasWeaponSets: set1Total > 0 || set2Total > 0,
+    }
   }, [nodes, level])
 
   const applyCustomBg = useCallback(
@@ -412,11 +473,26 @@ export function InteractiveSvgTree({
 
   const handleSvgPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (nodeDragRef.current.nodeId && nodeDragRef.current.pointerId === e.pointerId) {
+      if (!nodeDragRef.current.moved) {
+        const dist = Math.hypot(e.clientX - nodeDragRef.current.startX, e.clientY - nodeDragRef.current.startY)
+        if (dist <= 4) return
+        nodeDragRef.current.moved = true
+        if (editMode) pushUndo()
+        setDraggingNodeId(nodeDragRef.current.nodeId)
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          /* ignore */
+        }
+      }
       const pt = clientToWorld(e.clientX, e.clientY)
       if (!pt) return
-      nodeDragRef.current.moved = true
       const nid = nodeDragRef.current.nodeId
-      setCoordOverrides((prev) => ({ ...prev, [nid]: pt }))
+      if (editMode) {
+        mutateTreeNodes((list) => list.map((n) => (n.id === nid ? { ...n, x: pt.x, y: pt.y } : n)), false)
+      } else {
+        setCoordOverrides((prev) => ({ ...prev, [nid]: pt }))
+      }
       return
     }
 
@@ -453,19 +529,88 @@ export function InteractiveSvgTree({
     }
   }
 
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (panDragRef.current.moved) return
+    if (!editMode || canvasTool !== 'add') return
+    const pt = clientToWorld(e.clientX, e.clientY)
+    if (!pt) return
+    const newId = `n-${uid()}`
+    const prevSel = selectedId && nodeMap.has(selectedId) ? selectedId : null
+    const nextWs: WeaponSetId = weaponFilter === 'set1' ? 'set1' : weaponFilter === 'set2' ? 'set2' : 'shared'
+    const newNode: PassiveTreeNode = {
+      id: newId,
+      name: '新天賦節點',
+      en: 'Custom Node',
+      x: pt.x,
+      y: pt.y,
+      kind: 'notable',
+      accent: nextWs === 'set1' ? 'fire' : nextWs === 'set2' ? 'gas' : 'gold',
+      unlockLevel: level,
+      stepOrder: nodes.length,
+      stageId: tree.stages[0]?.id ?? 'ps-1',
+      connections: autoConnectNew && prevSel ? [prevSel] : [],
+      effect: '點擊下方編輯此節點的效果說明。',
+      reason: '自訂規劃節點。',
+      labelPos: 'right',
+      weaponSet: nextWs,
+      allocated: true,
+    }
+    mutateTreeNodes((list) => {
+      const updated =
+        autoConnectNew && prevSel
+          ? list.map((n) => (n.id === prevSel ? { ...n, connections: [...new Set([...n.connections, newId])] } : n))
+          : list
+      return [...updated, newNode]
+    })
+    setSelectedId(newId)
+  }
+
   const handleNodePointerDown = (e: ReactPointerEvent<SVGGElement>, node: PassiveTreeNode) => {
-    if (!calibrating) return
+    const canDrag = calibrating || (editMode && canvasTool === 'select')
+    if (!canDrag) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
     e.stopPropagation()
-    nodeDragRef.current = { nodeId: node.id, pointerId: e.pointerId, moved: false }
-    setDraggingNodeId(node.id)
-    setSelectedId(node.id)
-    svgRef.current?.setPointerCapture(e.pointerId)
+    nodeDragRef.current = { nodeId: node.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false }
   }
 
   const handleNodeClick = (node: PassiveTreeNode) => {
     if (panDragRef.current.moved || nodeDragRef.current.moved) {
       nodeDragRef.current.moved = false
+      return
+    }
+    if (editMode && canvasTool === 'connect') {
+      if (!connectSourceId) {
+        setConnectSourceId(node.id)
+        setSelectedId(node.id)
+        return
+      }
+      if (connectSourceId === node.id) {
+        setConnectSourceId(null)
+        return
+      }
+      const aId = connectSourceId
+      const bId = node.id
+      const aNode = nodeMap.get(aId)
+      const exists = Boolean(aNode?.connections.includes(bId) || node.connections.includes(aId))
+      mutateTreeNodes((list) =>
+        list.map((item) => {
+          if (item.id === aId) {
+            return {
+              ...item,
+              connections: exists ? item.connections.filter((c) => c !== bId) : [...new Set([...item.connections, bId])],
+            }
+          }
+          if (item.id === bId) {
+            return {
+              ...item,
+              connections: exists ? item.connections.filter((c) => c !== aId) : [...new Set([...item.connections, aId])],
+            }
+          }
+          return item
+        }),
+      )
+      setConnectSourceId(null)
+      setSelectedId(bId)
       return
     }
     setSelectedId((cur) => (cur === node.id ? null : node.id))
@@ -491,7 +636,7 @@ export function InteractiveSvgTree({
     <div className="space-y-3">
       <div
         className={cx(
-          'overflow-hidden rounded-xl border bg-[#07090d] shadow-[0_0_32px_rgba(0,0,0,0.55)] transition',
+          'tree-canvas-frame overflow-hidden rounded-xl border transition',
           calibrating ? 'border-fire/70 ring-1 ring-fire/40' : 'border-gold/35',
         )}
       >
@@ -504,7 +649,8 @@ export function InteractiveSvgTree({
                 {unlockedCount}/{totalInteractiveNodes}
               </strong>
             </span>
-            {weaponSetCounts.hasWeaponSets && (
+            <span className="font-mono text-[#fbbf24]">共用 {weaponSetCounts.sharedUnlocked}</span>
+            {(weaponSetCounts.hasWeaponSets || editMode) && (
               <>
                 <span className="font-mono text-[#f87171]">Set I {weaponSetCounts.set1Unlocked}/{weaponSetCounts.set1Total}</span>
                 <span className="font-mono text-[#4ade80]">Set II {weaponSetCounts.set2Unlocked}/{weaponSetCounts.set2Total}</span>
@@ -546,6 +692,84 @@ export function InteractiveSvgTree({
             </button>
           </div>
         </div>
+
+        {/* 編輯模式畫布工具列（點選 / 新增節點 / 連線斷線 / 撤銷 / 換底圖） */}
+        {editMode && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gas/40 bg-gas/10 px-2.5 py-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: 'select', label: '點選／拖曳', icon: MousePointer2 },
+                  { id: 'add', label: '新增節點', icon: PlusCircle },
+                  { id: 'connect', label: '連線／斷線', icon: Link2 },
+                ] as const
+              ).map((tool) => {
+                const Icon = tool.icon
+                const active = canvasTool === tool.id
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => {
+                      setCanvasTool(tool.id)
+                      setConnectSourceId(null)
+                    }}
+                    className={cx(
+                      'inline-flex items-center gap-1 rounded-md border px-2 py-1 font-bold transition',
+                      active ? 'border-gas bg-gas text-ink' : 'border-line bg-ink text-mute hover:text-bone',
+                    )}
+                  >
+                    <Icon className="h-3 w-3" />
+                    <span>{tool.label}</span>
+                  </button>
+                )
+              })}
+              {canvasTool === 'add' && (
+                <label className="ml-1 inline-flex cursor-pointer items-center gap-1 text-[10px] text-bone/85">
+                  <input
+                    type="checkbox"
+                    checked={autoConnectNew}
+                    onChange={(e) => setAutoConnectNew(e.target.checked)}
+                    className="accent-gas"
+                  />
+                  自動接續前點
+                </label>
+              )}
+              {canvasTool === 'connect' && (
+                <span className="ml-1 text-[10px] text-ice">
+                  {connectSourceId ? `已選起點「${nodeMap.get(connectSourceId)?.name}」，點第二顆切換連線` : '依序點兩顆節點建立／斷開連線'}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={undoStack.length === 0}
+                onClick={handleUndo}
+                title="撤銷上一步"
+                className="inline-flex items-center gap-1 rounded border border-line bg-ink px-2 py-1 text-[10px] font-bold text-mute hover:border-gold/50 hover:text-gold disabled:opacity-35"
+              >
+                <Undo2 className="h-3 w-3" />
+                撤銷 ({undoStack.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1 rounded border border-gold/45 bg-gold/12 px-2 py-1 text-[10px] font-bold text-gold hover:bg-gold hover:text-ink"
+              >
+                <Upload className="h-3 w-3" />
+                換底圖
+              </button>
+            </div>
+          </div>
+        )}
+
+        {editorRuleMsg && (
+          <div className="border-b border-fire/40 bg-fire/12 px-3 py-1.5 text-[11px] font-semibold text-fire">
+            {editorRuleMsg}
+          </div>
+        )}
 
         {/* 校準與換底圖進階列（預設收合，點右上「⚙️ 校準／書籤」才展開） */}
         {(showAdvancedTools || calibrating) && (
@@ -685,11 +909,19 @@ export function InteractiveSvgTree({
           <svg
             ref={svgRef}
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-            className={cx('h-full w-full', draggingNodeId ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing')}
+            className={cx(
+              'h-full w-full',
+              editMode && canvasTool === 'add'
+                ? 'cursor-crosshair'
+                : draggingNodeId
+                  ? 'cursor-grabbing'
+                  : 'cursor-grab active:cursor-grabbing',
+            )}
             onPointerDown={handleSvgPointerDown}
             onPointerMove={handleSvgPointerMove}
             onPointerUp={handleSvgPointerUp}
             onPointerCancel={handleSvgPointerUp}
+            onClick={handleSvgClick}
             role="img"
             aria-label={`${build.title} 互動天賦樹`}
           >
@@ -776,8 +1008,8 @@ export function InteractiveSvgTree({
               {/* 第二層：透明 SVG 發光連線（支援 Weapon Set I 紅線／Set II 綠線／共用金線） */}
               <g>
                 {edges.map(({ key, a, b }) => {
-                  const aOn = a.unlockLevel <= level
-                  const bOn = b.unlockLevel <= level
+                  const aOn = a.allocated !== false && a.unlockLevel <= level
+                  const bOn = b.allocated !== false && b.unlockLevel <= level
                   const bothOn = aOn && bOn
                   const edgeWs = getEdgeWeaponSet(a, b)
                   const dimmedByWs =
@@ -845,9 +1077,9 @@ export function InteractiveSvgTree({
               {/* 第三層：發光節點 */}
               <g>
                 {nodes.map((n) => {
-                  const unlocked = n.unlockLevel <= level
-                  const isNext = nextWindowIds.has(n.id)
-                  const isSelected = selectedId === n.id
+                  const unlocked = n.allocated !== false && n.unlockLevel <= level
+                  const isNext = n.allocated !== false && nextWindowIds.has(n.id)
+                  const isSelected = selectedId === n.id || connectSourceId === n.id
                   const isHovered = hoveredId === n.id
                   const isDragging = draggingNodeId === n.id
                   const nodeWs = getNodeWeaponSet(n)
@@ -877,11 +1109,11 @@ export function InteractiveSvgTree({
                       onPointerLeave={() => setHoveredId((cur) => (cur === n.id ? null : cur))}
                     >
                       <title>{`${n.name}${n.en ? ` (${n.en})` : ''} · Lv.${n.unlockLevel}${nodeWs !== 'shared' ? ` · ${WEAPON_SET_COLORS[nodeWs].badge}` : ''}`}</title>
-                      <circle r={n.kind === 'start' ? 16 : n.kind === 'notable' || n.kind === 'jewel' ? 11.5 : 7.5} fill="transparent" />
+                      <circle r={n.kind === 'start' ? 16 : n.kind === 'keystone' ? 13 : n.kind === 'notable' || n.kind === 'jewel' ? 11.5 : 7.5} fill="transparent" />
 
-                      {calibrating && (isHovered || isDragging) && (
+                      {(calibrating || (editMode && canvasTool === 'select')) && (isHovered || isDragging) && (
                         <circle
-                          r={n.kind === 'start' ? 19 : n.kind === 'notable' || n.kind === 'jewel' ? 14 : 9}
+                          r={n.kind === 'start' ? 19 : n.kind === 'keystone' ? 15.5 : n.kind === 'notable' || n.kind === 'jewel' ? 14 : 9}
                           fill="none"
                           stroke="#fb923c"
                           strokeWidth="1.5"
@@ -891,10 +1123,10 @@ export function InteractiveSvgTree({
 
                       {isNext && (
                         <circle
-                          r={n.kind === 'notable' ? 12.2 : n.kind === 'jewel' ? 12.2 : 6.6}
+                          r={n.kind === 'keystone' ? 14.5 : n.kind === 'notable' ? 12.2 : n.kind === 'jewel' ? 12.2 : 6.6}
                           fill="none"
                           stroke={build.theme.ice}
-                          strokeWidth={n.kind === 'notable' ? 1.8 : 1.3}
+                          strokeWidth={n.kind === 'notable' || n.kind === 'keystone' ? 1.8 : 1.3}
                           className="poe-breathe"
                           filter="url(#poe-glow-next)"
                         />
@@ -902,13 +1134,34 @@ export function InteractiveSvgTree({
 
                       {(isSelected || searchHit) && (
                         <circle
-                          r={n.kind === 'start' ? 18.5 : n.kind === 'notable' || n.kind === 'jewel' ? 13 : 7.2}
+                          r={n.kind === 'start' ? 18.5 : n.kind === 'keystone' ? 15.5 : n.kind === 'notable' || n.kind === 'jewel' ? 13 : 7.2}
                           fill="none"
-                          stroke={searchHit ? '#facc15' : '#fbbf24'}
+                          stroke={connectSourceId === n.id ? '#38bdf8' : searchHit ? '#facc15' : '#fbbf24'}
                           strokeWidth="1.8"
                           strokeDasharray={searchHit ? undefined : '3.5 2.5'}
                           filter="url(#poe-glow)"
                         />
+                      )}
+
+                      {n.kind === 'keystone' && (
+                        <g filter={unlocked ? 'url(#poe-glow)' : undefined}>
+                          {unlocked && <circle r="13.5" fill="#fbbf24" opacity="0.22" />}
+                          <polygon
+                            points="0,-11.5 9.5,-6 9.5,6 0,11.5 -9.5,6 -9.5,-6"
+                            fill={unlocked ? '#21150c' : '#0b0e14'}
+                            fillOpacity="0.94"
+                            stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#94a3b8'}
+                            strokeWidth={isSelected || isHovered ? 2.6 : 2}
+                          />
+                          <polygon
+                            points="0,-7 5.8,-3.6 5.8,3.6 0,7 -5.8,3.6 -5.8,-3.6"
+                            fill={unlocked ? '#fb923c' : '#1e2430'}
+                            fillOpacity={unlocked ? 0.35 : 0.45}
+                            stroke={unlocked ? '#fef3c7' : '#64748b'}
+                            strokeWidth="0.9"
+                          />
+                          <circle r="2.2" fill={unlocked ? '#fef3c7' : '#94a3b8'} />
+                        </g>
                       )}
 
                       {n.kind === 'start' && (
@@ -997,9 +1250,9 @@ export function InteractiveSvgTree({
               {/* 第四層：最上層標籤與懸浮提示（永遠不被節點圓圈遮擋） */}
               <g pointerEvents="none">
                 {nodes.map((n) => {
-                  const unlocked = n.unlockLevel <= level
-                  const isNext = nextWindowIds.has(n.id)
-                  const isSelected = selectedId === n.id
+                  const unlocked = n.allocated !== false && n.unlockLevel <= level
+                  const isNext = n.allocated !== false && nextWindowIds.has(n.id)
+                  const isSelected = selectedId === n.id || connectSourceId === n.id
                   const isHovered = hoveredId === n.id
                   const isDragging = draggingNodeId === n.id
                   const nodeWs = getNodeWeaponSet(n)
@@ -1007,7 +1260,7 @@ export function InteractiveSvgTree({
                     (weaponFilter === 'set1' && nodeWs === 'set2') ||
                     (weaponFilter === 'set2' && nodeWs === 'set1')
 
-                  if (n.kind === 'start' || n.kind === 'notable' || n.kind === 'jewel') {
+                  if (n.kind === 'start' || n.kind === 'notable' || n.kind === 'keystone' || n.kind === 'jewel') {
                     return (
                       <g key={`lbl-${n.id}`} transform={`translate(${n.x}, ${n.y})`} opacity={dimmedByWs ? 0.16 : 1}>
                         <NodeLabel node={n} unlocked={unlocked} isNext={isNext} nextColor={build.theme.ice} lang={lang} />
@@ -1192,6 +1445,178 @@ export function InteractiveSvgTree({
                 <Sparkles className="h-3.5 w-3.5" />
                 將滑桿跳至 Lv.{selectedNode.unlockLevel} 預覽
               </button>
+            </div>
+          )}
+
+          {/* 編輯模式：精簡節點屬性編輯面板 */}
+          {editMode && (
+            <div className="mt-3 space-y-2 border-t border-dashed border-gas/40 pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-gas">編輯節點屬性</span>
+                <div className="flex items-center gap-1.5">
+                  {selectedNode.kind !== 'start' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          mutateTreeNodes((list) =>
+                            list.map((n) =>
+                              n.id === selectedNode.id ? { ...n, allocated: n.allocated === false ? true : false } : n,
+                            ),
+                          )
+                        }
+                        className={cx(
+                          'rounded border px-2 py-0.5 text-[11px] font-bold',
+                          selectedNode.allocated === false
+                            ? 'border-line bg-ink text-mute'
+                            : 'border-gold/60 bg-gold/15 text-gold',
+                        )}
+                      >
+                        {selectedNode.allocated === false ? '未啟用（點此啟用）' : '已啟用（點此取消）'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const delId = selectedNode.id
+                          mutateTreeNodes((list) =>
+                            list
+                              .filter((n) => n.id !== delId)
+                              .map((n) => ({ ...n, connections: n.connections.filter((c) => c !== delId) })),
+                          )
+                          setSelectedId(null)
+                        }}
+                        className="inline-flex items-center gap-1 rounded border border-fire/50 bg-fire/10 px-2 py-0.5 text-[11px] font-bold text-fire hover:bg-fire hover:text-ink"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        刪除節點
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={selectedNode.name}
+                  onChange={(e) =>
+                    mutateTreeNodes(
+                      (list) => list.map((n) => (n.id === selectedNode.id ? { ...n, name: e.target.value } : n)),
+                      false,
+                    )
+                  }
+                  placeholder="中文名稱"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={selectedNode.en ?? ''}
+                  onChange={(e) =>
+                    mutateTreeNodes(
+                      (list) => list.map((n) => (n.id === selectedNode.id ? { ...n, en: e.target.value } : n)),
+                      false,
+                    )
+                  }
+                  placeholder="English Name"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                <select
+                  value={selectedNode.kind}
+                  disabled={selectedNode.kind === 'start'}
+                  onChange={(e) => {
+                    const nextKind = e.target.value as PassiveNodeKind
+                    const forceShared = nextKind === 'keystone' || nextKind === 'jewel'
+                    if (forceShared && selectedNode.weaponSet && selectedNode.weaponSet !== 'shared') {
+                      showRuleHint('基石天賦與珠寶插槽依 PoE2 規則固定為共用天賦，已自動重設為「共用」。')
+                    }
+                    mutateTreeNodes((list) =>
+                      list.map((n) =>
+                        n.id === selectedNode.id
+                          ? { ...n, kind: nextKind, weaponSet: forceShared ? 'shared' : n.weaponSet }
+                          : n,
+                      ),
+                    )
+                  }}
+                  className="h-7 rounded border border-line bg-ink px-1.5 text-[11px] text-bone focus:outline-none disabled:opacity-50"
+                >
+                  <option value="notable">核心大點 Notable</option>
+                  <option value="keystone">基石天賦 Keystone</option>
+                  <option value="jewel">珠寶插槽 Jewel</option>
+                  <option value="small">過路小點 Small</option>
+                  <option value="attr">屬性節點 Attr</option>
+                  {selectedNode.kind === 'start' && <option value="start">職業起點</option>}
+                </select>
+
+                <select
+                  value={getNodeWeaponSet(selectedNode)}
+                  onChange={(e) => {
+                    const nextWs = e.target.value as WeaponSetId
+                    if (
+                      nextWs !== 'shared' &&
+                      (selectedNode.kind === 'keystone' || selectedNode.kind === 'jewel' || selectedNode.kind === 'start')
+                    ) {
+                      showRuleHint('基石天賦、珠寶插槽與起點不可設為武器組專屬點數（PoE2 規則限制）。')
+                      return
+                    }
+                    mutateTreeNodes((list) =>
+                      list.map((n) => (n.id === selectedNode.id ? { ...n, weaponSet: nextWs } : n)),
+                    )
+                  }}
+                  className="h-7 rounded border border-line bg-ink px-1.5 text-[11px] text-bone focus:outline-none"
+                >
+                  <option value="shared">共用（金線）</option>
+                  <option value="set1">Set I（紅線）</option>
+                  <option value="set2">Set II（綠線）</option>
+                </select>
+
+                <label className="flex items-center gap-1 rounded border border-line bg-ink px-2 text-[11px] text-mute">
+                  <span>Lv.</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={85}
+                    value={selectedNode.unlockLevel}
+                    onChange={(e) => {
+                      const lv = Math.max(1, Math.min(85, Number(e.target.value) || 1))
+                      mutateTreeNodes(
+                        (list) => list.map((n) => (n.id === selectedNode.id ? { ...n, unlockLevel: lv } : n)),
+                        false,
+                      )
+                    }}
+                    className="w-full bg-transparent font-mono text-bone focus:outline-none"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={selectedNode.effect}
+                  onChange={(e) =>
+                    mutateTreeNodes(
+                      (list) => list.map((n) => (n.id === selectedNode.id ? { ...n, effect: e.target.value } : n)),
+                      false,
+                    )
+                  }
+                  placeholder="核心效果說明…"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={selectedNode.reason}
+                  onChange={(e) =>
+                    mutateTreeNodes(
+                      (list) => list.map((n) => (n.id === selectedNode.id ? { ...n, reason: e.target.value } : n)),
+                      false,
+                    )
+                  }
+                  placeholder="點選理由／備註…"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+              </div>
             </div>
           )}
         </div>

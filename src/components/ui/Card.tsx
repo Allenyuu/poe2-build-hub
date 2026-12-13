@@ -24,9 +24,9 @@ export function Card({ id, searchText, accent = 'gold', className, children }: C
     <section
       id={id}
       className={cx(
-        'compact-card relative rounded-xl border bg-panel p-3 transition-all duration-200 sm:p-3.5',
-        accentStyles[accent].border,
-        participates && hit && 'ring-2 ring-gold/70 shadow-[0_0_24px_rgba(200,168,107,0.18)]',
+        'compact-card theme-surface relative rounded-xl border border-line bg-panel p-3.5 shadow-[var(--ui-card-shadow)] transition-all duration-150 sm:p-4',
+        accent !== 'gold' && accentStyles[accent].border,
+        participates && hit && 'ring-2 ring-gold/70',
         participates && !hit && 'opacity-35',
         className,
       )}

@@ -18,7 +18,7 @@ export function AtlasEndgameSection() {
     <Card
       id="atlas-endgame-strategy"
       accent="gold"
-      searchText={`異界輿圖 裂痕 譫妄 祭壇 深淵 碑牌 Tablets 預兆 Omens ${collectText(strategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`}
+      searchText={`異界輿圖 裂隙 裂痕 譫妄 祭祀 祭壇 深淵 先行者碑牌 碑牌 Tablets 換界石 輿圖石 預兆 Omens ${collectText(strategy ?? {})} ${collectText(sharedTabletAffixes)} ${collectText(sharedOmens)}`}
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold text-gold">異界機制・碑牌・預兆速查</span>
@@ -82,7 +82,7 @@ export function AtlasEndgameSection() {
             <thead className="bg-panel2 text-[10px] text-gold">
               <tr>
                 <th className="w-12 px-2.5 py-1.5">優先</th>
-                <th className="px-2.5 py-1.5">碑牌核心詞綴（Tablets）</th>
+                <th className="px-2.5 py-1.5">先行者碑牌核心詞綴（Tablets）</th>
                 <th className="px-2.5 py-1.5">效益</th>
               </tr>
             </thead>

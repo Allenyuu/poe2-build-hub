@@ -1,14 +1,14 @@
 import type { WaystoneMod } from '../../types/build'
 
-/** 全職業共用異界輿圖石避雷詞綴庫（中／英文 Regex 對應） */
+/** 全職業共用異界換界石（Waystone，舊稱輿圖石）避雷詞綴庫（中／英文 Regex 對應） */
 export const sharedWaystoneMods: WaystoneMod[] = [
   {
     id: 'ws-cdr',
-    labelZh: '降低冷卻回復速度',
+    labelZh: '降低冷卻時間恢復率',
     labelEn: 'Less Cooldown Recovery Rate',
-    regexZh: '冷卻回復',
+    regexZh: '冷卻.*恢復|冷卻回復',
     regexEn: 'cooldown recovery',
-    reason: '嚴重拖慢冷卻技能（手榴彈／陷阱／位移）充能循環。',
+    reason: '嚴重拖慢冷卻技能（擲彈／陷阱／位移）充能循環。',
     severity: 'danger',
   },
   {

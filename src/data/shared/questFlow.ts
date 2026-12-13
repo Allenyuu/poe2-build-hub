@@ -241,7 +241,7 @@ export const sharedQuestFlow: QuestFlowStep[] = [
     zone: '吉卡尼機械廳 ➔ 聖所',
     zoneEn: "Jiquani's Machinarium → Sanctum",
     kind: 'reward',
-    objective: '機械廳殺「殘骸黑顎（Blackjaw）」拿火抗；進聖所插雙魂核殺茲科亞特爾拿大魂核。',
+    objective: '機械廳殺「殘骸黑顎（Blackjaw）」拿火抗；進聖所插雙靈魂核心殺茲科亞特爾拿大靈魂核心。',
     rewardTag: '+10% 火焰抗性',
   },
   {

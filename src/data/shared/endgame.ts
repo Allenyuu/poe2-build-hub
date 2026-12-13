@@ -10,12 +10,12 @@ export interface DistilledEmotionMeta {
   border: string
 }
 
-/** 精煉情緒瓶（Distilled Emotions）10 階色票與中英文對照，供項鍊塗油卡片渲染 */
+/** 液態情感（Liquid Emotions，舊稱精煉情緒 Distilled Emotions）10 階色票與中英文對照，供項鍊塗油卡片渲染 */
 export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   ire: {
     id: 'ire',
-    name: '精煉之怒',
-    en: 'Distilled Ire',
+    name: '液態憤怒',
+    en: 'Liquid Ire',
     order: 1,
     hex: '#f87171',
     bg: 'rgba(248, 113, 113, 0.16)',
@@ -23,8 +23,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   guilt: {
     id: 'guilt',
-    name: '精煉之疚',
-    en: 'Distilled Guilt',
+    name: '液態內疚',
+    en: 'Liquid Guilt',
     order: 2,
     hex: '#fb923c',
     bg: 'rgba(251, 146, 60, 0.16)',
@@ -32,8 +32,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   greed: {
     id: 'greed',
-    name: '精煉之貪',
-    en: 'Distilled Greed',
+    name: '液態貪婪',
+    en: 'Liquid Greed',
     order: 3,
     hex: '#facc15',
     bg: 'rgba(250, 204, 21, 0.16)',
@@ -41,8 +41,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   paranoia: {
     id: 'paranoia',
-    name: '精煉之妄',
-    en: 'Distilled Paranoia',
+    name: '液態偏執',
+    en: 'Liquid Paranoia',
     order: 4,
     hex: '#a3e635',
     bg: 'rgba(163, 230, 53, 0.16)',
@@ -50,8 +50,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   envy: {
     id: 'envy',
-    name: '精煉之妒',
-    en: 'Distilled Envy',
+    name: '液態嫉妒',
+    en: 'Liquid Envy',
     order: 5,
     hex: '#4ade80',
     bg: 'rgba(74, 222, 128, 0.16)',
@@ -59,8 +59,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   disgust: {
     id: 'disgust',
-    name: '精煉之厭',
-    en: 'Distilled Disgust',
+    name: '液態憎惡',
+    en: 'Liquid Disgust',
     order: 6,
     hex: '#2dd4bf',
     bg: 'rgba(45, 212, 191, 0.16)',
@@ -68,8 +68,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   despair: {
     id: 'despair',
-    name: '精煉之絕',
-    en: 'Distilled Despair',
+    name: '液態絕望',
+    en: 'Liquid Despair',
     order: 7,
     hex: '#38bdf8',
     bg: 'rgba(56, 189, 248, 0.16)',
@@ -77,8 +77,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   fear: {
     id: 'fear',
-    name: '精煉之懼',
-    en: 'Distilled Fear',
+    name: '液態恐懼',
+    en: 'Liquid Fear',
     order: 8,
     hex: '#818cf8',
     bg: 'rgba(129, 140, 248, 0.16)',
@@ -86,8 +86,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   suffering: {
     id: 'suffering',
-    name: '精煉之苦',
-    en: 'Distilled Suffering',
+    name: '液態受難',
+    en: 'Liquid Suffering',
     order: 9,
     hex: '#c084fc',
     bg: 'rgba(192, 132, 252, 0.16)',
@@ -95,8 +95,8 @@ export const DISTILLED_EMOTIONS: Record<EmotionTier, DistilledEmotionMeta> = {
   },
   isolation: {
     id: 'isolation',
-    name: '精煉之孤',
-    en: 'Distilled Isolation',
+    name: '液態孤立',
+    en: 'Liquid Isolation',
     order: 10,
     hex: '#f472b6',
     bg: 'rgba(244, 114, 182, 0.16)',
@@ -112,7 +112,7 @@ export interface TabletAffixGuide {
   note: string
 }
 
-/** 異界前驅者碑牌（Precursor Tablets）通用核心詞綴推薦 */
+/** 異界先行者碑牌（Precursor Tablets）通用核心詞綴推薦 */
 export const sharedTabletAffixes: TabletAffixGuide[] = [
   {
     id: 'tab-quant',
@@ -133,7 +133,7 @@ export const sharedTabletAffixes: TabletAffixGuide[] = [
     tier: 'T1',
     zh: '怪物群大小增加（Monster Pack Size）',
     en: '#% increased Pack Size',
-    note: '同時拉高刷圖經驗、獵巫人屍爆連鎖密度與裂痕／譫妄總擊殺數。',
+    note: '同時拉高刷圖經驗、女巫獵人屍爆連鎖密度與裂隙／譫妄總擊殺數。',
   },
   {
     id: 'tab-rarity',
@@ -145,16 +145,16 @@ export const sharedTabletAffixes: TabletAffixGuide[] = [
   {
     id: 'tab-waystone',
     tier: 'T2',
-    zh: '輿圖石掉落機率增加（Waystone Drop Chance）',
+    zh: '換界石掉落機率增加（Waystone Drop Chance）',
     en: '#% increased Waystones found in your Maps',
     note: '拓荒爬 T1～T15 階段缺圖時優先放，維持穩定永續刷圖不斷檔。',
   },
   {
     id: 'tab-mechanic',
     tier: 'T2',
-    zh: '額外裂痕／祭壇／譫妄裂片與特殊怪加成',
+    zh: '額外裂隙／祭祀／譫妄裂片與特殊怪加成',
     en: 'Additional Breach Splinters / Delirium / Abyssal Density',
-    note: '專刷單一機制時（如裂痕碑牌），優先找額外裂痕數與碎片掉落加成。',
+    note: '專刷單一機制時（如裂隙碑牌），優先找額外裂隙數與碎片掉落加成。',
   },
 ]
 
@@ -162,7 +162,7 @@ export interface OmenGuideItem {
   id: string
   name: string
   en: string
-  source: '祭壇 Ritual' | '深淵／綜合'
+  source: '祭祀 Ritual' | '深淵／綜合'
   category: '進階做裝' | '防掉經驗／保命'
   accent: Accent
   effect: string
@@ -173,9 +173,9 @@ export interface OmenGuideItem {
 export const sharedOmens: OmenGuideItem[] = [
   {
     id: 'omen-amelioration',
-    name: '改善之預兆（防掉經驗）',
+    name: '改善之兆（防掉經驗）',
     en: 'Omen of Amelioration',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '防掉經驗／保命',
     accent: 'gas',
     effect: '角色死亡時減少 75% 經驗值損失（需帶在背包中生效）。',
@@ -185,7 +185,7 @@ export const sharedOmens: OmenGuideItem[] = [
     id: 'omen-resurgence',
     name: '復甦之預兆（瀕死瞬回）',
     en: 'Omen of Resurgence',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '防掉經驗／保命',
     accent: 'ice',
     effect: '生命掉入低血量時自動觸發大量回血／回魔救急。',
@@ -193,9 +193,9 @@ export const sharedOmens: OmenGuideItem[] = [
   },
   {
     id: 'omen-greater-exalt',
-    name: '高階崇高之預兆（雙重崇高）',
+    name: '大幅提升之兆（雙重崇高）',
     en: 'Omen of Greater Exaltation',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '進階做裝',
     accent: 'gold',
     effect: '下一顆崇高石（Exalted Orb）一次新增 2 條詞綴（配合左／右偏預兆可精準鎖定前綴或後綴）。',
@@ -205,7 +205,7 @@ export const sharedOmens: OmenGuideItem[] = [
     id: 'omen-dextral-sinistral-exalt',
     name: '右偏／左偏崇高之預兆',
     en: 'Omen of Dextral / Sinistral Exaltation',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '進階做裝',
     accent: 'gold',
     effect: '右偏（Dextral）保證下一顆崇高石只出後綴（抗性／攻速／裝填）；左偏（Sinistral）只出前綴（物理傷／最大生命）。',
@@ -213,9 +213,9 @@ export const sharedOmens: OmenGuideItem[] = [
   },
   {
     id: 'omen-whittling',
-    name: '削鑿之預兆（定向洗最低階詞綴）',
+    name: '削切之兆（定向洗最低階詞綴）',
     en: 'Omen of Whittling',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '進階做裝',
     accent: 'fire',
     effect: '下一顆混沌石（Chaos Orb）強制移除裝備上「需求等級最低」的那條廢詞並重骰一條新詞綴。',
@@ -233,9 +233,9 @@ export const sharedOmens: OmenGuideItem[] = [
   },
   {
     id: 'omen-corruption',
-    name: '腐化之預兆',
+    name: '腐化之兆',
     en: 'Omen of Corruption',
-    source: '祭壇 Ritual',
+    source: '祭祀 Ritual',
     category: '進階做裝',
     accent: 'fire',
     effect: '下一顆瓦爾寶珠（Vaal Orb）移除「無變化」結果，提高出現額外瓦爾基底詞綴或額外插槽的機率。',

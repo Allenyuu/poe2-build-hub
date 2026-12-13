@@ -104,7 +104,7 @@ export const sharedActRewards: PermanentReward[] = [
     en: 'Sisters of Garukhan',
     zone: '戴斯哈尖塔（Spires of Deshar）',
     reward: '永久 +10% 閃電抗性',
-    recommendation: '打第二章尾王 Jamanra 前務必先領，搭配抗閃電護符效果極佳。',
+    recommendation: '打第二章尾王 Jamanra 前務必先領，搭配黃玉護符（Topaz Charm）效果極佳。',
     accent: 'ice',
   },
   {

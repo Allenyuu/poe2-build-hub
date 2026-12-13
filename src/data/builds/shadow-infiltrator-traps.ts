@@ -53,7 +53,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         en: 'Build Identity',
         icon: 'sparkles',
         accent: 'ice',
-        points: ['高機動、高暴擊爆發，以陷阱提前鋪場安全打王。', '防禦面採用「高閃避＋能量護盾＋鬼舞」複合體系。'],
+        points: ['高機動、高暴擊爆發，以陷阱提前鋪場安全打王。', '防禦面採用「高閃避＋能量護盾＋靈體之舞」複合體系。'],
       },
       {
         id: 'sh-demo-note',
@@ -163,7 +163,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
       items: [
         { id: 'sh-lv-1-1', text: '創角選暗影，商店優先找帶高元素點傷或暴擊率的**匕首／爪**與跑速鞋。' },
         { id: 'sh-lv-1-2', text: '取得主力陷阱技能後連上投擲速度與多重陷阱輔助。', tag: 'core' },
-        { id: 'sh-lv-1-3', text: '第一章支線取得精魂後開啟「鬼舞（Ghost Dance）」或元素之捷。', tag: 'core' },
+        { id: 'sh-lv-1-3', text: '第一章支線取得精魂後開啟「靈體之舞（Ghost Dance）」或元素之捷。', tag: 'core' },
       ],
     },
     {
@@ -190,7 +190,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     },
   ],
   actRewardOverrides: {
-    'pr-a1-king-mist': '暗影優先！拿到精魂後開「鬼舞（Ghost Dance）」或「雷霆之捷」大幅提升刷圖與護盾回復。',
+    'pr-a1-king-mist': '暗影優先！拿到精魂後開「靈體之舞（Ghost Dance）」或「閃電之捷」大幅提升刷圖與護盾回復。',
     'pr-a3-venom-crypts': '暗影推薦優先選「元素異常門檻」或「魔力回復率」（高頻丟陷阱較耗魔）。',
   },
   trialNotes: {
@@ -243,16 +243,18 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     spirit: [
       {
         id: 'sh-sp-ghost-dance',
-        name: '鬼舞',
+        name: '靈體之舞',
         en: 'Ghost Dance',
+        alias: '社群常稱：鬼舞',
         tag: 'utility',
         timing: '第一章取得精魂後開啟',
         desc: '被擊中時消耗幽靈壽衣依閃避值瞬間回復能量護盾，暗影核心保命光環。',
       },
       {
         id: 'sh-sp-herald-thunder',
-        name: '雷霆之捷',
+        name: '閃電之捷',
         en: 'Herald of Thunder',
+        alias: '舊稱：雷霆之捷',
         tag: 'ice',
         timing: '第三章精魂足夠時補開',
         desc: '擊殺感電敵人降下落雷連鎖清圖。',
@@ -273,11 +275,11 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         id: 'sh-sk-1',
         range: 'Lv 1～20',
         short: 'Lv 1–20',
-        title: '前期過渡：閃電陷阱清圖＋鬼舞',
+        title: '前期過渡：閃電陷阱清圖＋靈體之舞',
         minLevel: 1,
         maxLevel: 20,
         accent: 'gold',
-        summary: '優先確保閃電陷阱串連投射與元素增傷，拿到精魂後開鬼舞。',
+        summary: '優先確保閃電陷阱串連投射與元素增傷，拿到精魂後開靈體之舞。',
         slots: [
           {
             slotKey: '右鍵',
@@ -303,8 +305,9 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
           },
           {
             slotKey: '光環',
-            name: '鬼舞',
+            name: '靈體之舞',
             en: 'Ghost Dance',
+            alias: '常稱：鬼舞',
             tag: 'utility',
             weaponSet: 'shared',
             gemTier: '精魂 30',
@@ -320,7 +323,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         minLevel: 21,
         maxLevel: 85,
         accent: 'fire',
-        summary: '補齊暴擊率、刺客印記與雷霆之捷完成雙光環。',
+        summary: '補齊暴擊率、刺客印記與閃電之捷完成雙光環。',
         slots: [
           {
             slotKey: '右鍵',
@@ -343,8 +346,8 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
             weaponSet: 'set2',
             gemTier: '3 連',
             supports: [
-              { name: '冰川', en: 'Glaciation', tag: 'ice' },
-              { name: '集中效應', en: 'Concentrated Effect', tag: 'fire' },
+              { name: '冰凍', en: 'Freeze', alias: '舊稱：冰川 / Glaciation', tag: 'ice' },
+              { name: '集中範圍', en: 'Concentrated Area', alias: '舊稱：集中效應 / Concentrated Effect', tag: 'fire' },
             ],
           },
           {
@@ -358,7 +361,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
           },
           {
             slotKey: '光環',
-            name: '鬼舞 ＋ 雷霆之捷',
+            name: '靈體之舞 ＋ 閃電之捷',
             en: 'Ghost Dance + Herald of Thunder',
             tag: 'ice',
             weaponSet: 'shared',
@@ -515,7 +518,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
         stepOrder: 54,
         stageId: 'sh-tree-3',
         connections: ['sh-n-es1', 'sh-n-jewel1'],
-        effect: '大幅強化閃避與能量護盾上限，與鬼舞完美聯動。',
+        effect: '大幅強化閃避與能量護盾上限，與靈體之舞完美聯動。',
         reason: 'Lv 50 前補滿核心生存力。',
         labelPos: 'bottom',
       },
@@ -746,7 +749,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     title: '異界閃避護盾與防禦策略（示範）',
     en: 'Evasion + ES Defense',
     cards: [
-      { id: 'sh-ed-1', title: '鬼舞＋高閃避聯動', body: '保持高閃避值讓鬼舞每次觸發都能瞬回大量能量護盾。', accent: 'ice', icon: 'wind' },
+      { id: 'sh-ed-1', title: '靈體之舞＋高閃避聯動', body: '保持高閃避值讓靈體之舞每次觸發都能瞬回大量能量護盾。', accent: 'ice', icon: 'wind' },
       { id: 'sh-ed-2', title: '紫晶戒指補混抗', body: '能量護盾怕混沌穿盾，異界務必用紫晶戒指把混抗撐高。', accent: 'gas', icon: 'ring' },
     ],
   },
@@ -767,7 +770,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     {
       id: 'sh-trade-es-chest',
       title: '高閃避＋能量護盾胸甲',
-      subtitle: '拉高鬼舞回盾量與有效血量',
+      subtitle: '拉高靈體之舞回盾量與有效血量',
       icon: 'shield',
       accent: 'gas',
       budgetTip: '純閃避護盾＋雙抗黃裝非常平價。',
@@ -792,7 +795,7 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     {
       id: 'sh-anoint-endgame',
       tier: 'endgame',
-      notableName: '典範（1.0 塗油專屬示範）',
+      notableName: '模範（1.0 塗油專屬示範）',
       notableEn: 'Paragon',
       emotions: ['fear', 'suffering', 'isolation'],
       effect: '提升所有技能寶石品質，全面增幅冰雷陷阱傷害與暴擊效率。',
@@ -812,13 +815,13 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     ],
   },
   atlasStrategy: {
-    summary: '示範流派適合預鋪陷阱收割定點波次怪物（如祭壇、裂痕與頭目rush）。',
+    summary: '示範流派適合預鋪陷阱收割定點波次怪物（如祭祀、裂隙與頭目 rush）。',
     mechanics: [
-      { id: 'sh-at-ritual', name: '祭壇', en: 'Ritual', rating: 'S', accent: 'gold', reason: '小範圍圓陣提前鋪滿冰雷陷阱，怪刷出來瞬間蒸發。', keyTip: '記得撐高混沌抗防穿盾。' },
-      { id: 'sh-at-delirium', name: '譫妄', en: 'Delirium', rating: 'A', accent: 'ice', reason: '高機動邊走邊丟陷阱，快速收割精煉情緒。', keyTip: '優先堆怪物群大小與稀有怪碑牌。' },
+      { id: 'sh-at-ritual', name: '祭祀', en: 'Ritual', rating: 'S', accent: 'gold', reason: '小範圍圓陣提前鋪滿冰雷陷阱，怪刷出來瞬間蒸發。', keyTip: '記得撐高混沌抗防穿盾。' },
+      { id: 'sh-at-delirium', name: '譫妄', en: 'Delirium', rating: 'A', accent: 'ice', reason: '高機動邊走邊丟陷阱，快速收割液態情感。', keyTip: '優先堆怪物群大小與稀有怪碑牌。' },
     ],
-    tabletPriorities: ['物品數量（Quantity）＋稀有怪物數量（Rare Monsters）', '祭壇額外重骰或譫妄裂片加成'],
-    omenTips: ['背包常駐改善之預兆防掉經驗', '高暴匕首可用右偏崇高預兆鎖後綴補暴傷／暴率'],
+    tabletPriorities: ['物品數量（Quantity）＋稀有怪物數量（Rare Monsters）', '祭祀額外重骰或譫妄裂片加成'],
+    omenTips: ['背包常駐改善之兆（Omen of Amelioration）防掉經驗', '高暴匕首可用右偏崇高預兆鎖後綴補暴傷／暴率'],
   },
   faq: [
     { id: 'sh-faq-1', q: '這是完整正式攻略嗎？', checks: ['這是多職業平台的「範本示範檔」，用來驗證職業切換、主題色變換、工具箱預設指標連動與進度隔離；你可以在 `src/data/builds/` 直接擴充為正式流派！'] },
@@ -852,8 +855,8 @@ export const shadowInfiltratorTrapsBuild: BuildGuide = {
     },
   },
   defaultSpiritItems: [
-    { id: 'sh-sp-1', name: '鬼舞', en: 'Ghost Dance', cost: 30, enabled: true, category: 'aura', note: '受擊依閃避回復能量護盾。' },
-    { id: 'sh-sp-2', name: '雷霆之捷', en: 'Herald of Thunder', cost: 30, enabled: true, category: 'aura', note: '感電連鎖落雷清圖。' },
+    { id: 'sh-sp-1', name: '靈體之舞', en: 'Ghost Dance', cost: 30, enabled: true, category: 'aura', note: '受擊依閃避回復能量護盾（社群常稱鬼舞）。' },
+    { id: 'sh-sp-2', name: '閃電之捷', en: 'Herald of Thunder', cost: 30, enabled: true, category: 'aura', note: '感電連鎖落雷清圖（舊稱雷霆之捷）。' },
     { id: 'sh-sp-3', name: '清晰輔助', en: 'Clarity', cost: 10, enabled: true, category: 'support', note: '緩解高頻陷阱魔耗。' },
   ],
   defaultResistState: {

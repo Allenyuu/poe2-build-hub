@@ -29,7 +29,7 @@ export function TrialDeepGuideSection() {
   const { active, matches } = useSearch()
 
   const sekhemaHit = active && matches(`絲克瑪 聖物 榮譽抗性 恩惠 苦難 ${collectText(sekhemaAfflictions)}`)
-  const chaosHit = active && matches(`混沌 魂核 ${collectText(chaosHazards)} ${collectText(sharedSoulCores)}`)
+  const chaosHit = active && matches(`混沌 靈魂核心 魂核 ${collectText(chaosHazards)} ${collectText(sharedSoulCores)}`)
   const activeTab: TrialGuideTab = active && !sekhemaHit && chaosHit ? 'chaos' : active && sekhemaHit && !chaosHit ? 'sekhemas' : tab
 
   return (
@@ -141,7 +141,7 @@ export function TrialDeepGuideSection() {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-panel2 text-[10px] text-gold">
                 <tr>
-                  <th className="px-2.5 py-1.5">魂核（Soul Core）</th>
+                  <th className="px-2.5 py-1.5">靈魂核心（Soul Core）</th>
                   <th className="px-2.5 py-1.5">武器效果</th>
                   <th className="px-2.5 py-1.5">防具效果</th>
                 </tr>

@@ -5,7 +5,7 @@ function readArg(prefix, fallback) {
   return found ? found.slice(prefix.length) : fallback
 }
 
-const appVersion = readArg('--poe2-app-version=', '0.1.0')
+const appVersion = readArg('--poe2-app-version=', '0.1.4')
 const isPackaged = readArg('--poe2-is-packaged=', '0') === '1'
 
 contextBridge.exposeInMainWorld('poe2Desktop', {
@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('poe2Desktop', {
   appVersion,
   isPackaged,
   getWindowState: () => ipcRenderer.invoke('window:get-state'),
+  setLayoutMode: (mode) => ipcRenderer.invoke('window:set-layout-mode', mode === 'overlay' ? 'overlay' : 'desktop'),
+  setTheme: (theme) => ipcRenderer.invoke('window:set-theme', theme === 'light' ? 'light' : 'dark'),
   setAlwaysOnTop: (flag) => ipcRenderer.invoke('window:set-always-on-top', Boolean(flag)),
   setOpacity: (opacity) => ipcRenderer.invoke('window:set-opacity', Number(opacity)),
   minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
@@ -25,6 +27,7 @@ contextBridge.exposeInMainWorld('poe2Desktop', {
   loadCustomImage: (ref) => ipcRenderer.invoke('data:load-custom-image', String(ref)),
   openExternal: (url) => ipcRenderer.invoke('desktop:open-external', String(url)),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  downloadUpdate: () => ipcRenderer.invoke('updater:download'),
   quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install'),
   onUpdateStatus: (cb) => {
     const listener = (_event, payload) => cb(payload)
@@ -35,5 +38,10 @@ contextBridge.exposeInMainWorld('poe2Desktop', {
     const listener = (_event, maximized) => cb(Boolean(maximized))
     ipcRenderer.on('window:maximize-change', listener)
     return () => ipcRenderer.removeListener('window:maximize-change', listener)
+  },
+  onLayoutChange: (cb) => {
+    const listener = (_event, mode) => cb(mode === 'overlay' ? 'overlay' : 'desktop')
+    ipcRenderer.on('window:layout-change', listener)
+    return () => ipcRenderer.removeListener('window:layout-change', listener)
   },
 })

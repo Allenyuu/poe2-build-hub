@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowLeftRight,
   Check,
   ChevronDown,
@@ -24,10 +25,22 @@ import { useFocusEvent } from '../hooks/hooks'
 import { uid } from '../lib/browser'
 import { cx } from '../lib/styles'
 
-type ToolsSubTab = 'dps' | 'spirit' | 'resist'
+export type ToolsSubTab = 'dps' | 'spirit' | 'resist'
 
-export function ToolsPage() {
-  const [subTab, setSubTab] = useState<ToolsSubTab>('dps')
+export function ToolsPage({
+  initialSubTab,
+  standalone = false,
+  onBackHome,
+}: {
+  initialSubTab?: ToolsSubTab
+  standalone?: boolean
+  onBackHome?: () => void
+} = {}) {
+  const [subTab, setSubTab] = useState<ToolsSubTab>(initialSubTab ?? 'dps')
+
+  useEffect(() => {
+    if (initialSubTab) setSubTab(initialSubTab)
+  }, [initialSubTab])
 
   useFocusEvent((id) => {
     if (id === 'tool-dps') setSubTab('dps')
@@ -37,6 +50,19 @@ export function ToolsPage() {
 
   return (
     <div className="space-y-3">
+      {standalone && onBackHome && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-xs">
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="inline-flex items-center gap-1.5 font-bold text-gold hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            返回首頁總部
+          </button>
+          <span className="text-[11px] text-mute">獨立實戰工具箱（免選流派即可直接計算）</span>
+        </div>
+      )}
       <SubTabs
         ariaLabel="實戰工具箱子分頁"
         value={subTab}

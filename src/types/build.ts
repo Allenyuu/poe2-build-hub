@@ -144,14 +144,30 @@ export interface ComboStep {
   skills: ComboSkill[]
 }
 
+export type ComboScenarioId = 'mapping' | 'bossing' | 'defensive'
+
 export interface ComboFlow {
   id: string
+  /** 情境分類（選填，向後相容舊流派：預設依順序對應清圖／打王／保命） */
+  scenario?: ComboScenarioId
   title: string
   en: string
   accent: Accent
   icon: IconKey
   summary: string
   steps: ComboStep[]
+}
+
+export interface KeybindHint {
+  key: string
+  skill: string
+  reason: string
+  weaponSet?: WeaponSetId
+}
+
+export interface PlaystyleGuide {
+  keybindHints: KeybindHint[]
+  weaponSwapTips: string[]
 }
 
 export type ChecklistTag = 'core' | 'boss' | 'trial'
@@ -260,6 +276,21 @@ export interface SupportSlot {
   options: SupportGem[]
 }
 
+export type GemQualityPriority = 'high' | 'medium' | 'low'
+
+export interface SkillUsageGuide {
+  /** 施放時機：針對白怪／稀有／頭目何時使用 */
+  timing: string
+  /** 1～3 條實戰操作技巧與避坑提醒 */
+  tips: string[]
+  /** 拓荒過渡與後期開孔替換建議 */
+  progression?: string
+  /** 寶石品質優先度 */
+  qualityPriority?: GemQualityPriority
+  /** 品質優先度簡短理由 */
+  qualityNote?: string
+}
+
 export interface SkillLink {
   id: string
   category: string
@@ -272,11 +303,16 @@ export interface SkillLink {
   icon: IconKey
   supports: SupportSlot[]
   usage: string
+  /** 結構化實戰使用說明（預設收合、按需展開） */
+  usageGuide?: SkillUsageGuide
   note?: string
   /** 雙武器組自動切換標示：set1（紅）／set2（綠）／shared（共用） */
   weaponSet?: WeaponSetId
   weaponSetNote?: string
 }
+
+/** 語意別名：單一技能組（與 SkillLink 等價） */
+export type SkillSetup = SkillLink
 
 export interface SimpleGem {
   id: string
@@ -287,6 +323,8 @@ export interface SimpleGem {
   tag: GemTag
   timing: string
   desc: string
+  /** 結構化實戰使用說明（適用於精魂光環與備用技能） */
+  usageGuide?: SkillUsageGuide
 }
 
 export interface GemTagLegend {
@@ -368,7 +406,7 @@ export interface TreeLink {
   note?: string
 }
 
-export type PassiveNodeKind = 'start' | 'notable' | 'jewel' | 'small' | 'attr'
+export type PassiveNodeKind = 'start' | 'notable' | 'keystone' | 'jewel' | 'small' | 'attr'
 export type AttrNodeType = 'str' | 'dex' | 'int' | 'hybrid'
 export type NotableGlyph =
   | 'crossbow'
@@ -401,6 +439,8 @@ export interface PassiveTreeNode {
   ascNote?: string
   /** 雙武器組專精標示（未指定時視為 shared；珠寶槽與基石天賦固定為 shared） */
   weaponSet?: WeaponSetId
+  /** 自訂規劃模式中是否啟用（未指定時預設視為 true，隨等級滑桿連動） */
+  allocated?: boolean
 }
 
 export type AscendancyNodeKind = 'start' | 'small' | 'notable'
@@ -686,6 +726,8 @@ export interface BuildGuide {
   }
 
   combos: ComboFlow[]
+  /** 鍵位配置與雙武器切換建議（預設收合於總覽頁連招卡下方） */
+  playstyleGuide?: PlaystyleGuide
   levelingStages: LevelingStage[]
   /** 覆寫全職業共用永久獎勵表中的「推薦選擇」文字（key 為 PermanentReward.id） */
   actRewardOverrides?: Record<string, string>

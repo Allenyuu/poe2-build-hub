@@ -6,10 +6,10 @@ export const baseClasses: Record<BaseClassId, BaseClassInfo> = {
   warrior: { id: 'warrior', name: '戰士', en: 'Warrior', attrs: '純力', color: '#ef4444' },
   ranger: { id: 'ranger', name: '遊俠', en: 'Ranger', attrs: '純敏', color: '#4ade80' },
   witch: { id: 'witch', name: '女巫', en: 'Witch', attrs: '純智', color: '#818cf8' },
-  sorceress: { id: 'sorceress', name: '魔法使', en: 'Sorceress', attrs: '純智', color: '#38bdf8' },
+  sorceress: { id: 'sorceress', name: '法師', en: 'Sorceress', attrs: '純智', color: '#38bdf8' },
   monk: { id: 'monk', name: '武僧', en: 'Monk', attrs: '敏／智', color: '#2dd4bf' },
   duelist: { id: 'duelist', name: '決鬥者', en: 'Duelist', attrs: '力／敏', color: '#fb923c' },
-  huntress: { id: 'huntress', name: '狩獵者', en: 'Huntress', attrs: '純敏', color: '#84cc16' },
+  huntress: { id: 'huntress', name: '女獵人', en: 'Huntress', attrs: '純敏', color: '#84cc16' },
   druid: { id: 'druid', name: '德魯伊', en: 'Druid', attrs: '力／智', color: '#f59e0b' },
 }
 

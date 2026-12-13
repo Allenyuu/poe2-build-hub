@@ -1,9 +1,18 @@
+import { emitGlobalToast } from '../context/ToastContext'
+
 /** 一鍵複製：優先使用 Clipboard API，非安全環境（例如 file:// 或 http 區網）退回 execCommand */
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string, silent = false): Promise<boolean> {
+  const notify = (ok: boolean) => {
+    if (ok && !silent) {
+      const preview = text.trim().length > 26 ? `${text.trim().slice(0, 25)}…` : text.trim()
+      emitGlobalToast(`已複製「${preview}」`, 'ok')
+    }
+    return ok
+  }
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text)
-      return true
+      return notify(true)
     }
   } catch {
     /* fall through */
@@ -18,7 +27,7 @@ export async function copyText(text: string): Promise<boolean> {
     ta.select()
     const ok = document.execCommand('copy')
     document.body.removeChild(ta)
-    return ok
+    return notify(ok)
   } catch {
     return false
   }

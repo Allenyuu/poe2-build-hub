@@ -5,18 +5,27 @@ const path = require('node:path')
 
 let mainWindow = null
 
+const DESKTOP_DEFAULT = { width: 1280, height: 820 }
+const OVERLAY_DEFAULT = { width: 480, height: 860 }
+const THEME_BG = { dark: '#0D0F14', light: '#F4F1EA' }
+
 const DEFAULT_WIN_STATE = {
-  width: 520,
-  height: 880,
+  width: DESKTOP_DEFAULT.width,
+  height: DESKTOP_DEFAULT.height,
   x: undefined,
   y: undefined,
   isMaximized: false,
   alwaysOnTop: false,
   opacity: 1,
+  layoutMode: 'desktop',
+  desktopBounds: { ...DESKTOP_DEFAULT },
+  overlayBounds: { ...OVERLAY_DEFAULT },
+  theme: 'dark',
 }
 
 let winState = { ...DEFAULT_WIN_STATE }
 let saveWinTimer = null
+let startupCheckScheduled = false
 
 function getUserDataFile() {
   return path.join(app.getPath('userData'), 'user-data.json')
@@ -51,11 +60,95 @@ function readJsonSafe(filePath) {
   }
 }
 
-/** 驗證記憶的視窗座標是否仍在目前連接的任一螢幕可見範圍內（拔除外接螢幕時自動回主螢幕） */
+/** 清理 GitHub Release Notes 中可能包含的 HTML 標籤，安全轉為純文字清單 */
+function cleanReleaseNotes(raw) {
+  if (!raw) return ''
+  let text = ''
+  if (typeof raw === 'string') {
+    text = raw
+  } else if (Array.isArray(raw)) {
+    text = raw
+      .map((item) => {
+        if (typeof item === 'string') return item
+        if (item && typeof item === 'object') {
+          const head = item.version ? `v${item.version}\n` : ''
+          return `${head}${item.note || ''}`
+        }
+        return ''
+      })
+      .filter(Boolean)
+      .join('\n\n')
+  }
+  return text
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function clampToWorkArea(bounds) {
+  const primary = screen.getPrimaryDisplay().workArea
+  const displays = screen.getAllDisplays()
+  const targetDisplay =
+    typeof bounds.x === 'number' && typeof bounds.y === 'number'
+      ? displays.find((d) => {
+          const wa = d.workArea
+          return bounds.x >= wa.x - 100 && bounds.x <= wa.x + wa.width && bounds.y >= wa.y - 50 && bounds.y <= wa.y + wa.height
+        })
+      : null
+  const wa = targetDisplay ? targetDisplay.workArea : primary
+  const w = Math.max(440, Math.min(wa.width, bounds.width))
+  const h = Math.max(620, Math.min(wa.height, bounds.height))
+  const x =
+    typeof bounds.x === 'number'
+      ? Math.max(wa.x, Math.min(wa.x + wa.width - w, bounds.x))
+      : Math.round(wa.x + (wa.width - w) / 2)
+  const y =
+    typeof bounds.y === 'number'
+      ? Math.max(wa.y, Math.min(wa.y + wa.height - h, bounds.y))
+      : Math.round(wa.y + (wa.height - h) / 2)
+  return { x, y, width: w, height: h }
+}
+
+/** 驗證記憶的視窗座標；舊版窄視窗紀錄（<650px 且未明確設為 overlay）自動展開為 1280×820 置中 */
 function sanitizeWindowBounds(saved) {
-  const state = { ...DEFAULT_WIN_STATE, ...(saved || {}) }
-  state.width = Math.max(380, Math.min(2400, Number(state.width) || DEFAULT_WIN_STATE.width))
-  state.height = Math.max(520, Math.min(1800, Number(state.height) || DEFAULT_WIN_STATE.height))
+  const raw = saved || {}
+  const explicitMode = raw.layoutMode === 'overlay' ? 'overlay' : 'desktop'
+  const isLegacyNarrow = raw.layoutMode === undefined && Number(raw.width) > 0 && Number(raw.width) < 650
+
+  const state = {
+    ...DEFAULT_WIN_STATE,
+    ...raw,
+    layoutMode: explicitMode,
+    theme: raw.theme === 'light' ? 'light' : 'dark',
+    desktopBounds: {
+      width: Math.max(800, Math.min(2400, Number(raw.desktopBounds?.width) || DESKTOP_DEFAULT.width)),
+      height: Math.max(620, Math.min(1800, Number(raw.desktopBounds?.height) || DESKTOP_DEFAULT.height)),
+    },
+    overlayBounds: {
+      width: Math.max(440, Math.min(720, Number(raw.overlayBounds?.width) || OVERLAY_DEFAULT.width)),
+      height: Math.max(620, Math.min(1600, Number(raw.overlayBounds?.height) || OVERLAY_DEFAULT.height)),
+    },
+  }
+
+  if (isLegacyNarrow) {
+    state.width = DESKTOP_DEFAULT.width
+    state.height = DESKTOP_DEFAULT.height
+    state.x = undefined
+    state.y = undefined
+    state.isMaximized = false
+  } else {
+    state.width = Math.max(440, Math.min(2400, Number(state.width) || DESKTOP_DEFAULT.width))
+    state.height = Math.max(620, Math.min(1800, Number(state.height) || DESKTOP_DEFAULT.height))
+  }
+
   state.opacity = Math.max(0.6, Math.min(1, Number(state.opacity) || 1))
   state.alwaysOnTop = Boolean(state.alwaysOnTop)
   state.isMaximized = Boolean(state.isMaximized)
@@ -101,11 +194,20 @@ function captureWindowBounds() {
     winState.y = b.y
     winState.width = b.width
     winState.height = b.height
+    if (winState.layoutMode === 'overlay') {
+      winState.overlayBounds = { width: b.width, height: b.height }
+    } else if (b.width >= 760) {
+      winState.desktopBounds = { width: b.width, height: b.height }
+    }
   }
   scheduleSaveWindowState()
 }
 
+/* ---------------------------------------------------------------------------
+ * Auto-Updater（autoDownload = false，由使用者在居中彈窗決定下載或略過）
+ * ------------------------------------------------------------------------- */
 let lastUpdateStatus = { phase: 'idle' }
+let isManualCheck = false
 
 function sendUpdaterStatus(payload) {
   lastUpdateStatus = payload
@@ -115,30 +217,68 @@ function sendUpdaterStatus(payload) {
 }
 
 function setupAutoUpdater() {
-  autoUpdater.autoDownload = true
+  autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = true
 
   autoUpdater.on('checking-for-update', () => {
-    sendUpdaterStatus({ phase: 'checking', message: '正在檢查 GitHub Releases 最新版本…' })
+    sendUpdaterStatus({
+      phase: 'checking',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      message: '正在檢查 GitHub Releases 最新版本…',
+    })
   })
   autoUpdater.on('update-available', (info) => {
-    sendUpdaterStatus({ phase: 'available', version: info?.version })
+    const latestVersion = info?.version || ''
+    sendUpdaterStatus({
+      phase: 'available',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      latestVersion,
+      version: latestVersion,
+      releaseDate: info?.releaseDate || '',
+      releaseNotes: cleanReleaseNotes(info?.releaseNotes),
+    })
   })
   autoUpdater.on('update-not-available', () => {
-    sendUpdaterStatus({ phase: 'not-available', message: `目前已是最新版本（v${app.getVersion()}）。` })
+    sendUpdaterStatus({
+      phase: 'not-available',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      message: `目前已是最新版本（v${app.getVersion()}）。`,
+    })
   })
   autoUpdater.on('download-progress', (p) => {
     sendUpdaterStatus({
       phase: 'downloading',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      latestVersion: lastUpdateStatus.latestVersion || lastUpdateStatus.version,
+      version: lastUpdateStatus.version || lastUpdateStatus.latestVersion,
       percent: Math.round(p?.percent || 0),
+      bytesPerSecond: Math.round(p?.bytesPerSecond || 0),
+      transferred: Math.round(p?.transferred || 0),
+      total: Math.round(p?.total || 0),
     })
   })
   autoUpdater.on('update-downloaded', (info) => {
-    sendUpdaterStatus({ phase: 'downloaded', version: info?.version })
+    const ver = info?.version || lastUpdateStatus.latestVersion || lastUpdateStatus.version
+    sendUpdaterStatus({
+      phase: 'downloaded',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      latestVersion: ver,
+      version: ver,
+    })
   })
   autoUpdater.on('error', (err) => {
-    const msg = err && err.message ? err.message.split('\n')[0].slice(0, 120) : '連線異常'
-    sendUpdaterStatus({ phase: 'error', message: msg })
+    const msg = err && err.message ? err.message.split('\n')[0].slice(0, 140) : '連線異常'
+    sendUpdaterStatus({
+      phase: 'error',
+      manual: isManualCheck,
+      currentVersion: app.getVersion(),
+      message: msg,
+    })
   })
 }
 
@@ -160,10 +300,10 @@ function createWindow() {
     height: winState.height,
     x: winState.x,
     y: winState.y,
-    minWidth: 380,
-    minHeight: 520,
+    minWidth: 440,
+    minHeight: 620,
     frame: false,
-    backgroundColor: '#0d0f12',
+    backgroundColor: THEME_BG[winState.theme] || THEME_BG.dark,
     title: 'PoE2 Build Hub',
     icon: appIcon,
     autoHideMenuBar: true,
@@ -194,6 +334,17 @@ function createWindow() {
     mainWindow?.webContents.send('window:maximize-change', false)
   })
 
+  mainWindow.webContents.on('did-finish-load', () => {
+    // 僅於正式打包環境、視窗載入完成後延遲 1500ms 靜默自動檢查一次更新
+    if (app.isPackaged && !startupCheckScheduled) {
+      startupCheckScheduled = true
+      setTimeout(() => {
+        isManualCheck = false
+        autoUpdater.checkForUpdates().catch(() => {})
+      }, 1500)
+    }
+  })
+
   // 所有外部 http(s) 連結一律交由系統預設瀏覽器開啟
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isSafeHttpUrl(url)) void shell.openExternal(url)
@@ -222,14 +373,62 @@ function createWindow() {
 }
 
 /* ---------------------------------------------------------------------------
- * IPC 通道（視窗控制、本機 user-data.json 存檔、自訂底圖存檔、自動更新）
+ * IPC 通道（視窗雙模式、主題同步、本機存檔、自動更新）
  * ------------------------------------------------------------------------- */
 
 ipcMain.handle('window:get-state', () => ({
   alwaysOnTop: winState.alwaysOnTop,
   opacity: winState.opacity,
   isMaximized: mainWindow ? mainWindow.isMaximized() : false,
+  layoutMode: winState.layoutMode,
 }))
+
+ipcMain.handle('window:set-layout-mode', (_e, mode) => {
+  const nextMode = mode === 'overlay' ? 'overlay' : 'desktop'
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    winState.layoutMode = nextMode
+    scheduleSaveWindowState()
+    return nextMode
+  }
+
+  if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize()
+  }
+
+  const cur = mainWindow.getBounds()
+  if (winState.layoutMode === 'desktop' && cur.width >= 760) {
+    winState.desktopBounds = { width: cur.width, height: cur.height }
+  } else if (winState.layoutMode === 'overlay') {
+    winState.overlayBounds = { width: cur.width, height: cur.height }
+  }
+
+  winState.layoutMode = nextMode
+  const targetSize = nextMode === 'overlay' ? winState.overlayBounds : winState.desktopBounds
+  const clamped = clampToWorkArea({
+    x: nextMode === 'overlay' ? cur.x : undefined,
+    y: nextMode === 'overlay' ? cur.y : undefined,
+    width: targetSize.width,
+    height: targetSize.height,
+  })
+  mainWindow.setBounds(clamped, true)
+  winState.x = clamped.x
+  winState.y = clamped.y
+  winState.width = clamped.width
+  winState.height = clamped.height
+  scheduleSaveWindowState()
+  mainWindow.webContents.send('window:layout-change', nextMode)
+  return nextMode
+})
+
+ipcMain.handle('window:set-theme', (_e, theme) => {
+  const resolved = theme === 'light' ? 'light' : 'dark'
+  winState.theme = resolved
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setBackgroundColor(THEME_BG[resolved])
+  }
+  scheduleSaveWindowState()
+  return resolved
+})
 
 ipcMain.handle('window:set-always-on-top', (_e, flag) => {
   winState.alwaysOnTop = Boolean(flag)
@@ -321,36 +520,69 @@ ipcMain.handle('updater:check', async () => {
   if (!app.isPackaged) {
     return {
       phase: 'dev-disabled',
-      message: '開發預覽模式停用自動更新（打包為正式安裝版後會自動檢查 GitHub Releases）。',
+      manual: true,
+      currentVersion: app.getVersion(),
+      message: '開發預覽模式停用自動更新（可在 ⚙️ 系統選單點「預覽更新彈窗」模擬測試）。',
     }
   }
   if (lastUpdateStatus.phase === 'downloading' || lastUpdateStatus.phase === 'downloaded') {
-    return lastUpdateStatus
+    return { ...lastUpdateStatus, manual: true }
   }
-  sendUpdaterStatus({ phase: 'checking', message: '正在檢查 GitHub Releases 最新版本…' })
+  isManualCheck = true
+  sendUpdaterStatus({
+    phase: 'checking',
+    manual: true,
+    currentVersion: app.getVersion(),
+    message: '正在檢查 GitHub Releases 最新版本…',
+  })
   try {
     const result = await autoUpdater.checkForUpdates()
-    // checkForUpdates() 執行期間事件（not-available / available / downloading / downloaded / error）
-    // 通常已經觸發並更新 lastUpdateStatus，直接回傳最終狀態避免把 UI 蓋回「檢查中」
     if (lastUpdateStatus.phase !== 'checking') {
-      return lastUpdateStatus
+      return { ...lastUpdateStatus, manual: true }
     }
     const latestVer = result && result.updateInfo ? result.updateInfo.version : null
     if (latestVer && latestVer !== app.getVersion()) {
-      const next = { phase: 'available', version: latestVer }
+      const next = {
+        phase: 'available',
+        manual: true,
+        currentVersion: app.getVersion(),
+        latestVersion: latestVer,
+        version: latestVer,
+        releaseDate: result.updateInfo.releaseDate || '',
+        releaseNotes: cleanReleaseNotes(result.updateInfo.releaseNotes),
+      }
       sendUpdaterStatus(next)
       return next
     }
-    const upToDate = { phase: 'not-available', message: `目前已是最新版本（v${app.getVersion()}）。` }
+    const upToDate = {
+      phase: 'not-available',
+      manual: true,
+      currentVersion: app.getVersion(),
+      message: `目前已是最新版本（v${app.getVersion()}）。`,
+    }
     sendUpdaterStatus(upToDate)
     return upToDate
   } catch (err) {
     const fail = {
       phase: 'error',
-      message: err && err.message ? err.message.split('\n')[0].slice(0, 120) : '檢查更新失敗',
+      manual: true,
+      currentVersion: app.getVersion(),
+      message: err && err.message ? err.message.split('\n')[0].slice(0, 140) : '檢查更新失敗',
     }
     sendUpdaterStatus(fail)
     return fail
+  }
+})
+
+ipcMain.handle('updater:download', async () => {
+  if (!app.isPackaged) return false
+  try {
+    await autoUpdater.downloadUpdate()
+    return true
+  } catch (err) {
+    const msg = err && err.message ? err.message.split('\n')[0].slice(0, 140) : '下載更新失敗'
+    sendUpdaterStatus({ phase: 'error', manual: true, currentVersion: app.getVersion(), message: msg })
+    return false
   }
 })
 
@@ -363,13 +595,6 @@ ipcMain.handle('updater:quit-and-install', () => {
 app.whenReady().then(() => {
   setupAutoUpdater()
   createWindow()
-
-  // 僅於正式打包環境啟動後自動檢查一次更新
-  if (app.isPackaged) {
-    setTimeout(() => {
-      autoUpdater.checkForUpdates().catch(() => {})
-    }, 2500)
-  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

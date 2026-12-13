@@ -7,6 +7,10 @@ export interface UserDataStore {
   builds: Record<string, Record<string, unknown>>
 }
 
+export type WindowLayoutMode = 'desktop' | 'overlay'
+export type ThemePreference = 'dark' | 'light' | 'system'
+export type ResolvedTheme = 'dark' | 'light'
+
 export type UpdatePhase =
   | 'idle'
   | 'checking'
@@ -19,8 +23,16 @@ export type UpdatePhase =
 
 export interface UpdateStatus {
   phase: UpdatePhase
+  manual?: boolean
+  currentVersion?: string
+  latestVersion?: string
   version?: string
+  releaseDate?: string
+  releaseNotes?: string
   percent?: number
+  bytesPerSecond?: number
+  transferred?: number
+  total?: number
   message?: string
 }
 
@@ -28,6 +40,7 @@ export interface DesktopWindowState {
   alwaysOnTop: boolean
   opacity: number
   isMaximized: boolean
+  layoutMode?: WindowLayoutMode
 }
 
 export interface Poe2DesktopBridge {
@@ -35,6 +48,8 @@ export interface Poe2DesktopBridge {
   appVersion: string
   isPackaged: boolean
   getWindowState: () => Promise<DesktopWindowState>
+  setLayoutMode: (mode: WindowLayoutMode) => Promise<WindowLayoutMode>
+  setTheme: (theme: ResolvedTheme) => Promise<ResolvedTheme>
   setAlwaysOnTop: (flag: boolean) => Promise<boolean>
   setOpacity: (opacity: number) => Promise<number>
   minimizeWindow: () => Promise<void>
@@ -47,9 +62,11 @@ export interface Poe2DesktopBridge {
   loadCustomImage: (filePath: string) => Promise<string | null>
   openExternal: (url: string) => Promise<boolean>
   checkForUpdates: () => Promise<UpdateStatus>
+  downloadUpdate: () => Promise<boolean>
   quitAndInstall: () => Promise<void>
   onUpdateStatus: (cb: (status: UpdateStatus) => void) => () => void
   onMaximizeChange: (cb: (maximized: boolean) => void) => () => void
+  onLayoutChange: (cb: (mode: WindowLayoutMode) => void) => () => void
 }
 
 declare global {

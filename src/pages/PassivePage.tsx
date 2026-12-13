@@ -22,6 +22,7 @@ import { AscendancySvgTree, levelToAscPoints } from '../components/passive/Ascen
 import { InteractiveSvgTree } from '../components/passive/InteractiveSvgTree'
 import type { TreeLangMode, WeaponSetFilter } from '../components/passive/InteractiveSvgTree'
 import { CustomImageTree } from '../components/passive/CustomImageTree'
+import { EditModeBanner } from '../components/EditModeBanner'
 import { Badge, Card } from '../components/ui/Card'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { HL, Rich } from '../components/ui/Highlight'
@@ -39,6 +40,7 @@ export function PassivePage() {
   const [storedLevel, setStoredLevel] = useBuildState<number>('passive-level', 30)
   const [storedViewMode, setViewMode] = useBuildState<string>('passive-view-mode', 'svg')
   const [selectedBranchId, setSelectedBranchId] = useBuildState<string>('asc-branch-id', defaultBranchId)
+  const [ascAllocatedMap] = useBuildState<Record<string, string[]>>('asc-allocated-ids', {})
   const [weaponFilter, setWeaponFilter] = useBuildState<WeaponSetFilter>('weapon-set-filter', 'all')
   const [treeLang, setTreeLang] = useGlobalState<TreeLangMode>('passiveTreeLang', 'both')
   const [manualAscPoints, setManualAscPoints] = useState<number | null>(null)
@@ -61,6 +63,8 @@ export function PassivePage() {
     () => ascBranches.find((b) => b.id === selectedBranchId) ?? ascBranches.find((b) => b.recommended) ?? ascBranches[0],
     [ascBranches, selectedBranchId],
   )
+  const customAscAlloc = activeBranch?.id ? ascAllocatedMap[activeBranch.id] : undefined
+  const displayedAscPoints = Array.isArray(customAscAlloc) ? customAscAlloc.length : ascPoints
 
   const activeStage = useMemo<PassiveStage>(() => {
     const matchedQuick = tree.quickLevels.find((q) => level <= q.level) ?? tree.quickLevels[tree.quickLevels.length - 1]
@@ -81,6 +85,7 @@ export function PassivePage() {
 
   return (
     <div id="interactive-tree" className="space-y-3">
+      <EditModeBanner hint="可直接在星盤新增／拖曳／連線節點、切換雙武器組，或點擊昇華星盤配 8 點" />
       {/* 雙行整合控制列（第 1 行：等級滑桿＋5 階段快選；第 2 行：主天賦／昇華／圖釘 ＋ 武器組濾鏡 ＋ ⚙️校準／書籤） */}
       <div className="space-y-2 rounded-xl border border-gold/30 bg-panel p-2.5 sm:p-3">
         {/* 第 1 行：角色等級滑桿 ＋ 預估點數 ＋ 快選 */}
@@ -171,7 +176,7 @@ export function PassivePage() {
                 viewMode === 'ascendancy' ? 'bg-fire text-ink' : 'text-mute hover:text-bone',
               )}
             >
-              <Crown className="h-3 w-3" /> 昇華 {ascPoints}/8
+              <Crown className="h-3 w-3" /> 昇華 {displayedAscPoints}/8
             </button>
             <button
               type="button"
@@ -254,8 +259,8 @@ export function PassivePage() {
         </div>
       </div>
 
-      {/* 主畫布 ＋ 精簡側邊當階段重點 */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
+      {/* 寬螢幕左右分割工作區（左 70% 大尺寸互動星盤畫布，右 30% 控制面板、屬性與階段重點） */}
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,70fr)_minmax(280px,30fr)] lg:items-start">
         <div className="min-w-0">
           {viewMode === 'svg' ? (
             <InteractiveSvgTree
@@ -281,7 +286,7 @@ export function PassivePage() {
           )}
         </div>
 
-        <aside className="min-w-0 space-y-2.5">
+        <aside className="min-w-0 space-y-2.5 lg:sticky lg:top-14">
           {/* 精簡單行三色屬性配比條 */}
           <CompactAttributeBar level={level} estAttrs={estAttrs} />
 

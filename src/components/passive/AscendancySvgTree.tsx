@@ -100,7 +100,7 @@ export function AscendancySvgTree({
   onSelectBranch,
   lang = 'both',
 }: Props) {
-  const { build } = useBuild()
+  const { build, editMode, updateActiveBuild } = useBuild()
   const { active: searchActive, matches } = useSearch()
   const branches = build.passiveTree.ascendancyTrees ?? []
 
@@ -122,6 +122,8 @@ export function AscendancySvgTree({
   const [bgNotice, setBgNotice] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null)
 
   const [allOverrides, setAllOverrides] = useBuildState<Record<string, CoordMap>>('asc-node-overrides', {})
+  const [allocatedMap, setAllocatedMap] = useBuildState<Record<string, string[]>>('asc-allocated-ids', {})
+  const [limitNotice, setLimitNotice] = useState<string | null>(null)
   const [calibrating, setCalibrating] = useState(false)
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
@@ -143,6 +145,24 @@ export function AscendancySvgTree({
   const branchId = branch?.id ?? ''
   const storedCustomBg = branchId ? (storedBgs[branchId] ?? '') : ''
   const coordOverrides = useMemo(() => (branchId ? (allOverrides[branchId] ?? {}) : {}), [allOverrides, branchId])
+  const customAllocatedIds = branchId ? allocatedMap[branchId] : undefined
+  const isCustomAllocated = Array.isArray(customAllocatedIds)
+
+  const mutateBranchNodes = useCallback(
+    (fn: (prevNodes: AscendancyTreeNode[]) => AscendancyTreeNode[]) => {
+      if (!editMode || !branchId) return
+      updateActiveBuild((prev) => ({
+        ...prev,
+        passiveTree: {
+          ...prev.passiveTree,
+          ascendancyTrees: (prev.passiveTree.ascendancyTrees ?? []).map((b) =>
+            b.id === branchId ? { ...b, nodes: fn(b.nodes) } : b,
+          ),
+        },
+      }))
+    },
+    [branchId, editMode, updateActiveBuild],
+  )
 
   useEffect(() => {
     setSelectedId(branch?.nodes.find((n) => n.kind === 'notable')?.id ?? null)
@@ -185,9 +205,11 @@ export function AscendancySvgTree({
     originY: 0,
     moved: false,
   })
-  const nodeDragRef = useRef<{ nodeId: string | null; pointerId: number; moved: boolean }>({
+  const nodeDragRef = useRef<{ nodeId: string | null; pointerId: number; startX: number; startY: number; moved: boolean }>({
     nodeId: null,
     pointerId: -1,
+    startX: 0,
+    startY: 0,
     moved: false,
   })
 
@@ -334,14 +356,28 @@ export function AscendancySvgTree({
 
   const handleSvgPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (nodeDragRef.current.nodeId && nodeDragRef.current.pointerId === e.pointerId) {
+      if (!nodeDragRef.current.moved) {
+        const dist = Math.hypot(e.clientX - nodeDragRef.current.startX, e.clientY - nodeDragRef.current.startY)
+        if (dist <= 4) return
+        nodeDragRef.current.moved = true
+        setDraggingNodeId(nodeDragRef.current.nodeId)
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          /* ignore */
+        }
+      }
       const pt = clientToWorld(e.clientX, e.clientY)
       if (!pt) return
-      nodeDragRef.current.moved = true
       const nid = nodeDragRef.current.nodeId
-      setAllOverrides((prev) => ({
-        ...prev,
-        [branchId]: { ...(prev[branchId] ?? {}), [nid]: pt },
-      }))
+      if (editMode) {
+        mutateBranchNodes((list) => list.map((n) => (n.id === nid ? { ...n, x: pt.x, y: pt.y } : n)))
+      } else {
+        setAllOverrides((prev) => ({
+          ...prev,
+          [branchId]: { ...(prev[branchId] ?? {}), [nid]: pt },
+        }))
+      }
       return
     }
     const d = panDragRef.current
@@ -376,13 +412,50 @@ export function AscendancySvgTree({
   }
 
   const handleNodePointerDown = (e: ReactPointerEvent<SVGGElement>, node: AscendancyTreeNode) => {
-    if (!calibrating) return
+    if (!calibrating && !editMode) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
     e.stopPropagation()
-    nodeDragRef.current = { nodeId: node.id, pointerId: e.pointerId, moved: false }
-    setDraggingNodeId(node.id)
-    setSelectedId(node.id)
-    svgRef.current?.setPointerCapture(e.pointerId)
+    nodeDragRef.current = { nodeId: node.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false }
+  }
+
+  // 計算當前有效已點昇華節點順序（上限嚴格 8 點）
+  const activeAllocatedIds = useMemo<string[]>(() => {
+    if (isCustomAllocated) return customAllocatedIds
+    return nodes
+      .filter((n) => n.kind !== 'start' && n.pointOrder > 0 && n.pointOrder <= ascPoints)
+      .sort((a, b) => a.pointOrder - b.pointOrder)
+      .slice(0, 8)
+      .map((n) => n.id)
+  }, [isCustomAllocated, customAllocatedIds, nodes, ascPoints])
+
+  const allocatedOrderMap = useMemo(() => {
+    const m = new Map<string, number>()
+    activeAllocatedIds.forEach((id, idx) => m.set(id, idx + 1))
+    return m
+  }, [activeAllocatedIds])
+
+  const effectivePoints = activeAllocatedIds.length
+
+  const setBranchAllocated = (nextIds: string[]) => {
+    if (!branchId) return
+    setAllocatedMap((prev) => ({ ...prev, [branchId]: nextIds }))
+  }
+
+  const clearBranchAllocated = () => {
+    setLimitNotice(null)
+    setBranchAllocated([])
+  }
+
+  const handleSelectPresetPoints = (pts: number) => {
+    setLimitNotice(null)
+    if (branchId && isCustomAllocated) {
+      setAllocatedMap((prev) => {
+        const next = { ...prev }
+        delete next[branchId]
+        return next
+      })
+    }
+    onSelectManualPoints(pts)
   }
 
   const handleNodeClick = (node: AscendancyTreeNode) => {
@@ -390,7 +463,23 @@ export function AscendancySvgTree({
       nodeDragRef.current.moved = false
       return
     }
-    setSelectedId((cur) => (cur === node.id ? null : node.id))
+    setSelectedId(node.id)
+    if (node.kind === 'start') return
+    setLimitNotice(null)
+
+    const current = [...activeAllocatedIds]
+    const existingIdx = current.indexOf(node.id)
+    if (existingIdx >= 0) {
+      current.splice(existingIdx, 1)
+      setBranchAllocated(current)
+      return
+    }
+    if (current.length >= 8) {
+      setLimitNotice('已達 8 點上限（4 次試煉 × 2 點），請先點擊取消其他已點節點。')
+      return
+    }
+    current.push(node.id)
+    setBranchAllocated(current)
   }
 
   const exportedJson = JSON.stringify(
@@ -441,8 +530,24 @@ export function AscendancySvgTree({
             })}
           </div>
           <span className="text-[11px] text-mute">
-            已點亮：<strong className="font-mono text-sm text-gold">{ascPoints} / 8 點</strong>
-            {isManualPoints ? (
+            已點亮：<strong className="font-mono text-sm text-gold">{effectivePoints} / 8 點</strong>
+            {isCustomAllocated ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!branchId) return
+                  setAllocatedMap((prev) => {
+                    const next = { ...prev }
+                    delete next[branchId]
+                    return next
+                  })
+                  onSyncLevelPoints()
+                }}
+                className="ml-2 rounded border border-ice/40 bg-ice/10 px-1.5 py-0.5 text-[10px] text-ice hover:bg-ice hover:text-ink"
+              >
+                切回推薦順序
+              </button>
+            ) : isManualPoints ? (
               <button
                 type="button"
                 onClick={onSyncLevelPoints}
@@ -456,24 +561,24 @@ export function AscendancySvgTree({
           </span>
         </div>
 
-        {/* 獨立昇華試煉進度快選鈕（0 / 2 / 4 / 6 / 8 點） */}
+        {/* 獨立昇華試煉進度快選鈕 ＋ 一鍵清空重配 */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-dim">試煉進度預覽：</span>
+          <span className="text-[11px] text-dim">直接點擊星盤節點配點，或快速預覽：</span>
           {[
-            { pts: 0, label: '0 點（未昇華）', short: '0 點' },
-            { pts: 2, label: '2 點（1 試煉 · Lv.22+）', short: '2 點（1昇）' },
-            { pts: 4, label: '4 點（2 試煉 · Lv.38+）', short: '4 點（2昇）' },
-            { pts: 6, label: '6 點（3 試煉 · Lv.62+）', short: '6 點（3昇）' },
-            { pts: 8, label: '8 點（4 試煉 · Lv.80+）', short: '8 點（滿昇）' },
+            { pts: 0, label: '0 點', short: '0' },
+            { pts: 2, label: '2 點（1昇）', short: '2' },
+            { pts: 4, label: '4 點（2昇）', short: '4' },
+            { pts: 6, label: '6 點（3昇）', short: '6' },
+            { pts: 8, label: '8 點（滿昇）', short: '8' },
           ].map((btn) => {
-            const active = ascPoints === btn.pts
+            const active = !isCustomAllocated && ascPoints === btn.pts
             return (
               <button
                 key={btn.pts}
                 type="button"
-                onClick={() => onSelectManualPoints(btn.pts)}
+                onClick={() => handleSelectPresetPoints(btn.pts)}
                 className={cx(
-                  'rounded-md border px-2 py-1 text-[11px] font-semibold transition',
+                  'rounded-md border px-2 py-0.5 text-[11px] font-semibold transition',
                   active
                     ? 'border-gold bg-gold font-bold text-ink'
                     : 'border-line bg-panel text-mute hover:border-gold/50 hover:text-bone',
@@ -484,14 +589,27 @@ export function AscendancySvgTree({
               </button>
             )
           })}
+          <button
+            type="button"
+            onClick={clearBranchAllocated}
+            className="ml-auto inline-flex items-center gap-1 rounded-md border border-fire/45 bg-fire/10 px-2 py-0.5 text-[11px] font-bold text-fire hover:bg-fire hover:text-ink"
+          >
+            <RotateCcw className="h-3 w-3" />
+            一鍵清空重配
+          </button>
         </div>
+        {limitNotice && (
+          <div className="rounded-lg border border-fire/45 bg-fire/12 px-2.5 py-1.5 text-[11px] font-semibold text-fire">
+            {limitNotice}
+          </div>
+        )}
         <p className="text-xs text-mute">{branch.tagline}</p>
       </div>
 
       {/* 昇華星盤主畫布 */}
       <div
         className={cx(
-          'overflow-hidden rounded-xl border bg-[#07080d] shadow-[0_0_32px_rgba(0,0,0,0.6)] transition',
+          'tree-canvas-frame overflow-hidden rounded-xl border transition',
           calibrating ? 'border-fire/70 ring-1 ring-fire/40' : 'border-gold/35',
         )}
       >
@@ -727,11 +845,12 @@ export function AscendancySvgTree({
               {/* 連線 */}
               <g>
                 {edges.map(({ key, a, b }) => {
-                  const aOn = a.pointOrder <= ascPoints
-                  const bOn = b.pointOrder <= ascPoints
+                  const aOn = a.kind === 'start' || allocatedOrderMap.has(a.id)
+                  const bOn = b.kind === 'start' || allocatedOrderMap.has(b.id)
                   const bothOn = aOn && bOn
                   const isNext =
                     !bothOn &&
+                    !isCustomAllocated &&
                     Math.max(a.pointOrder, b.pointOrder) <= ascPoints + 2 &&
                     Math.min(a.pointOrder, b.pointOrder) <= ascPoints
 
@@ -779,8 +898,11 @@ export function AscendancySvgTree({
               {/* 節點 */}
               <g>
                 {nodes.map((n) => {
-                  const unlocked = n.pointOrder <= ascPoints
-                  const isNext = !unlocked && n.pointOrder <= ascPoints + 2
+                  const allocOrder = allocatedOrderMap.get(n.id)
+                  const unlocked = n.kind === 'start' || allocOrder !== undefined
+                  const isNext = !unlocked && !isCustomAllocated && n.pointOrder <= ascPoints + 2
+                  const trialNum = allocOrder !== undefined ? Math.ceil(allocOrder / 2) : n.trialUnlock
+                  const trialBadgeText = trialNum === 1 ? '1st' : trialNum === 2 ? '2nd' : trialNum === 3 ? '3rd' : trialNum === 4 ? '4th' : ''
                   const isSelected = selectedId === n.id
                   const isHovered = hoveredId === n.id
                   const searchHit = searchActive && matches(`${n.name} ${n.en ?? ''} ${n.effect} ${n.reason}`)
@@ -791,7 +913,7 @@ export function AscendancySvgTree({
                     <g
                       key={n.id}
                       transform={`translate(${n.x}, ${n.y})`}
-                      className={calibrating ? 'cursor-move' : 'cursor-pointer'}
+                      className={calibrating || editMode ? 'cursor-move' : 'cursor-pointer'}
                       onPointerDown={(e) => handleNodePointerDown(e, n)}
                       onClick={(e) => {
                         e.stopPropagation()
@@ -850,13 +972,24 @@ export function AscendancySvgTree({
                             fillOpacity={unlocked ? 0.34 : isNext ? 0.16 : 0.4}
                           />
                           <AscGlyph glyph={n.glyph} color={unlocked ? '#fef3c7' : isNext ? '#bae6fd' : '#94a3b8'} />
-                          {/* 試煉順位徽章 */}
-                          <g transform="translate(18, -18)">
-                            <circle r="10.5" fill={unlocked ? '#fbbf24' : '#1e2430'} stroke="#07080d" strokeWidth="2" />
-                            <text textAnchor="middle" y="3.5" fill={unlocked ? '#0d0f12' : '#94a3b8'} fontSize="10" fontWeight="900">
-                              {n.trialUnlock}
-                            </text>
-                          </g>
+                          {/* 試煉順位徽章（1st / 2nd / 3rd / 4th） */}
+                          {trialBadgeText && (
+                            <g transform="translate(20, -20)">
+                              <rect
+                                x="-14"
+                                y="-9"
+                                width="28"
+                                height="18"
+                                rx="9"
+                                fill={unlocked ? '#fbbf24' : '#1e2430'}
+                                stroke="#07080d"
+                                strokeWidth="2"
+                              />
+                              <text textAnchor="middle" y="3.2" fill={unlocked ? '#0d0f12' : '#94a3b8'} fontSize="9" fontWeight="900">
+                                {trialBadgeText}
+                              </text>
+                            </g>
+                          )}
                         </g>
                       )}
 
@@ -1000,16 +1133,76 @@ export function AscendancySvgTree({
               </p>
             </div>
           </div>
-          {selectedNode.pointOrder > ascPoints && (
+          {selectedNode.pointOrder > ascPoints && !isCustomAllocated && (
             <div className="mt-2.5 flex justify-end">
               <button
                 type="button"
-                onClick={() => onSelectManualPoints(selectedNode.trialUnlock * 2)}
+                onClick={() => handleSelectPresetPoints(selectedNode.trialUnlock * 2)}
                 className="inline-flex items-center gap-1.5 rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold hover:bg-gold hover:text-ink"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 預覽第 {selectedNode.trialUnlock} 次試煉（{selectedNode.trialUnlock * 2} 點）
               </button>
+            </div>
+          )}
+
+          {/* 編輯模式：修改昇華節點名稱與效果（拖曳星盤可直接改座標） */}
+          {editMode && (
+            <div className="mt-3 space-y-2 border-t border-dashed border-gas/40 pt-3 text-xs">
+              <div className="flex items-center justify-between text-[11px] font-bold text-gas">
+                <span>編輯昇華節點（可直接拖曳畫布調整座標）</span>
+                <span className="font-mono text-dim">
+                  x:{selectedNode.x} y:{selectedNode.y}
+                </span>
+              </div>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={selectedNode.name}
+                  onChange={(e) =>
+                    mutateBranchNodes((list) =>
+                      list.map((n) => (n.id === selectedNode.id ? { ...n, name: e.target.value } : n)),
+                    )
+                  }
+                  placeholder="中文名稱"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={selectedNode.en ?? ''}
+                  onChange={(e) =>
+                    mutateBranchNodes((list) =>
+                      list.map((n) => (n.id === selectedNode.id ? { ...n, en: e.target.value } : n)),
+                    )
+                  }
+                  placeholder="English Name"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+              </div>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={selectedNode.effect}
+                  onChange={(e) =>
+                    mutateBranchNodes((list) =>
+                      list.map((n) => (n.id === selectedNode.id ? { ...n, effect: e.target.value } : n)),
+                    )
+                  }
+                  placeholder="機制效果說明…"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={selectedNode.reason}
+                  onChange={(e) =>
+                    mutateBranchNodes((list) =>
+                      list.map((n) => (n.id === selectedNode.id ? { ...n, reason: e.target.value } : n)),
+                    )
+                  }
+                  placeholder="推薦順序理由…"
+                  className="h-7 rounded border border-line bg-ink px-2 text-xs text-bone focus:border-gold/60 focus:outline-none"
+                />
+              </div>
             </div>
           )}
         </div>

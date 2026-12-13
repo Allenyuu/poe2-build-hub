@@ -1,16 +1,33 @@
 import { useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Check, ChevronDown, Download, Trash2, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, CopyPlus, Download, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import { useBuild } from '../context/BuildContext'
 import { baseClasses } from '../data/shared/classes'
-import type { BaseClassId } from '../types/build'
+import type { BaseClassId, BuildGuide } from '../types/build'
 import { cx } from '../lib/styles'
+import { NewBuildModal } from './NewBuildModal'
 
-export function BuildSwitcher() {
-  const { build, allBuilds, selectBuild, importCustomBuild, deleteCustomBuild, getBuildProgress } = useBuild()
+export function BuildSwitcher({ sidebar = false }: { sidebar?: boolean } = {}) {
+  const {
+    build,
+    allBuilds,
+    isCustomBuild,
+    editMode,
+    setEditMode,
+    selectBuild,
+    duplicateBuild,
+    renameCustomBuild,
+    importCustomBuild,
+    deleteCustomBuild,
+    getBuildProgress,
+  } = useBuild()
   const [open, setOpen] = useState(false)
+  const [newModalOpen, setNewModalOpen] = useState(false)
   const [classFilter, setClassFilter] = useState<'ALL' | BaseClassId>('ALL')
   const [tagFilter, setTagFilter] = useState('')
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameDraft, setRenameDraft] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
@@ -32,17 +49,23 @@ export function BuildSwitcher() {
     })
   }, [allBuilds, classFilter, tagFilter])
 
-  const handleExportCurrentBuild = () => {
-    const blob = new Blob([JSON.stringify(build, null, 2)], { type: 'application/json;charset=utf-8' })
+  const handleExportBuild = (target: BuildGuide) => {
+    const blob = new Blob([JSON.stringify(target, null, 2)], { type: 'application/json;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${build.id}-build-template.json`
+    a.download = `${target.id}-build.json`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
-    setMsg({ kind: 'ok', text: `已匯出「${build.shortTitle}」為 JSON 範本！` })
+    setMsg({ kind: 'ok', text: `已匯出「${target.shortTitle}」為 JSON 分享檔！` })
+  }
+
+  const handleDuplicate = (target: BuildGuide) => {
+    const cloned = duplicateBuild(target)
+    setMsg({ kind: 'ok', text: `已複製建立「${cloned.shortTitle}」並進入編輯模式！` })
+    setOpen(false)
   }
 
   const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -64,213 +87,358 @@ export function BuildSwitcher() {
   }
 
   return (
-    <div className="relative min-w-0">
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((v) => !v)
-          setMsg(null)
-        }}
-        aria-expanded={open}
-        title="切換職業與流派攻略（或匯入自訂流派 JSON）"
-        className={cx(
-          'flex w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition sm:w-auto sm:max-w-[300px]',
-          open ? 'border-gold bg-gold/12' : 'border-line bg-panel hover:border-gold/50',
-        )}
-      >
-        <span
-          className="h-3 w-3 shrink-0 rounded-full ring-2 ring-ink"
-          style={{ backgroundColor: currentClass.color, boxShadow: `0 0 8px ${currentClass.color}` }}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-bold text-gold sm:text-sm">{build.shortTitle}</span>
-            {build.isDemo && (
-              <span className="shrink-0 rounded bg-fire/20 px-1 py-px text-[9px] font-bold text-fire">示範</span>
-            )}
-            {build.isCustom && (
-              <span className="shrink-0 rounded bg-gas/20 px-1 py-px text-[9px] font-bold text-gas">自訂</span>
-            )}
-          </div>
-          <div className="compact-hide flex items-center gap-1.5 text-[10px] text-mute">
-            <span>{currentClass.name}</span>
-            <span>·</span>
-            <span className="rounded bg-ink px-1 py-px font-mono text-[9px] text-ice">PoE2 {build.version}</span>
-            <span>·</span>
-            <span className="font-mono text-gold">進度 {currentProgress.pct}%</span>
-          </div>
-        </div>
-        <ChevronDown className={cx('h-4 w-4 shrink-0 text-mute transition', open && 'rotate-180 text-gold')} />
-      </button>
-
-      {open && (
-        <div className="absolute left-0 top-12 z-50 w-[min(92vw,370px)] rounded-xl border border-gold/45 bg-panel p-3 shadow-2xl">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-gold">切換職業／流派攻略</span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="關閉流派切換器"
-              className="rounded p-0.5 text-dim hover:text-bone"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* 依職業與標籤篩選 */}
-          <div className="mb-2 flex flex-wrap gap-1">
-            <button
-              type="button"
-              onClick={() => setClassFilter('ALL')}
-              className={cx(
-                'rounded-md border px-2 py-0.5 text-[11px] font-semibold transition',
-                classFilter === 'ALL' ? 'border-gold bg-gold text-ink' : 'border-line bg-ink text-mute hover:text-bone',
+    <>
+      <div className="relative flex min-w-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen((v) => !v)
+            setMsg(null)
+            setRenamingId(null)
+            setConfirmDeleteId(null)
+          }}
+          aria-expanded={open}
+          title="切換職業與流派攻略（或新增／複製自訂流派）"
+          className={cx(
+            'flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition sm:w-auto sm:max-w-[270px]',
+            open ? 'border-gold bg-gold/12' : 'border-line bg-panel hover:border-gold/50',
+          )}
+        >
+          <span
+            className="h-3 w-3 shrink-0 rounded-full ring-2 ring-ink"
+            style={{ backgroundColor: currentClass.color, boxShadow: `0 0 8px ${currentClass.color}` }}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-xs font-bold text-gold sm:text-sm">{build.shortTitle}</span>
+              {build.isDemo && (
+                <span className="shrink-0 rounded bg-fire/20 px-1 py-px text-[9px] font-bold text-fire">示範</span>
               )}
-            >
-              全部 ({allBuilds.length})
-            </button>
-            {presentClasses.map((cls) => (
+              {build.isCustom && (
+                <span className="shrink-0 rounded bg-gas/20 px-1 py-px text-[9px] font-bold text-gas">自訂</span>
+              )}
+            </div>
+            <div className="compact-hide flex items-center gap-1 whitespace-nowrap text-[10px] text-mute">
+              <span>{currentClass.name}</span>
+              <span>·</span>
+              <span className="font-mono text-[9px] text-ice">PoE2 {build.version}</span>
+              <span>·</span>
+              <span className="font-mono tabular-nums text-gold">{currentProgress.pct}%</span>
+            </div>
+          </div>
+          <ChevronDown className={cx('h-4 w-4 shrink-0 text-mute transition', open && 'rotate-180 text-gold')} />
+        </button>
+
+        {/* 快速按鈕：自訂流派顯示「編輯模式」開關；內建流派顯示「複製自訂」防誤改 */}
+        {isCustomBuild ? (
+          <button
+            type="button"
+            onClick={() => setEditMode(!editMode)}
+            title={editMode ? '關閉編輯模式' : '開啟編輯模式（修改技能、連招、天賦與裝備）'}
+            className={cx(
+              'inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition',
+              editMode
+                ? 'border-gas bg-gas text-ink shadow-[0_0_12px_rgba(74,222,128,0.35)]'
+                : 'border-gas/50 bg-gas/12 text-gas hover:bg-gas hover:text-ink',
+            )}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {!sidebar && <span className="hidden sm:inline">{editMode ? '編輯中' : '編輯'}</span>}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => handleDuplicate(build)}
+            title="內建流派為唯讀保護；點此一鍵複製為可自由編輯的自訂流派"
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-panel px-2 text-xs font-semibold text-mute transition hover:border-gold/60 hover:text-gold"
+          >
+            <CopyPlus className="h-3.5 w-3.5" />
+            {!sidebar && <span className="hidden sm:inline">複製自訂</span>}
+          </button>
+        )}
+
+        {open && (
+          <div className="absolute left-0 top-12 z-50 w-[min(92vw,390px)] rounded-xl border border-gold/45 bg-panel p-3 shadow-2xl">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-gold">職業／流派管理</span>
               <button
-                key={cls.id}
                 type="button"
-                onClick={() => setClassFilter(cls.id)}
+                onClick={() => setOpen(false)}
+                aria-label="關閉流派切換器"
+                className="rounded p-0.5 text-dim hover:text-bone"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* 頂部快速建立列：＋新增自訂流派 / 複製目前流派 */}
+            <div className="mb-2.5 grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  setNewModalOpen(true)
+                }}
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-gold px-2 py-1.5 text-[11px] font-black text-ink hover:opacity-90"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                新增自訂流派
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDuplicate(build)}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink"
+              >
+                <CopyPlus className="h-3.5 w-3.5" />
+                複製目前並自訂
+              </button>
+            </div>
+
+            {/* 依職業與標籤篩選 */}
+            <div className="mb-2 flex flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() => setClassFilter('ALL')}
                 className={cx(
-                  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition',
-                  classFilter === cls.id
-                    ? 'border-gold bg-gold/20 text-gold'
-                    : 'border-line bg-ink text-mute hover:text-bone',
+                  'rounded-md border px-2 py-0.5 text-[11px] font-semibold transition',
+                  classFilter === 'ALL' ? 'border-gold bg-gold text-ink' : 'border-line bg-ink text-mute hover:text-bone',
                 )}
               >
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cls.color }} />
-                {cls.name}
+                全部 ({allBuilds.length})
               </button>
-            ))}
-          </div>
-
-          <input
-            type="text"
-            value={tagFilter}
-            onChange={(e) => setTagFilter(e.target.value)}
-            placeholder="依標籤或昇華篩選（例：低造價、暴擊、陷阱…）"
-            className="mb-2.5 h-8 w-full rounded-md border border-line bg-ink px-2.5 text-xs text-bone placeholder:text-dim focus:border-gold/60 focus:outline-none"
-          />
-
-          {/* 流派清單 */}
-          <ul className="no-scrollbar max-h-64 space-y-1.5 overflow-y-auto">
-            {filteredBuilds.map((item) => {
-              const cls = baseClasses[item.baseClass] ?? baseClasses.mercenary
-              const prog = getBuildProgress(item)
-              const active = item.id === build.id
-              return (
-                <li
-                  key={item.id}
+              {presentClasses.map((cls) => (
+                <button
+                  key={cls.id}
+                  type="button"
+                  onClick={() => setClassFilter(cls.id)}
                   className={cx(
-                    'flex items-start gap-2 rounded-lg border p-2 transition',
-                    active ? 'border-gold bg-gold/12' : 'border-line bg-ink/50 hover:border-gold/45',
+                    'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition',
+                    classFilter === cls.id
+                      ? 'border-gold bg-gold/20 text-gold'
+                      : 'border-line bg-ink text-mute hover:text-bone',
                   )}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      selectBuild(item.id)
-                      setOpen(false)
-                    }}
-                    className="min-w-0 flex-1 text-left"
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cls.color }} />
+                  {cls.name}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="text"
+              value={tagFilter}
+              onChange={(e) => setTagFilter(e.target.value)}
+              placeholder="依標籤或昇華篩選（例：低造價、暴擊、陷阱…）"
+              className="mb-2.5 h-8 w-full rounded-md border border-line bg-ink px-2.5 text-xs text-bone placeholder:text-dim focus:border-gold/60 focus:outline-none"
+            />
+
+            {/* 流派清單 */}
+            <ul className="no-scrollbar max-h-64 space-y-1.5 overflow-y-auto">
+              {filteredBuilds.map((item) => {
+                const cls = baseClasses[item.baseClass] ?? baseClasses.mercenary
+                const prog = getBuildProgress(item)
+                const active = item.id === build.id
+                const isRenaming = renamingId === item.id
+                const isConfirmDel = confirmDeleteId === item.id
+
+                return (
+                  <li
+                    key={item.id}
+                    className={cx(
+                      'rounded-lg border p-2 transition',
+                      active ? 'border-gold bg-gold/12' : 'border-line bg-ink/50 hover:border-gold/45',
+                    )}
                   >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
-                      <span className="truncate text-xs font-bold text-bone">{item.title}</span>
-                      {active && <Check className="h-3.5 w-3.5 shrink-0 text-gold" />}
-                      {item.isDemo && (
-                        <span className="rounded border border-fire/50 bg-fire/15 px-1 text-[9px] font-bold text-fire">
-                          範本示範
-                        </span>
-                      )}
-                      {item.isCustom && (
-                        <span className="rounded border border-gas/50 bg-gas/15 px-1 text-[9px] font-bold text-gas">
-                          自訂匯入
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-mute">
-                      <span>{cls.name}（{item.ascendancies.join('／')}）</span>
-                      <span>·</span>
-                      <span className="rounded bg-panel px-1 py-px font-mono text-[9px] text-ice">
-                        PoE2 {item.version}
-                      </span>
-                      <span>·</span>
-                      <span className="font-mono text-gold">
-                        拓荒進度 {prog.pct}%（{prog.done}/{prog.total}）
-                      </span>
-                    </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-panel2">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${prog.pct}%`, backgroundColor: item.theme.gold }}
-                      />
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {item.tags.slice(0, 4).map((tg) => (
-                        <span key={tg} className="rounded bg-panel px-1.5 py-px text-[9px] text-dim">
-                          #{tg}
-                        </span>
-                      ))}
-                    </div>
-                  </button>
+                    {isRenaming ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          renameCustomBuild(item.id, renameDraft)
+                          setRenamingId(null)
+                        }}
+                        className="flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          value={renameDraft}
+                          onChange={(e) => setRenameDraft(e.target.value)}
+                          autoFocus
+                          className="h-7 min-w-0 flex-1 rounded border border-gold/60 bg-panel px-2 text-xs text-bone focus:outline-none"
+                        />
+                        <button type="submit" className="grid h-7 w-7 place-items-center rounded bg-gold text-ink">
+                          <Check className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRenamingId(null)}
+                          className="grid h-7 w-7 place-items-center rounded border border-line text-mute"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="flex items-start gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectBuild(item.id)
+                            setOpen(false)
+                          }}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
+                            <span className="truncate text-xs font-bold text-bone">{item.title}</span>
+                            {active && <Check className="h-3.5 w-3.5 shrink-0 text-gold" />}
+                            {item.isDemo && (
+                              <span className="rounded border border-fire/50 bg-fire/15 px-1 text-[9px] font-bold text-fire">
+                                範本
+                              </span>
+                            )}
+                            {item.isCustom ? (
+                              <span className="rounded border border-gas/50 bg-gas/15 px-1 text-[9px] font-bold text-gas">
+                                自訂
+                              </span>
+                            ) : (
+                              <span className="rounded border border-line bg-panel px-1 text-[9px] text-dim">
+                                內建唯讀
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-mute">
+                            <span>
+                              {cls.name}（{item.ascendancies.join('／')}）
+                            </span>
+                            <span>·</span>
+                            <span className="font-mono text-gold">
+                              進度 {prog.pct}%（{prog.done}/{prog.total}）
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-panel2">
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{ width: `${prog.pct}%`, backgroundColor: item.theme.gold }}
+                            />
+                          </div>
+                        </button>
 
-                  {item.isCustom && (
-                    <button
-                      type="button"
-                      onClick={() => deleteCustomBuild(item.id)}
-                      title="移除此自訂流派"
-                      className="rounded p-1 text-dim hover:text-fire"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
+                        {/* 操作鈕群：複製、自訂流派可改名／匯出／二次確認刪除 */}
+                        <div className="flex shrink-0 items-center gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicate(item)}
+                            title="複製此流派並自訂"
+                            className="rounded p-1 text-dim hover:bg-gold/15 hover:text-gold"
+                          >
+                            <CopyPlus className="h-3.5 w-3.5" />
+                          </button>
+                          {item.isCustom && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRenamingId(item.id)
+                                  setRenameDraft(item.title)
+                                  setConfirmDeleteId(null)
+                                }}
+                                title="重新命名"
+                                className="rounded p-1 text-dim hover:bg-gold/15 hover:text-gold"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleExportBuild(item)}
+                                title="匯出分享 JSON"
+                                className="rounded p-1 text-dim hover:bg-gold/15 hover:text-gold"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(isConfirmDel ? null : item.id)}
+                                title="刪除此自訂流派"
+                                className="rounded p-1 text-dim hover:bg-fire/15 hover:text-fire"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 二次刪除確認條 */}
+                    {isConfirmDel && item.isCustom && (
+                      <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-fire/45 bg-fire/10 px-2 py-1 text-[11px]">
+                        <span className="text-fire">確定永久刪除此自訂流派？</span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteCustomBuild(item.id)
+                              setConfirmDeleteId(null)
+                            }}
+                            className="rounded bg-fire px-2 py-0.5 font-bold text-ink"
+                          >
+                            刪除
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded border border-line px-1.5 py-0.5 text-mute"
+                          >
+                            取消
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+              {filteredBuilds.length === 0 && (
+                <li className="rounded-lg border border-dashed border-line py-4 text-center text-xs text-dim">
+                  無符合條件的流派。
                 </li>
-              )
-            })}
-            {filteredBuilds.length === 0 && (
-              <li className="rounded-lg border border-dashed border-line py-4 text-center text-xs text-dim">
-                無符合條件的流派。
-              </li>
-            )}
-          </ul>
-
-          {/* 底部：匯入自訂流派 JSON / 匯出目前流派範本 */}
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-line pt-2.5">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1 rounded-lg border border-gas/50 bg-gas/12 px-2 py-1.5 text-[11px] font-bold text-gas hover:bg-gas hover:text-ink"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              匯入自訂流派 JSON
-            </button>
-            <button
-              type="button"
-              onClick={handleExportCurrentBuild}
-              className="inline-flex items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink"
-            >
-              <Download className="h-3.5 w-3.5" />
-              匯出流派範本
-            </button>
-          </div>
-          <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImportFile} className="hidden" />
-
-          {msg && (
-            <p
-              className={cx(
-                'mt-2 rounded-md border px-2 py-1.5 text-[11px]',
-                msg.kind === 'ok' ? 'border-gas/40 bg-gas/10 text-gas' : 'border-fire/40 bg-fire/10 text-fire',
               )}
-            >
-              {msg.text}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+            </ul>
+
+            {/* 底部：匯入自訂流派 JSON / 匯出目前流派 JSON */}
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-line pt-2.5">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-gas/50 bg-gas/12 px-2 py-1.5 text-[11px] font-bold text-gas hover:bg-gas hover:text-ink"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                匯入流派 JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExportBuild(build)}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 text-[11px] font-bold text-gold hover:bg-gold hover:text-ink"
+              >
+                <Download className="h-3.5 w-3.5" />
+                匯出目前 JSON
+              </button>
+            </div>
+            <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImportFile} className="hidden" />
+
+            {msg && (
+              <p
+                className={cx(
+                  'mt-2 rounded-md border px-2 py-1.5 text-[11px]',
+                  msg.kind === 'ok' ? 'border-gas/40 bg-gas/10 text-gas' : 'border-fire/40 bg-fire/10 text-fire',
+                )}
+              >
+                {msg.text}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <NewBuildModal open={newModalOpen} onClose={() => setNewModalOpen(false)} />
+    </>
   )
 }
