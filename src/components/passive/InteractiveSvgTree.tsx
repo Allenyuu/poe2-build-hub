@@ -44,6 +44,7 @@ const KIND_LABELS: Record<PassiveNodeKind, string> = {
 }
 
 export type WeaponSetFilter = 'all' | 'set1' | 'set2'
+export type TreeLangMode = 'both' | 'zh' | 'en'
 
 const WEAPON_SET_COLORS: Record<WeaponSetId, { stroke: string; glow: string; label: string; badge: string }> = {
   shared: { stroke: '#fbbf24', glow: '#fbbf24', label: '共用天賦（金線）', badge: '共用' },
@@ -71,6 +72,7 @@ interface Props {
   onJumpLevel: (lv: number) => void
   weaponFilter?: WeaponSetFilter
   showAdvancedTools?: boolean
+  lang?: TreeLangMode
 }
 
 interface Edge {
@@ -119,6 +121,7 @@ export function InteractiveSvgTree({
   onJumpLevel,
   weaponFilter: externalWeaponFilter,
   showAdvancedTools = false,
+  lang = 'both',
 }: Props) {
   const { build } = useBuild()
   const { active: searchActive, matches } = useSearch()
@@ -167,6 +170,14 @@ export function InteractiveSvgTree({
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [copiedJson, setCopiedJson] = useState(false)
+  const [copiedNodeKey, setCopiedNodeKey] = useState<string | null>(null)
+
+  const handleCopyNodeName = async (key: string, text: string) => {
+    const clean = text.trim()
+    if (!clean || !(await copyText(clean))) return
+    setCopiedNodeKey(key)
+    window.setTimeout(() => setCopiedNodeKey((cur) => (cur === key ? null : cur)), 1800)
+  }
 
   const [zoom, setZoom] = useState(tree.config.initialZoom)
   const [pan, setPan] = useState(tree.config.initialPan)
@@ -689,8 +700,8 @@ export function InteractiveSvgTree({
                 <stop offset="100%" stopColor="#06070a" />
               </radialGradient>
               <filter id="poe-glow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="4.2" result="blur1" />
-                <feGaussianBlur stdDeviation="1.8" result="blur2" />
+                <feGaussianBlur stdDeviation="2.4" result="blur1" />
+                <feGaussianBlur stdDeviation="1.1" result="blur2" />
                 <feMerge>
                   <feMergeNode in="blur1" />
                   <feMergeNode in="blur2" />
@@ -698,7 +709,7 @@ export function InteractiveSvgTree({
                 </feMerge>
               </filter>
               <filter id="poe-glow-next" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feGaussianBlur stdDeviation="2.2" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -782,14 +793,14 @@ export function InteractiveSvgTree({
                   if (bothOn) {
                     return (
                       <g key={key} opacity={dimmedByWs ? 0.14 : 1}>
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={wsStyle.glow} strokeWidth="8.5" strokeLinecap="round" opacity="0.26" />
+                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={wsStyle.glow} strokeWidth="4.6" strokeLinecap="round" opacity="0.22" />
                         <line
                           x1={a.x}
                           y1={a.y}
                           x2={b.x}
                           y2={b.y}
                           stroke={wsStyle.stroke}
-                          strokeWidth="3.5"
+                          strokeWidth="2.2"
                           strokeLinecap="round"
                           filter={dimmedByWs ? undefined : 'url(#poe-glow)'}
                         />
@@ -799,15 +810,15 @@ export function InteractiveSvgTree({
                   if (isNextEdge) {
                     return (
                       <g key={key} className={dimmedByWs ? undefined : 'poe-breathe-line'} opacity={dimmedByWs ? 0.14 : 1}>
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={edgeWs === 'shared' ? build.theme.ice : wsStyle.stroke} strokeWidth="6.5" strokeLinecap="round" opacity="0.24" />
+                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={edgeWs === 'shared' ? build.theme.ice : wsStyle.stroke} strokeWidth="3.6" strokeLinecap="round" opacity="0.2" />
                         <line
                           x1={a.x}
                           y1={a.y}
                           x2={b.x}
                           y2={b.y}
                           stroke={edgeWs === 'shared' ? build.theme.ice : wsStyle.stroke}
-                          strokeWidth="2.6"
-                          strokeDasharray="7 5"
+                          strokeWidth="1.8"
+                          strokeDasharray="5 4"
                           strokeLinecap="round"
                           filter={dimmedByWs ? undefined : 'url(#poe-glow-next)'}
                         />
@@ -822,8 +833,8 @@ export function InteractiveSvgTree({
                       x2={b.x}
                       y2={b.y}
                       stroke={edgeWs === 'shared' ? '#64748b' : wsStyle.stroke}
-                      strokeWidth="1.7"
-                      strokeDasharray="4 5"
+                      strokeWidth="1.2"
+                      strokeDasharray="3.5 4"
                       strokeLinecap="round"
                       opacity={dimmedByWs ? 0.1 : edgeWs === 'shared' ? 0.34 : 0.42}
                     />
@@ -866,24 +877,24 @@ export function InteractiveSvgTree({
                       onPointerLeave={() => setHoveredId((cur) => (cur === n.id ? null : cur))}
                     >
                       <title>{`${n.name}${n.en ? ` (${n.en})` : ''} · Lv.${n.unlockLevel}${nodeWs !== 'shared' ? ` · ${WEAPON_SET_COLORS[nodeWs].badge}` : ''}`}</title>
-                      <circle r={n.kind === 'notable' || n.kind === 'start' ? 22 : 13} fill="transparent" />
+                      <circle r={n.kind === 'start' ? 16 : n.kind === 'notable' || n.kind === 'jewel' ? 11.5 : 7.5} fill="transparent" />
 
                       {calibrating && (isHovered || isDragging) && (
                         <circle
-                          r={n.kind === 'notable' || n.kind === 'start' ? 25 : 15}
+                          r={n.kind === 'start' ? 19 : n.kind === 'notable' || n.kind === 'jewel' ? 14 : 9}
                           fill="none"
                           stroke="#fb923c"
-                          strokeWidth="1.8"
-                          strokeDasharray="3 3"
+                          strokeWidth="1.5"
+                          strokeDasharray="3 2.5"
                         />
                       )}
 
                       {isNext && (
                         <circle
-                          r={n.kind === 'notable' ? 21 : n.kind === 'jewel' ? 19 : 11}
+                          r={n.kind === 'notable' ? 12.2 : n.kind === 'jewel' ? 12.2 : 6.6}
                           fill="none"
                           stroke={build.theme.ice}
-                          strokeWidth={n.kind === 'notable' ? 2.4 : 1.7}
+                          strokeWidth={n.kind === 'notable' ? 1.8 : 1.3}
                           className="poe-breathe"
                           filter="url(#poe-glow-next)"
                         />
@@ -891,67 +902,69 @@ export function InteractiveSvgTree({
 
                       {(isSelected || searchHit) && (
                         <circle
-                          r={n.kind === 'start' ? 28 : n.kind === 'notable' ? 24 : n.kind === 'jewel' ? 21 : 13}
+                          r={n.kind === 'start' ? 18.5 : n.kind === 'notable' || n.kind === 'jewel' ? 13 : 7.2}
                           fill="none"
                           stroke={searchHit ? '#facc15' : '#fbbf24'}
-                          strokeWidth="2.3"
-                          strokeDasharray={searchHit ? undefined : '4 3'}
+                          strokeWidth="1.8"
+                          strokeDasharray={searchHit ? undefined : '3.5 2.5'}
                           filter="url(#poe-glow)"
                         />
                       )}
 
                       {n.kind === 'start' && (
                         <g filter="url(#poe-glow)">
-                          <circle r="21" fill="#17130d" fillOpacity="0.82" stroke={goldHex} strokeWidth="3" />
-                          <circle r="13" fill={goldHex} fillOpacity="0.24" stroke="#fef3c7" strokeWidth="1.2" />
-                          <circle r="4" fill={build.theme.gas} />
+                          <circle r="14.5" fill="#17130d" fillOpacity="0.92" stroke={goldHex} strokeWidth="2.4" />
+                          <circle r="9" fill={goldHex} fillOpacity="0.24" stroke="#fef3c7" strokeWidth="1" />
+                          <circle r="3" fill={build.theme.gas} />
                         </g>
                       )}
 
                       {n.kind === 'notable' && (
                         <g filter={unlocked && !dimmedByWs ? 'url(#poe-glow)' : undefined}>
-                          {unlocked && <circle r="19" fill={wsColor} opacity="0.24" />}
+                          {unlocked && <circle r="11.4" fill={wsColor} opacity="0.22" />}
                           <circle
-                            r="14.5"
+                            r="9"
                             fill={unlocked ? '#1a160c' : isNext ? '#0d1b28' : '#0b0e14'}
-                            fillOpacity={unlocked ? 0.88 : 0.72}
+                            fillOpacity={unlocked ? 0.94 : 0.82}
                             stroke={unlocked ? wsColor : isNext ? build.theme.ice : nodeWs !== 'shared' ? wsColor : '#64748b'}
-                            strokeOpacity={unlocked || isNext ? 1 : 0.55}
-                            strokeWidth={isSelected || isHovered ? 3 : 2.3}
+                            strokeOpacity={unlocked || isNext ? 1 : 0.6}
+                            strokeWidth={isSelected || isHovered ? 2.4 : 1.8}
                           />
                           <circle
-                            r="9.8"
+                            r="6.2"
                             fill={unlocked ? accentHex : isNext ? build.theme.ice : '#1e2430'}
                             fillOpacity={unlocked ? 0.3 : isNext ? 0.18 : 0.45}
                           />
-                          <NotableIcon glyph={n.glyph} color={unlocked ? '#fef3c7' : isNext ? '#bae6fd' : '#8592a6'} />
+                          <g transform="scale(0.68)">
+                            <NotableIcon glyph={n.glyph} color={unlocked ? '#fef3c7' : isNext ? '#bae6fd' : '#8592a6'} />
+                          </g>
                         </g>
                       )}
 
                       {n.kind === 'jewel' && (
                         <g filter={unlocked ? 'url(#poe-glow)' : undefined}>
                           {unlocked && (
-                            <rect x="-14" y="-14" width="28" height="28" rx="2.5" transform="rotate(45)" fill="#fbbf24" opacity="0.24" />
+                            <rect x="-8.8" y="-8.8" width="17.6" height="17.6" rx="2" transform="rotate(45)" fill="#fbbf24" opacity="0.22" />
                           )}
                           <rect
-                            x="-11"
-                            y="-11"
-                            width="22"
-                            height="22"
-                            rx="2.5"
+                            x="-7.2"
+                            y="-7.2"
+                            width="14.4"
+                            height="14.4"
+                            rx="1.8"
                             transform="rotate(45)"
                             fill={unlocked ? '#102232' : '#0b0e14'}
-                            fillOpacity="0.86"
+                            fillOpacity="0.92"
                             stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#64748b'}
-                            strokeOpacity={unlocked || isNext ? 1 : 0.55}
-                            strokeWidth="2.2"
+                            strokeOpacity={unlocked || isNext ? 1 : 0.6}
+                            strokeWidth="1.8"
                           />
                           <rect
-                            x="-5"
-                            y="-5"
-                            width="10"
-                            height="10"
-                            rx="1"
+                            x="-3.2"
+                            y="-3.2"
+                            width="6.4"
+                            height="6.4"
+                            rx="0.8"
                             transform="rotate(45)"
                             fill={unlocked ? build.theme.ice : isNext ? build.theme.ice : '#475569'}
                           />
@@ -960,47 +973,76 @@ export function InteractiveSvgTree({
 
                       {(n.kind === 'small' || n.kind === 'attr') && (
                         <g filter={unlocked && !dimmedByWs ? 'url(#poe-glow)' : undefined}>
-                          {unlocked && <circle r="9.5" fill={wsColor} opacity="0.22" />}
+                          {unlocked && <circle r="5.8" fill={wsColor} opacity="0.2" />}
                           <circle
-                            r={n.kind === 'attr' ? 6.8 : 5.8}
+                            r={n.kind === 'attr' ? 4.5 : 4}
                             fill={unlocked ? '#1a160c' : '#0b0e14'}
-                            fillOpacity={unlocked ? 0.9 : 0.65}
+                            fillOpacity={unlocked ? 0.95 : 0.78}
                             stroke={unlocked ? wsColor : isNext ? build.theme.ice : nodeWs !== 'shared' ? wsColor : '#64748b'}
-                            strokeOpacity={unlocked || isNext ? 0.98 : 0.45}
-                            strokeWidth={isSelected || isHovered ? 2.4 : 1.7}
+                            strokeOpacity={unlocked || isNext ? 0.98 : 0.5}
+                            strokeWidth={isSelected || isHovered ? 2 : 1.4}
                           />
                           <circle
-                            r={n.kind === 'attr' ? 3.2 : 2.5}
+                            r={n.kind === 'attr' ? 2.1 : 1.7}
                             fill={unlocked ? fillHex : isNext ? '#7dd3fc' : '#64748b'}
-                            opacity={unlocked || isNext ? 1 : 0.5}
+                            opacity={unlocked || isNext ? 1 : 0.55}
                           />
-                        </g>
-                      )}
-
-                      {(n.kind === 'start' || n.kind === 'notable' || n.kind === 'jewel') && (
-                        <NodeLabel node={n} unlocked={unlocked} isNext={isNext} nextColor={build.theme.ice} />
-                      )}
-
-                      {(n.kind === 'small' || n.kind === 'attr') && (isHovered || isSelected) && !isDragging && (
-                        <g transform="translate(0, -18)" pointerEvents="none">
-                          <rect
-                            x="-64"
-                            y="-11"
-                            width="128"
-                            height="17"
-                            rx="4"
-                            fill="#080a0f"
-                            fillOpacity="0.94"
-                            stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#475569'}
-                            strokeWidth="1"
-                          />
-                          <text textAnchor="middle" y="0.5" fill="#f3e6c6" fontSize="9.5" fontWeight="600">
-                            {n.name} · Lv.{n.unlockLevel}
-                          </text>
                         </g>
                       )}
                     </g>
                   )
+                })}
+              </g>
+
+              {/* 第四層：最上層標籤與懸浮提示（永遠不被節點圓圈遮擋） */}
+              <g pointerEvents="none">
+                {nodes.map((n) => {
+                  const unlocked = n.unlockLevel <= level
+                  const isNext = nextWindowIds.has(n.id)
+                  const isSelected = selectedId === n.id
+                  const isHovered = hoveredId === n.id
+                  const isDragging = draggingNodeId === n.id
+                  const nodeWs = getNodeWeaponSet(n)
+                  const dimmedByWs =
+                    (weaponFilter === 'set1' && nodeWs === 'set2') ||
+                    (weaponFilter === 'set2' && nodeWs === 'set1')
+
+                  if (n.kind === 'start' || n.kind === 'notable' || n.kind === 'jewel') {
+                    return (
+                      <g key={`lbl-${n.id}`} transform={`translate(${n.x}, ${n.y})`} opacity={dimmedByWs ? 0.16 : 1}>
+                        <NodeLabel node={n} unlocked={unlocked} isNext={isNext} nextColor={build.theme.ice} lang={lang} />
+                      </g>
+                    )
+                  }
+
+                  if ((isHovered || isSelected) && !isDragging) {
+                    const tipText =
+                      lang === 'en'
+                        ? `${n.en ?? n.name} · Lv.${n.unlockLevel}`
+                        : lang === 'zh'
+                          ? `${n.name} · Lv.${n.unlockLevel}`
+                          : `${n.name}${n.en && n.en !== n.name ? ` (${n.en})` : ''} · Lv.${n.unlockLevel}`
+                    const boxW = Math.max(108, Math.min(260, tipText.length * 6.8 + 18))
+                    return (
+                      <g key={`tip-${n.id}`} transform={`translate(${n.x}, ${n.y - 14})`}>
+                        <rect
+                          x={-boxW / 2}
+                          y="-11"
+                          width={boxW}
+                          height="16"
+                          rx="4"
+                          fill="#080a0f"
+                          fillOpacity="0.95"
+                          stroke={unlocked ? '#fbbf24' : isNext ? build.theme.ice : '#475569'}
+                          strokeWidth="1"
+                        />
+                        <text textAnchor="middle" y="0" fill="#f3e6c6" fontSize="8.5" fontWeight="600">
+                          {tipText}
+                        </text>
+                      </g>
+                    )
+                  }
+                  return null
                 })}
               </g>
             </g>
@@ -1081,14 +1123,46 @@ export function InteractiveSvgTree({
                 })()}
                 {selectedNode.ascNote && <Badge accent="fire">{selectedNode.ascNote}</Badge>}
               </div>
-              <h3 className="text-base font-bold text-bone">
-                <HL text={selectedNode.name} />
-                {selectedNode.en && (
-                  <span className="ml-2 text-xs font-normal text-mute">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyNodeName(`${selectedNode.id}:zh`, selectedNode.name)}
+                  title={`點擊複製繁中「${selectedNode.name}」貼到遊戲天賦搜尋`}
+                  className={cx(
+                    'group inline-flex items-center gap-1 rounded-md px-1.5 -ml-1.5 py-0.5 text-base font-bold transition',
+                    copiedNodeKey === `${selectedNode.id}:zh`
+                      ? 'bg-gas/20 text-gas'
+                      : 'text-bone hover:bg-gold/15 hover:text-gold',
+                  )}
+                >
+                  <HL text={selectedNode.name} />
+                  {copiedNodeKey === `${selectedNode.id}:zh` ? (
+                    <Check className="h-3.5 w-3.5 text-gas" />
+                  ) : (
+                    <Copy className="h-3 w-3 text-dim opacity-60 group-hover:text-gold group-hover:opacity-100" />
+                  )}
+                </button>
+                {selectedNode.en && selectedNode.en !== selectedNode.name && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyNodeName(`${selectedNode.id}:en`, selectedNode.en!)}
+                    title={`點擊複製英文「${selectedNode.en}」貼到遊戲天賦搜尋`}
+                    className={cx(
+                      'group inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs transition',
+                      copiedNodeKey === `${selectedNode.id}:en`
+                        ? 'border-gas/60 bg-gas/20 font-semibold text-gas'
+                        : 'border-line bg-ink/70 text-mute hover:border-gold/50 hover:text-bone',
+                    )}
+                  >
                     <HL text={selectedNode.en} />
-                  </span>
+                    {copiedNodeKey === `${selectedNode.id}:en` ? (
+                      <Check className="h-3 w-3 text-gas" />
+                    ) : (
+                      <Copy className="h-2.5 w-2.5 opacity-60 group-hover:opacity-100" />
+                    )}
+                  </button>
                 )}
-              </h3>
+              </div>
             </div>
             <button type="button" onClick={() => setSelectedId(null)} className="rounded p-1 text-dim hover:text-bone">
               <X className="h-4 w-4" />
@@ -1246,55 +1320,82 @@ function NodeLabel({
   unlocked,
   isNext,
   nextColor,
+  lang,
 }: {
   node: PassiveTreeNode
   unlocked: boolean
   isNext: boolean
   nextColor: string
+  lang: TreeLangMode
 }) {
   const pos = node.labelPos ?? 'bottom'
   let dx = 0
-  let dy = 26
+  let dy = 18
   let anchor: 'middle' | 'start' | 'end' = 'middle'
 
-  if (pos === 'top') dy = -22
+  if (pos === 'top') dy = node.kind === 'start' ? -24 : -18
   else if (pos === 'right') {
-    dx = 21
-    dy = 1
+    dx = 13.5
+    dy = -1
     anchor = 'start'
   } else if (pos === 'left') {
-    dx = -21
-    dy = 1
+    dx = -13.5
+    dy = -1
     anchor = 'end'
-  } else if (node.kind === 'start') dy = 34
+  } else if (node.kind === 'start') dy = 24
 
   const lvBadge = node.kind === 'start' ? 'Lv.1' : `Lv.${node.unlockLevel}`
+  const primaryFill = unlocked ? '#fef3c7' : isNext ? '#bae6fd' : '#94a3b8'
+  const subFill = unlocked ? '#fbbf24' : isNext ? nextColor : '#64748b'
+  const op = unlocked || isNext ? 1 : 0.72
+  const primaryText = lang === 'en' ? (node.en ?? node.name) : node.name
+  const showEnSecondLine = lang === 'both' && Boolean(node.en && node.en !== node.name)
 
   return (
     <g transform={`translate(${dx}, ${dy})`} pointerEvents="none">
       <text
         textAnchor={anchor}
         y="0"
-        fill={unlocked ? '#fef3c7' : isNext ? '#bae6fd' : '#94a3b8'}
-        fontSize={node.kind === 'start' ? '12' : '11'}
+        fill={primaryFill}
+        fontSize={node.kind === 'start' ? '10.5' : '9.2'}
         fontWeight="700"
-        opacity={unlocked || isNext ? 1 : 0.72}
-        style={{ paintOrder: 'stroke', stroke: '#07090d', strokeWidth: 4, strokeLinejoin: 'round' }}
+        opacity={op}
+        style={{ paintOrder: 'stroke', stroke: '#07090d', strokeWidth: 3.4, strokeLinejoin: 'round' }}
       >
-        {node.name}
+        {primaryText}
+        {showEnSecondLine && (
+          <tspan fill={subFill} fontSize="7.6" fontWeight="700">
+            {' '}
+            {lvBadge}
+          </tspan>
+        )}
       </text>
-      <text
-        textAnchor={anchor}
-        y="12"
-        fill={unlocked ? '#fbbf24' : isNext ? nextColor : '#64748b'}
-        fontSize="9.5"
-        fontWeight="700"
-        opacity={unlocked || isNext ? 1 : 0.72}
-        style={{ paintOrder: 'stroke', stroke: '#07090d', strokeWidth: 3.5, strokeLinejoin: 'round' }}
-      >
-        {lvBadge}
-        {node.ascNote ? ` · ${node.ascNote}` : ''}
-      </text>
+      {showEnSecondLine ? (
+        <text
+          textAnchor={anchor}
+          y="9.5"
+          fill={unlocked ? '#cbd5e1' : isNext ? '#93c5fd' : '#64748b'}
+          fontSize="7.6"
+          fontWeight="600"
+          opacity={op}
+          style={{ paintOrder: 'stroke', stroke: '#07090d', strokeWidth: 3, strokeLinejoin: 'round' }}
+        >
+          {node.en}
+        </text>
+      ) : (
+        <text
+          textAnchor={anchor}
+          y="10"
+          fill={subFill}
+          fontSize="8.2"
+          fontWeight="700"
+          opacity={op}
+          style={{ paintOrder: 'stroke', stroke: '#07090d', strokeWidth: 3, strokeLinejoin: 'round' }}
+        >
+          {lvBadge}
+          {node.ascNote ? ` · ${node.ascNote}` : ''}
+        </text>
+      )}
     </g>
   )
 }

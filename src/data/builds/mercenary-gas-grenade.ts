@@ -1157,7 +1157,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-59915",
-        "name": "Projectile Damage",
+        "name": "投射物傷害",
         "en": "Projectile Damage",
         "x": 521.5,
         "y": 80.8,
@@ -1175,7 +1175,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-97",
-        "name": "Attack Speed",
+        "name": "攻擊速度",
         "en": "Attack Speed",
         "x": 509.3,
         "y": 132.2,
@@ -1193,7 +1193,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-14254",
-        "name": "Attack Speed",
+        "name": "攻擊速度",
         "en": "Attack Speed",
         "x": 522.2,
         "y": 139.7,
@@ -1211,7 +1211,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-13081",
-        "name": "Projectile Damage",
+        "name": "投射物傷害",
         "en": "Projectile Damage",
         "x": 550.1,
         "y": 157.8,
@@ -1326,7 +1326,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-33053",
-        "name": "Projectile Damage",
+        "name": "投射物傷害",
         "en": "Projectile Damage",
         "x": 713.9,
         "y": 179.1,
@@ -1344,7 +1344,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-17726",
-        "name": "Stun Buildup",
+        "name": "暈眩累積",
         "en": "Stun Buildup",
         "x": 714.3,
         "y": 194.1,
@@ -1439,7 +1439,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-60191",
-        "name": "Bolt Speed",
+        "name": "弩箭速度",
         "en": "Bolt Speed",
         "x": 519.8,
         "y": 432.7,
@@ -1518,7 +1518,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-52274",
-        "name": "Grenade Damage",
+        "name": "擲彈傷害",
         "en": "Grenade Damage",
         "x": 482.8,
         "y": 544.3,
@@ -1537,7 +1537,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-3109",
-        "name": "Grenade Area",
+        "name": "擲彈範圍",
         "en": "Grenade Area",
         "x": 491.7,
         "y": 522.8,
@@ -1577,7 +1577,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-24299",
-        "name": "Grenade Mastery",
+        "name": "擲彈專精",
         "en": "Grenade Mastery",
         "x": 462.4,
         "y": 523.5,
@@ -1678,7 +1678,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-3995",
-        "name": "Crossbow Reload Speed",
+        "name": "戰弩裝填速度",
         "en": "Crossbow Reload Speed",
         "x": 647.1,
         "y": 664.3,
@@ -1697,7 +1697,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-12311",
-        "name": "Crossbow Reload Speed",
+        "name": "戰弩裝填速度",
         "en": "Crossbow Reload Speed",
         "x": 633.3,
         "y": 653.7,
@@ -1736,7 +1736,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-36495",
-        "name": "Grenade Mastery",
+        "name": "擲彈專精",
         "en": "Grenade Mastery",
         "x": 657.1,
         "y": 641.3,
@@ -1832,7 +1832,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-62510",
-        "name": "Elemental Attack Damage",
+        "name": "元素攻擊傷害",
         "en": "Elemental Attack Damage",
         "x": 829.5,
         "y": 657.8,
@@ -1851,7 +1851,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-56818",
-        "name": "Elemental Attack Damage",
+        "name": "元素攻擊傷害",
         "en": "Elemental Attack Damage",
         "x": 810.6,
         "y": 700.6,
@@ -1890,7 +1890,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-1019",
-        "name": "Armour and Evasion",
+        "name": "護甲與閃避",
         "en": "Armour and Evasion",
         "x": 675,
         "y": 699.9,
@@ -1908,7 +1908,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-45037",
-        "name": "Armour and Evasion",
+        "name": "護甲與閃避",
         "en": "Armour and Evasion",
         "x": 653.1,
         "y": 705.8,
@@ -1946,7 +1946,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-61318",
-        "name": "Armour and Evasion",
+        "name": "護甲與閃避",
         "en": "Armour and Evasion",
         "x": 667.1,
         "y": 729.2,
@@ -1984,7 +1984,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-11410",
-        "name": "Two Handed Area of Effect",
+        "name": "雙手武器範圍效果",
         "en": "Two Handed Area of Effect",
         "x": 585.9,
         "y": 527.8,
@@ -2002,7 +2002,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-61487",
-        "name": "Two Handed Area of Effect",
+        "name": "雙手武器範圍效果",
         "en": "Two Handed Area of Effect",
         "x": 613.5,
         "y": 511.8,
@@ -2020,7 +2020,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-36596",
-        "name": "Melee Stun Buildup",
+        "name": "近戰暈眩累積",
         "en": "Melee Stun Buildup",
         "x": 640.6,
         "y": 470,
@@ -2115,7 +2115,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-21721",
-        "name": "Bleeding Damage",
+        "name": "流血傷害",
         "en": "Bleeding Damage",
         "x": 493.3,
         "y": 844,
@@ -2133,7 +2133,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-55066",
-        "name": "Attack Damage against Bleeding Enemies",
+        "name": "對流血敵人攻擊傷害",
         "en": "Attack Damage against Bleeding Enemies",
         "x": 459.2,
         "y": 837.6,
@@ -2151,7 +2151,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-19129",
-        "name": "Bleeding Duration",
+        "name": "流血持續時間",
         "en": "Bleeding Duration",
         "x": 457.1,
         "y": 822.1,
@@ -2245,7 +2245,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-59480",
-        "name": "Area Damage",
+        "name": "範圍傷害",
         "en": "Area Damage",
         "x": 347.3,
         "y": 771.8,
@@ -2264,7 +2264,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-3999",
-        "name": "Area Damage",
+        "name": "範圍傷害",
         "en": "Area Damage",
         "x": 401.6,
         "y": 803.1,
@@ -2283,7 +2283,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-4577",
-        "name": "Attack Area",
+        "name": "攻擊範圍",
         "en": "Attack Area",
         "x": 378.5,
         "y": 826,
@@ -2337,7 +2337,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
         ],
         "effect": "開啟第 3 個珠寶插槽，異界成型期依預算放入高階詞綴珠寶。",
         "reason": "就在韌性裝備正下方僅 1 點距離，投資報酬率極高。",
-        "labelPos": "right"
+        "labelPos": "bottom"
       },
       {
         "id": "n-2847",
@@ -2380,7 +2380,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-3717",
-        "name": "Crossbow Damage",
+        "name": "戰弩傷害",
         "en": "Crossbow Damage",
         "x": 615.3,
         "y": 940.6,
@@ -2399,7 +2399,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-35653",
-        "name": "Grenade Damage",
+        "name": "擲彈傷害",
         "en": "Grenade Damage",
         "x": 601.1,
         "y": 961.7,
@@ -2439,7 +2439,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-61432",
-        "name": "Crossbow Mastery",
+        "name": "戰弩專精",
         "en": "Crossbow Mastery",
         "x": 705.9,
         "y": 973.9,
@@ -2476,7 +2476,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-3282",
-        "name": "Ballista Immobilisation Buildup",
+        "name": "弩砲定身累積",
         "en": "Ballista Immobilisation Buildup",
         "x": 648.7,
         "y": 899.1,
@@ -2494,7 +2494,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-52860",
-        "name": "Ballista Damage",
+        "name": "弩砲傷害",
         "en": "Ballista Damage",
         "x": 673.7,
         "y": 899.1,
@@ -2512,7 +2512,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-40975",
-        "name": "Ballista Damage",
+        "name": "弩砲傷害",
         "en": "Ballista Damage",
         "x": 673.7,
         "y": 876.4,
@@ -2530,7 +2530,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-24368",
-        "name": "Ballista Damage",
+        "name": "弩砲傷害",
         "en": "Ballista Damage",
         "x": 673.7,
         "y": 853.7,
@@ -2548,7 +2548,7 @@ export const mercenaryGasGrenadeBuild: BuildGuide = {
       },
       {
         "id": "n-40597",
-        "name": "Ballista Attack Speed",
+        "name": "弩砲攻擊速度",
         "en": "Ballista Attack Speed",
         "x": 705.1,
         "y": 845,

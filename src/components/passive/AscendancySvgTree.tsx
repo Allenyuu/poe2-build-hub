@@ -18,6 +18,7 @@ import {
 import { useBuild, useBuildState } from '../../context/BuildContext'
 import { useSearch } from '../../context/SearchContext'
 import type { AscendancyTreeBranch, AscendancyTreeNode, NotableGlyph } from '../../types/build'
+import type { TreeLangMode } from './InteractiveSvgTree'
 import { Badge } from '../ui/Card'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { HL, Rich } from '../ui/Highlight'
@@ -37,6 +38,7 @@ interface Props {
   onSyncLevelPoints: () => void
   selectedBranchId: string
   onSelectBranch: (branchId: string) => void
+  lang?: TreeLangMode
 }
 
 interface AscEdge {
@@ -96,6 +98,7 @@ export function AscendancySvgTree({
   onSyncLevelPoints,
   selectedBranchId,
   onSelectBranch,
+  lang = 'both',
 }: Props) {
   const { build } = useBuild()
   const { active: searchActive, matches } = useSearch()
@@ -123,6 +126,14 @@ export function AscendancySvgTree({
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [copiedJson, setCopiedJson] = useState(false)
+  const [copiedNodeKey, setCopiedNodeKey] = useState<string | null>(null)
+
+  const handleCopyNodeName = async (key: string, text: string) => {
+    const clean = text.trim()
+    if (!clean || !(await copyText(clean))) return
+    setCopiedNodeKey(key)
+    window.setTimeout(() => setCopiedNodeKey((cur) => (cur === key ? null : cur)), 1800)
+  }
 
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
@@ -863,15 +874,28 @@ export function AscendancySvgTree({
                       )}
 
                       {n.kind !== 'small' && (
-                        <AscNodeLabel node={n} unlocked={unlocked} isNext={isNext} nextColor={build.theme.ice} />
+                        <AscNodeLabel node={n} unlocked={unlocked} isNext={isNext} nextColor={build.theme.ice} lang={lang} />
                       )}
 
                       {n.kind === 'small' && (isHovered || isSelected) && (
                         <g transform="translate(0, -20)" pointerEvents="none">
-                          <rect x="-72" y="-11" width="144" height="18" rx="4" fill="#080a0f" fillOpacity="0.94" stroke="#fbbf24" strokeWidth="1" />
-                          <text textAnchor="middle" y="1" fill="#fef3c7" fontSize="10" fontWeight="600">
-                            {n.name}（第 {n.pointOrder} 點）
-                          </text>
+                          {(() => {
+                            const txt =
+                              lang === 'en'
+                                ? `${n.en ?? n.name} (#${n.pointOrder})`
+                                : lang === 'zh'
+                                  ? `${n.name}（第 ${n.pointOrder} 點）`
+                                  : `${n.name}${n.en ? ` · ${n.en}` : ''}（第 ${n.pointOrder} 點）`
+                            const w = Math.max(140, Math.min(290, txt.length * 7.2 + 20))
+                            return (
+                              <>
+                                <rect x={-w / 2} y="-11" width={w} height="18" rx="4" fill="#080a0f" fillOpacity="0.94" stroke="#fbbf24" strokeWidth="1" />
+                                <text textAnchor="middle" y="1" fill="#fef3c7" fontSize="9.5" fontWeight="600">
+                                  {txt}
+                                </text>
+                              </>
+                            )
+                          })()}
                         </g>
                       )}
                     </g>
@@ -917,10 +941,46 @@ export function AscendancySvgTree({
                   </Badge>
                 )}
               </div>
-              <h3 className="text-base font-bold text-bone">
-                <HL text={selectedNode.name} />
-                {selectedNode.en && <span className="ml-2 text-xs font-normal text-mute">{selectedNode.en}</span>}
-              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyNodeName(`${selectedNode.id}:zh`, selectedNode.name)}
+                  title={`點擊複製繁中「${selectedNode.name}」`}
+                  className={cx(
+                    'group inline-flex items-center gap-1 rounded-md px-1.5 -ml-1.5 py-0.5 text-base font-bold transition',
+                    copiedNodeKey === `${selectedNode.id}:zh`
+                      ? 'bg-gas/20 text-gas'
+                      : 'text-bone hover:bg-gold/15 hover:text-gold',
+                  )}
+                >
+                  <HL text={selectedNode.name} />
+                  {copiedNodeKey === `${selectedNode.id}:zh` ? (
+                    <Check className="h-3.5 w-3.5 text-gas" />
+                  ) : (
+                    <Copy className="h-3 w-3 text-dim opacity-60 group-hover:text-gold group-hover:opacity-100" />
+                  )}
+                </button>
+                {selectedNode.en && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyNodeName(`${selectedNode.id}:en`, selectedNode.en!)}
+                    title={`點擊複製英文「${selectedNode.en}」`}
+                    className={cx(
+                      'group inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs transition',
+                      copiedNodeKey === `${selectedNode.id}:en`
+                        ? 'border-gas/60 bg-gas/20 font-semibold text-gas'
+                        : 'border-line bg-ink/70 text-mute hover:border-gold/50 hover:text-bone',
+                    )}
+                  >
+                    <span>{selectedNode.en}</span>
+                    {copiedNodeKey === `${selectedNode.id}:en` ? (
+                      <Check className="h-3 w-3 text-gas" />
+                    ) : (
+                      <Copy className="h-2.5 w-2.5 opacity-60 group-hover:opacity-100" />
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
             <button type="button" onClick={() => setSelectedId(null)} className="rounded p-1 text-dim hover:text-bone">
               <X className="h-4 w-4" />
@@ -1086,27 +1146,32 @@ function AscNodeLabel({
   unlocked,
   isNext,
   nextColor,
+  lang,
 }: {
   node: AscendancyTreeNode
   unlocked: boolean
   isNext: boolean
   nextColor: string
+  lang: TreeLangMode
 }) {
   const pos = node.labelPos ?? 'bottom'
   let dx = 0
   let dy = node.kind === 'start' ? 42 : 38
   let anchor: 'middle' | 'start' | 'end' = 'middle'
 
-  if (pos === 'top') dy = -34
+  if (pos === 'top') dy = lang === 'both' && node.en ? -46 : -34
   else if (pos === 'right') {
     dx = 32
-    dy = 0
+    dy = lang === 'both' && node.en ? -6 : 0
     anchor = 'start'
   } else if (pos === 'left') {
     dx = -32
-    dy = 0
+    dy = lang === 'both' && node.en ? -6 : 0
     anchor = 'end'
   }
+
+  const primaryText = lang === 'en' ? (node.en ?? node.name) : node.name
+  const showEnSecondLine = lang === 'both' && Boolean(node.en && node.en !== node.name)
 
   return (
     <g transform={`translate(${dx}, ${dy})`} pointerEvents="none">
@@ -1118,12 +1183,24 @@ function AscNodeLabel({
         fontWeight="700"
         style={{ paintOrder: 'stroke', stroke: '#07080d', strokeWidth: 4.5, strokeLinejoin: 'round' }}
       >
-        {node.name}
+        {primaryText}
       </text>
+      {showEnSecondLine && (
+        <text
+          textAnchor={anchor}
+          y="13"
+          fill={unlocked ? '#cbd5e1' : isNext ? '#93c5fd' : '#64748b'}
+          fontSize="10"
+          fontWeight="600"
+          style={{ paintOrder: 'stroke', stroke: '#07080d', strokeWidth: 3.5, strokeLinejoin: 'round' }}
+        >
+          {node.en}
+        </text>
+      )}
       {node.trialUnlock > 0 && (
         <text
           textAnchor={anchor}
-          y="14"
+          y={showEnSecondLine ? 26 : 14}
           fill={unlocked ? '#fbbf24' : isNext ? nextColor : '#64748b'}
           fontSize="10.5"
           fontWeight="700"

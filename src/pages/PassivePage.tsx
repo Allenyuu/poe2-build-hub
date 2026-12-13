@@ -15,11 +15,12 @@ import {
   X,
 } from 'lucide-react'
 import { useBuild, useBuildState } from '../context/BuildContext'
+import { useGlobalState } from '../context/StoreContext'
 import { interpolateAttributes, interpolatePoints } from '../data/shared/siteConfig'
 import type { AscendancyTreeBranch, AttributeEstimate, PassiveStage, TreeLink } from '../types/build'
 import { AscendancySvgTree, levelToAscPoints } from '../components/passive/AscendancySvgTree'
 import { InteractiveSvgTree } from '../components/passive/InteractiveSvgTree'
-import type { WeaponSetFilter } from '../components/passive/InteractiveSvgTree'
+import type { TreeLangMode, WeaponSetFilter } from '../components/passive/InteractiveSvgTree'
 import { CustomImageTree } from '../components/passive/CustomImageTree'
 import { Badge, Card } from '../components/ui/Card'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
@@ -39,6 +40,7 @@ export function PassivePage() {
   const [storedViewMode, setViewMode] = useBuildState<string>('passive-view-mode', 'svg')
   const [selectedBranchId, setSelectedBranchId] = useBuildState<string>('asc-branch-id', defaultBranchId)
   const [weaponFilter, setWeaponFilter] = useBuildState<WeaponSetFilter>('weapon-set-filter', 'all')
+  const [treeLang, setTreeLang] = useGlobalState<TreeLangMode>('passiveTreeLang', 'both')
   const [manualAscPoints, setManualAscPoints] = useState<number | null>(null)
   const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false)
 
@@ -186,6 +188,30 @@ export function PassivePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            {viewMode !== 'custom' && (
+              <div role="group" aria-label="天賦名稱語言" className="inline-flex rounded-full border border-line bg-ink p-0.5 text-[10px]">
+                {(
+                  [
+                    { id: 'both', label: '中英' },
+                    { id: 'zh', label: '繁中' },
+                    { id: 'en', label: 'EN' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTreeLang(opt.id)}
+                    className={cx(
+                      'rounded-full px-2 py-0.5 font-bold transition',
+                      treeLang === opt.id ? 'bg-gold text-ink' : 'text-mute hover:text-bone',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {viewMode === 'svg' && hasWeaponSets && (
               <div role="group" aria-label="雙武器組濾鏡" className="inline-flex rounded-full border border-line bg-ink p-0.5 text-[10px]">
                 {(
@@ -237,6 +263,7 @@ export function PassivePage() {
               onJumpLevel={setLevel}
               weaponFilter={weaponFilter}
               showAdvancedTools={toolsDrawerOpen}
+              lang={treeLang}
             />
           ) : viewMode === 'ascendancy' ? (
             <AscendancySvgTree
@@ -247,6 +274,7 @@ export function PassivePage() {
               onSyncLevelPoints={() => setManualAscPoints(null)}
               selectedBranchId={activeBranch?.id ?? ''}
               onSelectBranch={setSelectedBranchId}
+              lang={treeLang}
             />
           ) : (
             <CustomImageTree level={level} onJumpLevel={setLevel} />
