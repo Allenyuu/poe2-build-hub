@@ -5,10 +5,11 @@ import { StoreProvider, useGlobalState, useStore } from './context/StoreContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { ToastProvider, useToast } from './context/ToastContext'
 import { platformConfig, tabs } from './data/shared/siteConfig'
-import type { TabId } from './types/build'
+import type { BuildGuide, TabId } from './types/build'
 import type { UpdateStatus, WindowLayoutMode } from './vite-env'
 import { CommandPalette } from './components/CommandPalette'
 import type { ToolsSectionId } from './components/CommandPalette'
+import { DeleteBuildModal } from './components/DeleteBuildModal'
 import { FaqModal } from './components/FaqModal'
 import { Header } from './components/Header'
 import { NotesDrawer } from './components/NotesDrawer'
@@ -43,7 +44,14 @@ function useIsWideViewport() {
 
 function AppInner() {
   const { ready } = useStore()
-  const { build, selectBuild } = useBuild()
+  const {
+    activeBuild,
+    hasBuilds,
+    isBuiltInBuild,
+    selectBuild,
+    deleteBuild,
+    restoreBuiltInBuild,
+  } = useBuild()
   const { active: searchActive, matches } = useSearch()
   const { pushToast } = useToast()
 
@@ -62,6 +70,7 @@ function AppInner() {
   const [notesOpen, setNotesOpen] = useState(false)
   const [faqOpen, setFaqOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [pendingDeleteBuild, setPendingDeleteBuild] = useState<BuildGuide | null>(null)
 
   // 更新彈窗狀態與開發測試模擬控制
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>({ phase: 'idle' })
@@ -76,12 +85,19 @@ function AppInner() {
   const hasDesktopSidebar = isWideViewport && storedLayoutMode !== 'overlay'
   const tab: TabId = validTabs.has(storedTab) ? storedTab : 'overview'
 
-  // 啟動行為：預設開啟「自訂首頁」，若設定為自動續開上次流派則直接進入流派頁
+  // 啟動行為：預設開啟「自訂首頁」，若設定為自動續開上次流派且至少有 1 個流派才進入流派頁
   useEffect(() => {
     if (!ready || viewInitialized) return
-    setView(startupPage === 'last-build' ? 'build' : 'home')
+    setView(startupPage === 'last-build' && hasBuilds ? 'build' : 'home')
     setViewInitialized(true)
-  }, [ready, startupPage, viewInitialized])
+  }, [hasBuilds, ready, startupPage, viewInitialized])
+
+  // 防呆保護：若流派全部被刪光時正停留在流派頁，立即安全退回首頁總部
+  useEffect(() => {
+    if (view === 'build' && !activeBuild) {
+      setView('home')
+    }
+  }, [activeBuild, view])
 
   // 同步 Electron 視窗模式與自動更新事件
   useEffect(() => {
@@ -265,13 +281,64 @@ function AppInner() {
     [selectBuild],
   )
 
+  const handleExportSingleBuild = useCallback(
+    (target: BuildGuide) => {
+      const blob = new Blob([JSON.stringify(target, null, 2)], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${target.id}-build.json`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      pushToast(`已匯出「${target.shortTitle}」JSON 備份檔`, 'ok')
+    },
+    [pushToast],
+  )
+
+  const handleConfirmDeleteBuild = useCallback(
+    (opts: { clearProgress: boolean }) => {
+      if (!pendingDeleteBuild) return
+      const target = pendingDeleteBuild
+      const wasViewingTarget = view === 'build' && activeBuild?.id === target.id
+      const res = deleteBuild(target.id, opts)
+      setPendingDeleteBuild(null)
+      if (!res) return
+
+      if (wasViewingTarget || res.remainingCount === 0) {
+        setView('home')
+      }
+
+      if (res.wasBuiltIn) {
+        pushToast(`已移除內建流派「${res.deleted.shortTitle}」`, 'info', {
+          durationMs: 6000,
+          action: {
+            label: '復原',
+            onClick: () => {
+              const restored = restoreBuiltInBuild(res.deleted.id)
+              if (restored) pushToast(`已復原內建流派「${restored.shortTitle}」`, 'ok')
+            },
+          },
+        })
+      } else {
+        pushToast(`已永久刪除自訂流派「${res.deleted.shortTitle}」`, 'warn')
+      }
+    },
+    [activeBuild?.id, deleteBuild, pendingDeleteBuild, pushToast, restoreBuiltInBuild, view],
+  )
+
   const changeTab = useCallback(
     (t: TabId) => {
+      if (!activeBuild) {
+        setView('home')
+        return
+      }
       setTab(t)
       setView('build')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
-    [setTab],
+    [activeBuild, setTab],
   )
 
   const openStandaloneTool = useCallback((tool: ToolsSectionId) => {
@@ -305,21 +372,22 @@ function AppInner() {
 
   // 側邊欄搜尋命中計數
   const countByTab = useMemo(() => {
-    if (!searchActive) return {}
-    const idx = buildSearchIndex(build)
+    if (!searchActive || !activeBuild) return {}
+    const idx = buildSearchIndex(activeBuild)
     const m: Partial<Record<TabId, number>> = {}
     idx.forEach((e) => {
       if (matches(`${e.title} ${e.text}`)) m[e.tab] = (m[e.tab] ?? 0) + 1
     })
     return m
-  }, [build, matches, searchActive])
+  }, [activeBuild, matches, searchActive])
 
   const breadcrumb = useMemo(() => {
     if (view === 'home') return '首頁總部'
     if (view === 'tools') return '獨立實戰工具箱'
+    if (!activeBuild) return '首頁總部'
     const activeTabMeta = tabs.find((t) => t.id === tab)
-    return `${build.shortTitle} / ${activeTabMeta?.short ?? '總覽'}`
-  }, [build.shortTitle, tab, view])
+    return `${activeBuild.shortTitle} / ${activeTabMeta?.short ?? '總覽'}`
+  }, [activeBuild, tab, view])
 
   if (!ready) {
     return (
@@ -358,7 +426,9 @@ function AppInner() {
             tab={tab}
             onGoHome={() => setView('home')}
             onSelectTab={changeTab}
+            onOpenBuild={handleOpenBuild}
             onOpenStandaloneTools={() => setView('tools')}
+            onRequestDeleteBuild={setPendingDeleteBuild}
             notesOpen={notesOpen}
             onToggleNotes={() => setNotesOpen((v) => !v)}
             onOpenFaq={() => setFaqOpen(true)}
@@ -367,20 +437,27 @@ function AppInner() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {view === 'build' && (
+          {view === 'build' && activeBuild && (
             <Header
               tab={tab}
               onTab={changeTab}
               onNavigate={navigate}
+              onRequestDeleteBuild={setPendingDeleteBuild}
               hasDesktopSidebar={hasDesktopSidebar}
             />
           )}
 
           <main
-            key={view === 'build' ? build.id : view}
+            key={view === 'build' && activeBuild ? activeBuild.id : view}
             className="mx-auto w-full max-w-[1440px] flex-1 space-y-3.5 px-3 py-3.5 sm:px-5 sm:py-4"
           >
-            {view === 'home' && <HomePage onOpenBuild={handleOpenBuild} onOpenTool={openStandaloneTool} />}
+            {view === 'home' && (
+              <HomePage
+                onOpenBuild={handleOpenBuild}
+                onOpenTool={openStandaloneTool}
+                onRequestDeleteBuild={setPendingDeleteBuild}
+              />
+            )}
             {view === 'tools' && (
               <ToolsPage
                 initialSubTab={standaloneTool}
@@ -388,7 +465,7 @@ function AppInner() {
                 onBackHome={() => setView('home')}
               />
             )}
-            {view === 'build' && (
+            {view === 'build' && activeBuild && (
               <>
                 {tab === 'overview' && <OverviewPage />}
                 {tab === 'leveling' && <LevelingPage />}
@@ -458,6 +535,14 @@ function AppInner() {
           setUpdateMinimized(false)
           pushToast('已排程於下次關閉程式時自動安裝新版', 'ok')
         }}
+      />
+
+      <DeleteBuildModal
+        target={pendingDeleteBuild}
+        isBuiltIn={pendingDeleteBuild ? isBuiltInBuild(pendingDeleteBuild.id) : false}
+        onClose={() => setPendingDeleteBuild(null)}
+        onConfirm={handleConfirmDeleteBuild}
+        onExportBackup={handleExportSingleBuild}
       />
 
       <NotesDrawer open={notesOpen} onClose={() => setNotesOpen(false)} />

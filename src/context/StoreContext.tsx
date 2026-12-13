@@ -148,6 +148,7 @@ interface StoreContextValue {
   setGlobal: <T>(key: string, updater: T | ((prev: T) => T), fallback: T) => void
   getBuildField: <T>(buildId: string, field: BuildScopedField, fallback: T) => T
   setBuildField: <T>(buildId: string, field: BuildScopedField, updater: T | ((prev: T) => T), fallback: T) => void
+  clearBuildData: (buildId: string) => void
   replaceStore: (next: UserDataStore) => Promise<void>
 }
 
@@ -294,6 +295,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [schedulePersist],
   )
 
+  const clearBuildData = useCallback(
+    (buildId: string) => {
+      setStore((prev) => {
+        if (!(buildId in prev.builds)) return prev
+        const nextBuilds = { ...prev.builds }
+        delete nextBuilds[buildId]
+        const next: UserDataStore = { ...prev, builds: nextBuilds }
+        latestRef.current = next
+        schedulePersist(next)
+        return next
+      })
+    },
+    [schedulePersist],
+  )
+
   const replaceStore = useCallback(
     async (next: UserDataStore) => {
       const normalized: UserDataStore = {
@@ -310,8 +326,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<StoreContextValue>(
-    () => ({ ready, store, getGlobal, setGlobal, getBuildField, setBuildField, replaceStore }),
-    [ready, store, getGlobal, setGlobal, getBuildField, setBuildField, replaceStore],
+    () => ({ ready, store, getGlobal, setGlobal, getBuildField, setBuildField, clearBuildData, replaceStore }),
+    [ready, store, getGlobal, setGlobal, getBuildField, setBuildField, clearBuildData, replaceStore],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

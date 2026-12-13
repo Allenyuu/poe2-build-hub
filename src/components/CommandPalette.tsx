@@ -10,12 +10,14 @@ import {
   NotebookPen,
   PanelLeft,
   RefreshCw,
+  RotateCcw,
   Search,
   Sun,
   X,
 } from 'lucide-react'
 import { useBuild } from '../context/BuildContext'
 import { useTheme } from '../context/ThemeContext'
+import { useToast } from '../context/ToastContext'
 import { baseClasses } from '../data/shared/classes'
 import { searchSynonyms, tabs } from '../data/shared/siteConfig'
 import { buildSearchIndex } from '../lib/searchIndex'
@@ -70,8 +72,9 @@ export function CommandPalette({
   onOpenFaq,
   onCheckUpdate,
 }: CommandPaletteProps) {
-  const { build, allBuilds, getBuildProgress } = useBuild()
+  const { activeBuild, allBuilds, deletedBuiltInBuilds, restoreAllBuiltInBuilds, getBuildProgress } = useBuild()
   const { resolved, toggleQuick } = useTheme()
+  const { pushToast } = useToast()
   const [query, setQuery] = useState('')
   const [activeIdx, setActiveIdx] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -84,7 +87,7 @@ export function CommandPalette({
     }
   }, [open])
 
-  const searchEntries = useMemo(() => buildSearchIndex(build), [build])
+  const searchEntries = useMemo(() => (activeBuild ? buildSearchIndex(activeBuild) : []), [activeBuild])
 
   const allCommands = useMemo<CommandItem[]>(() => {
     const items: CommandItem[] = [
@@ -137,15 +140,33 @@ export function CommandPalette({
           action: () => onSelectBuild(b.id),
         }
       }),
-      ...tabs.map((t) => ({
-        id: `tab-${t.id}`,
-        group: `目前流派（${build.shortTitle}）`,
-        title: t.label,
-        subtitle: t.en,
-        keywords: `${t.label} ${t.short} ${t.en}`,
-        icon: BookOpen,
-        action: () => onOpenTab(t.id),
-      })),
+      ...(activeBuild
+        ? tabs.map((t) => ({
+            id: `tab-${t.id}`,
+            group: `目前流派（${activeBuild.shortTitle}）`,
+            title: t.label,
+            subtitle: t.en,
+            keywords: `${t.label} ${t.short} ${t.en}`,
+            icon: BookOpen,
+            action: () => onOpenTab(t.id),
+          }))
+        : []),
+      ...(deletedBuiltInBuilds.length > 0
+        ? [
+            {
+              id: 'action-restore-builtin',
+              group: '快捷工具',
+              title: `還原已刪除的內建流派（${deletedBuiltInBuilds.length}）`,
+              subtitle: deletedBuiltInBuilds.map((b) => b.shortTitle).join('、'),
+              keywords: 'restore 還原 內建 流派 reset builtin',
+              icon: RotateCcw,
+              action: () => {
+                const count = restoreAllBuiltInBuilds()
+                if (count > 0) pushToast(`已還原全部 ${count} 個內建流派！`, 'ok')
+              },
+            },
+          ]
+        : []),
       {
         id: 'action-theme',
         group: '外觀與視窗',
@@ -203,9 +224,10 @@ export function CommandPalette({
     ]
     return items
   }, [
+    activeBuild,
     allBuilds,
-    build.shortTitle,
     compact,
+    deletedBuiltInBuilds,
     getBuildProgress,
     layoutMode,
     onCheckUpdate,
@@ -217,7 +239,9 @@ export function CommandPalette({
     onToggleCompact,
     onToggleLayoutMode,
     onToggleNotes,
+    pushToast,
     resolved,
+    restoreAllBuiltInBuilds,
     toggleQuick,
   ])
 
@@ -230,21 +254,23 @@ export function CommandPalette({
       matchesGroups(`${c.title} ${c.subtitle ?? ''} ${c.keywords} ${c.group}`, groups),
     )
 
-    const matchedCards: CommandItem[] = searchEntries
-      .filter((e) => matchesGroups(`${e.title} ${e.text}`, groups))
-      .slice(0, 6)
-      .map((e) => ({
-        id: `entry-${e.tab}-${e.id}`,
-        group: `攻略卡片（${build.shortTitle}）`,
-        title: e.title,
-        subtitle: tabs.find((t) => t.id === e.tab)?.label,
-        keywords: e.text,
-        icon: Search,
-        action: () => onNavigateEntry(e),
-      }))
+    const matchedCards: CommandItem[] = activeBuild
+      ? searchEntries
+          .filter((e) => matchesGroups(`${e.title} ${e.text}`, groups))
+          .slice(0, 6)
+          .map((e) => ({
+            id: `entry-${e.tab}-${e.id}`,
+            group: `攻略卡片（${activeBuild.shortTitle}）`,
+            title: e.title,
+            subtitle: tabs.find((t) => t.id === e.tab)?.label,
+            keywords: e.text,
+            icon: Search,
+            action: () => onNavigateEntry(e),
+          }))
+      : []
 
     return [...matchedCmds, ...matchedCards].slice(0, 14)
-  }, [allCommands, build.shortTitle, onNavigateEntry, query, searchEntries])
+  }, [activeBuild, allCommands, onNavigateEntry, query, searchEntries])
 
   useEffect(() => {
     setActiveIdx(0)

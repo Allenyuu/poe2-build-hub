@@ -1,9 +1,10 @@
-import { HelpCircle, Home, NotebookPen, Wrench } from 'lucide-react'
+import { HelpCircle, Home, NotebookPen, RotateCcw, Wrench } from 'lucide-react'
 import { useBuild, useBuildState } from '../context/BuildContext'
+import { useToast } from '../context/ToastContext'
 import { tabs } from '../data/shared/siteConfig'
 import { iconMap } from '../lib/icons'
 import { cx } from '../lib/styles'
-import type { TabId } from '../types/build'
+import type { BuildGuide, TabId } from '../types/build'
 import { BuildSwitcher } from './BuildSwitcher'
 
 export type AppView = 'home' | 'build' | 'tools'
@@ -13,7 +14,9 @@ interface SidebarProps {
   tab: TabId
   onGoHome: () => void
   onSelectTab: (t: TabId) => void
+  onOpenBuild: (buildId: string) => void
   onOpenStandaloneTools: () => void
+  onRequestDeleteBuild: (target: BuildGuide) => void
   notesOpen: boolean
   onToggleNotes: () => void
   onOpenFaq: () => void
@@ -28,15 +31,18 @@ export function Sidebar({
   tab,
   onGoHome,
   onSelectTab,
+  onOpenBuild,
   onOpenStandaloneTools,
+  onRequestDeleteBuild,
   notesOpen,
   onToggleNotes,
   onOpenFaq,
   countByTab = {},
 }: SidebarProps) {
-  const { build, getBuildProgress } = useBuild()
+  const { activeBuild, deletedBuiltInBuilds, restoreAllBuiltInBuilds, getBuildProgress } = useBuild()
+  const { pushToast } = useToast()
   const [notes] = useBuildState<string>('notes', '')
-  const progress = getBuildProgress(build)
+  const progress = activeBuild ? getBuildProgress(activeBuild) : null
   const appVersion = window.poe2Desktop?.appVersion ?? __APP_VERSION__
 
   return (
@@ -63,48 +69,72 @@ export function Sidebar({
 
         <div className="pt-0.5">
           <div className="mb-1 px-1 text-[10px] font-semibold tracking-wide text-dim">目前流派</div>
-          <BuildSwitcher sidebar />
+          <BuildSwitcher sidebar onRequestDeleteBuild={onRequestDeleteBuild} onOpenBuild={onOpenBuild} />
         </div>
       </div>
 
-      {/* 中段：6 大流派主分頁直向導覽 */}
+      {/* 中段：6 大流派主分頁直向導覽（0 流派時顯示友善空狀態引導） */}
       <nav className="flex-1 space-y-0.5 overflow-y-auto p-2.5" aria-label="流派分頁導覽">
-        <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-semibold text-dim">
-          <span>流派攻略分頁</span>
-          <span className="font-mono tabular-nums text-gold">{progress.pct}%</span>
-        </div>
-        {tabs.map((t) => {
-          const Icon = iconMap[t.icon]
-          const active = view === 'build' && tab === t.id
-          const hitCount = countByTab[t.id] ?? 0
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onSelectTab(t.id)}
-              aria-current={active ? 'page' : undefined}
-              className={cx(
-                'flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition',
-                active
-                  ? 'border-gold/45 bg-gold/14 font-bold text-gold'
-                  : 'border-transparent text-mute hover:bg-panel hover:text-bone',
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">{t.label}</span>
-              {t.id === 'leveling' && (
-                <span className="rounded bg-ink px-1.5 py-px font-mono text-[10px] tabular-nums text-gold">
-                  {progress.pct}%
-                </span>
-              )}
-              {hitCount > 0 && (
-                <span className="rounded-full bg-gold px-1.5 py-px font-mono text-[10px] font-bold text-ink">
-                  {hitCount}
-                </span>
-              )}
-            </button>
-          )
-        })}
+        {activeBuild && progress ? (
+          <>
+            <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-semibold text-dim">
+              <span>流派攻略分頁</span>
+              <span className="font-mono tabular-nums text-gold">{progress.pct}%</span>
+            </div>
+            {tabs.map((t) => {
+              const Icon = iconMap[t.icon]
+              const active = view === 'build' && tab === t.id
+              const hitCount = countByTab[t.id] ?? 0
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onSelectTab(t.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cx(
+                    'flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition',
+                    active
+                      ? 'border-gold/45 bg-gold/14 font-bold text-gold'
+                      : 'border-transparent text-mute hover:bg-panel hover:text-bone',
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{t.label}</span>
+                  {t.id === 'leveling' && (
+                    <span className="rounded bg-ink px-1.5 py-px font-mono text-[10px] tabular-nums text-gold">
+                      {progress.pct}%
+                    </span>
+                  )}
+                  {hitCount > 0 && (
+                    <span className="rounded-full bg-gold px-1.5 py-px font-mono text-[10px] font-bold text-ink">
+                      {hitCount}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </>
+        ) : (
+          <div className="space-y-2 rounded-xl border border-dashed border-line bg-panel/60 p-3 text-center text-[11px]">
+            <p className="font-bold text-bone">尚無啟用流派</p>
+            <p className="leading-relaxed text-dim">
+              可從上方切換器或首頁新增、匯入流派，獨立工具箱仍可隨時使用。
+            </p>
+            {deletedBuiltInBuilds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const count = restoreAllBuiltInBuilds()
+                  if (count > 0) pushToast(`已還原 ${count} 個內建流派`, 'ok')
+                }}
+                className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-gold/50 bg-gold/12 px-2 py-1.5 font-bold text-gold hover:bg-gold hover:text-ink"
+              >
+                <RotateCcw className="h-3 w-3" />
+                還原內建流派
+              </button>
+            )}
+          </div>
+        )}
       </nav>
 
       {/* 底部：獨立工具箱捷徑、筆記抽屜、急救 FAQ 與版號 */}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import {
+  ChevronDown,
   Download,
   FlaskConical,
   FolderOpen,
@@ -14,6 +15,7 @@ import {
   Pin,
   PinOff,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings,
   Square,
@@ -21,7 +23,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
-import { useBuildState } from '../context/BuildContext'
+import { useBuild, useBuildState } from '../context/BuildContext'
 import { useStore } from '../context/StoreContext'
 import { useTheme } from '../context/ThemeContext'
 import { useToast } from '../context/ToastContext'
@@ -74,6 +76,7 @@ export function Titlebar({
   const isElectron = !!bridge?.isElectron
   const appVersion = bridge?.appVersion ?? __APP_VERSION__
   const { store, replaceStore } = useStore()
+  const { deletedBuiltInBuilds, restoreBuiltInBuild, restoreAllBuiltInBuilds } = useBuild()
   const { preference: themePref, resolved: resolvedTheme, setPreference: setThemePref, toggleQuick: toggleTheme } = useTheme()
   const { pushToast } = useToast()
   const [notes] = useBuildState<string>('notes', '')
@@ -83,6 +86,7 @@ export function Titlebar({
   const [opacity, setOpacity] = useState(100)
   const [maximized, setMaximized] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [restoreListOpen, setRestoreListOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
 
@@ -411,6 +415,58 @@ export function Titlebar({
                   </button>
                 </div>
               </div>
+
+              {/* 已刪除的內建流派還原區（僅在有刪除紀錄時顯示，保持選單整潔） */}
+              {deletedBuiltInBuilds.length > 0 && (
+                <div className="space-y-1.5 border-t border-line pt-2">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const count = restoreAllBuiltInBuilds()
+                        if (count > 0) {
+                          pushToast(`已還原全部 ${count} 個內建流派！`, 'ok')
+                        }
+                        setRestoreListOpen(false)
+                        setSettingsOpen(false)
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-gold/45 bg-gold/12 px-2 py-1.5 text-left font-bold text-gold transition hover:bg-gold hover:text-ink"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">還原已刪除的內建流派（{deletedBuiltInBuilds.length}）</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRestoreListOpen((v) => !v)}
+                      aria-expanded={restoreListOpen}
+                      title="展開個別還原清單"
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-line bg-ink text-mute hover:border-gold/50 hover:text-gold"
+                    >
+                      <ChevronDown className={cx('h-3.5 w-3.5 transition', restoreListOpen && 'rotate-180')} />
+                    </button>
+                  </div>
+                  {restoreListOpen && (
+                    <ul className="space-y-1 rounded-lg border border-line bg-ink/60 p-1.5">
+                      {deletedBuiltInBuilds.map((b) => (
+                        <li key={b.id} className="flex items-center justify-between gap-1.5 rounded px-1.5 py-1 hover:bg-panel2">
+                          <span className="truncate text-[11px] text-bone">{b.shortTitle}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const restored = restoreBuiltInBuild(b.id)
+                              if (restored) pushToast(`已還原內建流派「${restored.shortTitle}」`, 'ok')
+                              if (deletedBuiltInBuilds.length <= 1) setRestoreListOpen(false)
+                            }}
+                            className="shrink-0 rounded border border-gas/50 bg-gas/12 px-1.5 py-0.5 text-[10px] font-bold text-gas hover:bg-gas hover:text-ink"
+                          >
+                            還原
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
 
               {/* 存檔備份與更新 */}
               <div className="space-y-1 border-t border-line pt-2">

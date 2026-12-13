@@ -28,7 +28,7 @@ import { useToast } from '../context/ToastContext'
 import { baseClasses } from '../data/shared/classes'
 import { openExternalUrl, uid } from '../lib/browser'
 import { cx } from '../lib/styles'
-import type { BaseClassId } from '../types/build'
+import type { BaseClassId, BuildGuide } from '../types/build'
 import { NewBuildModal } from '../components/NewBuildModal'
 import type { ToolsSectionId } from '../components/CommandPalette'
 
@@ -70,10 +70,11 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
 interface HomePageProps {
   onOpenBuild: (buildId: string) => void
   onOpenTool: (tool: ToolsSectionId) => void
+  onRequestDeleteBuild: (target: BuildGuide) => void
 }
 
-export function HomePage({ onOpenBuild, onOpenTool }: HomePageProps) {
-  const { build, allBuilds, importCustomBuild, getBuildProgress } = useBuild()
+export function HomePage({ onOpenBuild, onOpenTool, onRequestDeleteBuild }: HomePageProps) {
+  const { activeBuild, allBuilds, deletedBuiltInBuilds, importCustomBuild, restoreAllBuiltInBuilds, getBuildProgress } = useBuild()
   const { pushToast } = useToast()
   const [storedConfig, setStoredConfig] = useGlobalState<HomeConfig>('homeConfig', DEFAULT_HOME_CONFIG)
   const [pinnedIds, setPinnedIds] = useGlobalState<string[]>('pinnedBuildIds', [])
@@ -183,8 +184,15 @@ export function HomePage({ onOpenBuild, onOpenTool }: HomePageProps) {
     return [...list].sort((a, b) => Number(pinnedSet.has(b.id)) - Number(pinnedSet.has(a.id)))
   }, [allBuilds, classFilter, pinnedOnly, pinnedSet])
 
-  const resumeProgress = getBuildProgress(build)
-  const resumeClass = baseClasses[build.baseClass] ?? baseClasses.mercenary
+  const resumeProgress = activeBuild ? getBuildProgress(activeBuild) : null
+  const resumeClass = activeBuild ? (baseClasses[activeBuild.baseClass] ?? baseClasses.mercenary) : null
+
+  const handleRestoreAllBuiltIn = () => {
+    const count = restoreAllBuiltInBuilds()
+    if (count > 0) {
+      pushToast(`已還原全部 ${count} 個內建流派！`, 'ok')
+    }
+  }
 
   const visibleWidgets = config.order.filter((id) => !config.hidden.includes(id))
 
@@ -307,51 +315,96 @@ export function HomePage({ onOpenBuild, onOpenTool }: HomePageProps) {
                   spanClassFor(wid),
                 )}
               >
-                <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gold">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      繼續上次進度
-                    </span>
-                    <span className="rounded border border-ice/40 bg-ice/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ice">
-                      PoE2 {build.version}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: resumeClass.color }} />
-                    <h2 className="truncate text-base font-black text-bone sm:text-lg">{build.title}</h2>
-                  </div>
-                  <p className="mt-1 text-xs text-mute">
-                    {resumeClass.name}（{build.ascendancies.join('／')}）· {build.playstyle}
-                  </p>
-                </div>
+                {activeBuild && resumeClass && resumeProgress ? (
+                  <>
+                    <div>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gold">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          繼續上次進度
+                        </span>
+                        <span className="rounded border border-ice/40 bg-ice/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ice">
+                          PoE2 {activeBuild.version}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: resumeClass.color }} />
+                        <h2 className="truncate text-base font-black text-bone sm:text-lg">{activeBuild.title}</h2>
+                      </div>
+                      <p className="mt-1 text-xs text-mute">
+                        {resumeClass.name}（{activeBuild.ascendancies.join('／')}）· {activeBuild.playstyle}
+                      </p>
+                    </div>
 
-                <div className="mt-4 space-y-2.5">
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-[11px]">
-                      <span className="text-mute">拓荒進度</span>
-                      <span className="font-mono font-bold tabular-nums text-gold">
-                        {resumeProgress.pct}%（{resumeProgress.done}/{resumeProgress.total}）
+                    <div className="mt-4 space-y-2.5">
+                      <div>
+                        <div className="mb-1 flex items-center justify-between text-[11px]">
+                          <span className="text-mute">拓荒進度</span>
+                          <span className="font-mono font-bold tabular-nums text-gold">
+                            {resumeProgress.pct}%（{resumeProgress.done}/{resumeProgress.total}）
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-panel2">
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${resumeProgress.pct}%`, backgroundColor: resumeClass.color }}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenBuild(activeBuild.id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-xs font-black text-ink transition hover:opacity-90"
+                        >
+                          <span>繼續攻略</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex h-full flex-col justify-between gap-3">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gold">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        開始你的流派攻略
                       </span>
+                      <h2 className="mt-1.5 text-base font-black text-bone">目前流派庫為空</h2>
+                      <p className="mt-1 text-xs text-mute">
+                        建立個人專屬自訂流派、匯入社群 JSON，或還原內建流派；右側獨立實戰工具箱免流派也可直接使用。
+                      </p>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-panel2">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${resumeProgress.pct}%`, backgroundColor: resumeClass.color }}
-                      />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNewModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3 py-1.5 text-xs font-black text-ink transition hover:opacity-90"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        新增自訂流派
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-ink px-3 py-1.5 text-xs font-semibold text-bone hover:border-gold/50 hover:text-gold"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        匯入 JSON
+                      </button>
+                      {deletedBuiltInBuilds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleRestoreAllBuiltIn}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/12 px-3 py-1.5 text-xs font-bold text-gold hover:bg-gold hover:text-ink"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          還原內建流派
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onOpenBuild(build.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-xs font-black text-ink transition hover:opacity-90"
-                    >
-                      <span>繼續攻略</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+                )}
               </section>
             )
           }
@@ -446,119 +499,182 @@ export function HomePage({ onOpenBuild, onOpenTool }: HomePageProps) {
                   </div>
                 </div>
 
-                {/* 職業篩選列 */}
-                <div className="mb-3 flex flex-wrap gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setClassFilter('ALL')}
-                    className={cx(
-                      'rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition',
-                      classFilter === 'ALL' ? 'border-gold bg-gold text-ink' : 'border-line bg-ink text-mute hover:text-bone',
-                    )}
-                  >
-                    全部職業
-                  </button>
-                  {presentClasses.map((cls) => (
+                {/* 職業篩選列（有流派時才顯示） */}
+                {allBuilds.length > 0 && (
+                  <div className="mb-3 flex flex-wrap gap-1">
                     <button
-                      key={cls.id}
                       type="button"
-                      onClick={() => setClassFilter(cls.id)}
+                      onClick={() => setClassFilter('ALL')}
                       className={cx(
-                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition',
-                        classFilter === cls.id
-                          ? 'border-gold bg-gold/18 text-gold'
-                          : 'border-line bg-ink text-mute hover:text-bone',
+                        'rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition',
+                        classFilter === 'ALL' ? 'border-gold bg-gold text-ink' : 'border-line bg-ink text-mute hover:text-bone',
                       )}
                     >
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cls.color }} />
-                      {cls.name}
+                      全部職業
                     </button>
-                  ))}
-                </div>
-
-                {/* 2～3 欄流派卡片牆 */}
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                  {visibleBuilds.map((item) => {
-                    const cls = baseClasses[item.baseClass] ?? baseClasses.mercenary
-                    const prog = getBuildProgress(item)
-                    const pinned = pinnedSet.has(item.id)
-                    return (
-                      <div
-                        key={item.id}
-                        className="group relative flex overflow-hidden rounded-xl border border-line bg-ink/60 transition hover:border-gold/55 hover:bg-panel2/60"
+                    {presentClasses.map((cls) => (
+                      <button
+                        key={cls.id}
+                        type="button"
+                        onClick={() => setClassFilter(cls.id)}
+                        className={cx(
+                          'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition',
+                          classFilter === cls.id
+                            ? 'border-gold bg-gold/18 text-gold'
+                            : 'border-line bg-ink text-mute hover:text-bone',
+                        )}
                       >
-                        <div className="w-1 shrink-0" style={{ backgroundColor: cls.color }} />
-                        <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
-                          <div>
-                            <div className="flex items-start justify-between gap-2">
-                              <button
-                                type="button"
-                                onClick={() => onOpenBuild(item.id)}
-                                className="min-w-0 flex-1 text-left"
-                              >
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="truncate text-xs font-black text-bone group-hover:text-gold sm:text-sm">
-                                    {item.title}
-                                  </span>
-                                </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-mute">
-                                  <span>{cls.name}</span>
-                                  <span>·</span>
-                                  <span className="rounded bg-panel px-1 py-px font-mono text-[9px] text-ice">
-                                    PoE2 {item.version}
-                                  </span>
-                                  {item.isCustom && (
-                                    <span className="rounded border border-gas/45 bg-gas/12 px-1 py-px text-[9px] font-bold text-gas">
-                                      自訂
-                                    </span>
-                                  )}
-                                  {item.isDemo && (
-                                    <span className="rounded border border-fire/45 bg-fire/12 px-1 py-px text-[9px] font-bold text-fire">
-                                      示範
-                                    </span>
-                                  )}
-                                </div>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => togglePinBuild(item.id)}
-                                title={pinned ? '取消釘選' : '釘選流派'}
-                                className={cx(
-                                  'rounded p-1 transition',
-                                  pinned ? 'text-gold' : 'text-dim hover:text-gold',
-                                )}
-                              >
-                                <Star className={cx('h-3.5 w-3.5', pinned && 'fill-current')} />
-                              </button>
-                            </div>
-                          </div>
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cls.color }} />
+                        {cls.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-                          <button
-                            type="button"
-                            onClick={() => onOpenBuild(item.id)}
-                            className="mt-3 w-full text-left"
-                          >
-                            <div className="mb-1 flex items-center justify-between text-[10px]">
-                              <span className="truncate text-dim">{item.ascendancies.join('／')}</span>
-                              <span className="font-mono font-bold tabular-nums text-gold">{prog.pct}%</span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-panel2">
-                              <div
-                                className="h-full rounded-full transition-all"
-                                style={{ width: `${prog.pct}%`, backgroundColor: cls.color }}
-                              />
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  })}
-                  {visibleBuilds.length === 0 && (
-                    <div className="col-span-full rounded-xl border border-dashed border-line py-8 text-center text-xs text-dim">
-                      沒有符合篩選條件的流派。
+                {/* 2～3 欄流派卡片牆 / 0 流派友善空狀態 */}
+                {allBuilds.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gold/35 bg-ink/40 px-4 py-10 text-center">
+                    <div className="space-y-1">
+                      <p className="text-sm font-black text-bone">尚未建立任何流派攻略</p>
+                      <p className="text-xs text-mute">
+                        你可以立即新增自訂流派、匯入 JSON 分享檔，或一鍵還原先前移除的內建攻略。
+                      </p>
                     </div>
-                  )}
-                </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNewModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-xs font-black text-ink transition hover:opacity-90"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        ＋ 新增自訂流派
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gas/55 bg-gas/12 px-3.5 py-2 text-xs font-bold text-gas transition hover:bg-gas hover:text-ink"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        匯入 JSON
+                      </button>
+                      {deletedBuiltInBuilds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleRestoreAllBuiltIn}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gold/55 bg-gold/15 px-3.5 py-2 text-xs font-bold text-gold transition hover:bg-gold hover:text-ink"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          還原內建流派（{deletedBuiltInBuilds.length}）
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                    {visibleBuilds.map((item) => {
+                      const cls = baseClasses[item.baseClass] ?? baseClasses.mercenary
+                      const prog = getBuildProgress(item)
+                      const pinned = pinnedSet.has(item.id)
+                      return (
+                        <div
+                          key={item.id}
+                          className="group relative flex overflow-hidden rounded-xl border border-line bg-ink/60 transition hover:border-gold/55 hover:bg-panel2/60"
+                        >
+                          <div className="w-1 shrink-0" style={{ backgroundColor: cls.color }} />
+                          <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenBuild(item.id)}
+                                  className="min-w-0 flex-1 text-left"
+                                >
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="truncate text-xs font-black text-bone group-hover:text-gold sm:text-sm">
+                                      {item.title}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-mute">
+                                    <span>{cls.name}</span>
+                                    <span>·</span>
+                                    <span className="rounded bg-panel px-1 py-px font-mono text-[9px] text-ice">
+                                      PoE2 {item.version}
+                                    </span>
+                                    {item.isCustom && (
+                                      <span className="rounded border border-gas/45 bg-gas/12 px-1 py-px text-[9px] font-bold text-gas">
+                                        自訂
+                                      </span>
+                                    )}
+                                    {item.isDemo && (
+                                      <span className="rounded border border-fire/45 bg-fire/12 px-1 py-px text-[9px] font-bold text-fire">
+                                        示範
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                                <div className="flex shrink-0 items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => togglePinBuild(item.id)}
+                                    title={pinned ? '取消釘選' : '釘選流派'}
+                                    aria-label={pinned ? `取消釘選 ${item.shortTitle}` : `釘選 ${item.shortTitle}`}
+                                    className={cx(
+                                      'rounded p-1 transition',
+                                      pinned ? 'text-gold' : 'text-dim hover:text-gold',
+                                    )}
+                                  >
+                                    <Star className={cx('h-3.5 w-3.5', pinned && 'fill-current')} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onRequestDeleteBuild(item)}
+                                    title={item.isCustom ? '永久刪除此自訂流派' : '移除此內建流派（可於設定還原）'}
+                                    aria-label={item.isCustom ? `刪除自訂流派 ${item.shortTitle}` : `移除內建流派 ${item.shortTitle}`}
+                                    className="rounded p-1 text-dim transition hover:bg-fire/15 hover:text-fire"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => onOpenBuild(item.id)}
+                              className="mt-3 w-full text-left"
+                            >
+                              <div className="mb-1 flex items-center justify-between text-[10px]">
+                                <span className="truncate text-dim">{item.ascendancies.join('／')}</span>
+                                <span className="font-mono font-bold tabular-nums text-gold">{prog.pct}%</span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-panel2">
+                                <div
+                                  className="h-full rounded-full transition-all"
+                                  style={{ width: `${prog.pct}%`, backgroundColor: cls.color }}
+                                />
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                    {visibleBuilds.length === 0 && (
+                      <div className="col-span-full flex flex-col items-center gap-2 rounded-xl border border-dashed border-line py-8 text-center text-xs text-dim">
+                        <span>沒有符合篩選條件的流派。</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setClassFilter('ALL')
+                            setPinnedOnly(false)
+                          }}
+                          className="rounded-md border border-line bg-ink px-2.5 py-1 text-[11px] font-semibold text-gold hover:border-gold/50"
+                        >
+                          顯示全部流派
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
             )
           }

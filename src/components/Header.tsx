@@ -3,7 +3,7 @@ import { ChevronDown, Eye, EyeOff, Search, X } from 'lucide-react'
 import { useBuild } from '../context/BuildContext'
 import { useSearch } from '../context/SearchContext'
 import { platformConfig, tabs } from '../data/shared/siteConfig'
-import type { TabId } from '../types/build'
+import type { BuildGuide, TabId } from '../types/build'
 import { iconMap } from '../lib/icons'
 import { buildSearchIndex } from '../lib/searchIndex'
 import type { SearchEntry } from '../lib/searchIndex'
@@ -15,11 +15,12 @@ interface HeaderProps {
   tab: TabId
   onTab: (t: TabId) => void
   onNavigate: (entry: SearchEntry) => void
+  onRequestDeleteBuild: (target: BuildGuide) => void
   /** 是否顯示左側固定桌面側邊欄（寬版桌面顯示側邊欄時，隱藏上方重複的流派切換器與 6 分頁列） */
   hasDesktopSidebar: boolean
 }
 
-export function Header({ tab, onTab, onNavigate, hasDesktopSidebar }: HeaderProps) {
+export function Header({ tab, onTab, onNavigate, onRequestDeleteBuild, hasDesktopSidebar }: HeaderProps) {
   const { build } = useBuild()
   const { query, setQuery, active, matches, hideUnmatched, setHideUnmatched } = useSearch()
   const [open, setOpen] = useState(false)
@@ -39,7 +40,7 @@ export function Header({ tab, onTab, onNavigate, hasDesktopSidebar }: HeaderProp
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
           {!hasDesktopSidebar && (
             <div className="min-w-0">
-              <BuildSwitcher />
+              <BuildSwitcher onRequestDeleteBuild={onRequestDeleteBuild} />
             </div>
           )}
 
